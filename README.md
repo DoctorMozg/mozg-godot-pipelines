@@ -6,6 +6,8 @@ A plugin marketplace for Godot 4 game development, for Claude Code and Codex. Ag
 
 ## Plugins
 
+<p align="center"><img src="assets/gifs/plugins.gif" alt="Eight plugin cartridges drop onto a shelf, each labelled with its stdlib Python kit: godotkit, assetkit, designkit, l10nkit, studiokit, artkit, uikit, audiokit" width="100%"></p>
+
 | Plugin         | Kit         | Skills                                                                                   | What it does                                                                                                                                                                        |
 | -------------- | ----------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `godot-core`   | `godotkit`  | `godot-init`, `godot-scene`, `godot-test`, `godot-verify`, `godot-playtest`, `godot-bot` | Log-judged checks (import, parse, boot, tests), gate receipts and edit hooks                                                                                                        |
@@ -18,6 +20,22 @@ A plugin marketplace for Godot 4 game development, for Claude Code and Codex. Ag
 | `godot-audio`  | `audiokit`  | `audio-cues`, `audio-batch`                                                              | A cue sheet and audio policy, header, level, loop seam and BS.1770 loudness checks, bus layout lint, seeded synth sounds, fal and synth output registered for listening in the hub  |
 
 `godot-l10n` also ships the `l10n-judge` agent, which reviews translations in a fresh context. `godot-studio` ships the `architecture-reviewer` agent for high-risk lanes, and calls godot-core's `godotkit` for worktrees and the gate, so it needs godot-core installed too. `godot-art` ships the `art-readability-judge` and `art-style-judge` agents, calls godot-assets' `assetkit` to register versions, and leaves generation to the fal-media plugin of the mozg-video marketplace. `godot-ui` ships the `ui-readability-judge` and `ui-conformance-judge` agents and calls godot-core's `godotkit`, godot-assets' `assetkit` and godot-l10n's `l10nkit`. `godot-audio` ships no judge, because an agent cannot hear: its reports say "measured, not heard" and the owner listens in the hub. It calls godot-assets' `assetkit` and leaves generation to fal-media.
+
+A Godot run is judged by its log and its summary line, never by the exit code alone.
+
+<p align="center"><img src="assets/gifs/log-judged.gif" alt="A Godot run exits 0 with a script error in its log; godotkit reports script_error, zero_checks, test_failures or ok from the log and summary line" width="100%"></p>
+
+`godotkit gate` runs every step, a fix means a whole new run, and the receipt decides whether a commit is allowed.
+
+<p align="center"><img src="assets/gifs/gate-receipt.gif" alt="A robot hops across the eleven gate steps, a failing test step turns red, the gate is rerun, and receipt verify returns ok" width="100%"></p>
+
+`godot-assets` keeps immutable versions, a retake loop and a promote into `res://`.
+
+<p align="center"><img src="assets/gifs/asset-lifecycle.gif" alt="An asset goes through pending_review, a retake with a region note, a second version, approval and assetkit promote into res://" width="100%"></p>
+
+`godot-studio` splits work into file-owned lanes and merges them one at a time, each gated.
+
+<p align="center"><img src="assets/gifs/studio-lanes.gif" alt="Three lanes branch off main, an edit outside a lane is refused with not_owned, and each lane merges through godotkit gate" width="100%"></p>
 
 The plan and the decisions behind it are in [docs/plan.md](docs/plan.md).
 

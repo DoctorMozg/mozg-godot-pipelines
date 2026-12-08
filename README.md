@@ -2,6 +2,15 @@
 
 # mozg-godot
 
+<p align="center">
+  <a href="https://github.com/DoctorMozg/mozg-godot-pipelines/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/DoctorMozg/mozg-godot-pipelines/ci.yml?branch=main&amp;label=CI&amp;logo=github&amp;style=flat" alt="CI" /></a>
+  <a href="#requirements"><img src="https://img.shields.io/badge/Godot%204-126B67?style=flat&amp;logo=godotengine" alt="Godot 4" /></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/Python-3.11%2B-1D5EAA?style=flat&amp;logo=python" alt="Python: 3.11+" /></a>
+  <a href="#install"><img src="https://img.shields.io/badge/Claude%20Code%20%2B%20Codex-6445A3?style=flat" alt="Claude Code + Codex" /></a>
+  <a href="#plugins"><img src="https://img.shields.io/badge/Log--based%20checks-505C69?style=flat" alt="Log-based checks" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-1D5EAA?style=flat" alt="License: Apache-2.0" /></a>
+</p>
+
 A plugin marketplace for Godot 4 game development, for Claude Code and Codex. Agents get fast checks judged by the Godot log and an explicit summary line, never by exit code alone. Project data (assets, design records, strings) lives as JSON records, managed by small stdlib Python kits that the skills call.
 
 ## Plugins

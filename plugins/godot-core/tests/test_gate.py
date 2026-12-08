@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 from godotkit.locate import GodotBinary
 from godotkit.receipts import ReceiptStore, tree_hash
+from godotkit.worktree import git
 from godotkit_rig import (
     CONTROL_SCENE,
     CONTROL_SCRIPT,
@@ -76,13 +77,15 @@ class TestTreeHash:
         assert tree_hash(git_project) != _head_tree(git_project)
 
     def test_hashing_writes_no_objects_and_sees_deletions(self, git_project: Path) -> None:
-        objects = git_project / ".git" / "objects"
-        before = sorted(objects.rglob("*"))
+        # Git maintenance can change the on-disk layout without changing the objects.
+        list_objects = ("cat-file", "--batch-all-objects", "--batch-check=%(objectname)")
+        before = git(git_project, *list_objects)
         (git_project / "new.gd").write_text("extends Node\n")
         added = tree_hash(git_project)
-        assert sorted(objects.rglob("*")) == before
+        assert git(git_project, *list_objects) == before
         (git_project / "main.gd").unlink()
         assert tree_hash(git_project) not in (added, _head_tree(git_project))
+        assert git(git_project, *list_objects) == before
 
     def test_project_below_the_repository_top_names_its_own_tree(
         self, git_project: Path, tmp_path: Path

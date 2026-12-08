@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from fnmatch import fnmatch
 from pathlib import Path
 
 import pytest
@@ -60,7 +61,13 @@ class TestDoctor:
         binary = fake_godot()
         env = {"GODOT_BIN": str(binary.path), "DISPLAY": ":0"}
         (tmp_path / "project.godot").write_text("config_version=5\n")
-        doctor = Doctor(env, GodotLocator(env), which=lambda name: f"/usr/bin/{name}")
+        drivers = ("/usr/share/vulkan/icd.d/lvp_icd.json", "/usr/lib/dri/swrast_dri.so")
+        doctor = Doctor(
+            env,
+            GodotLocator(env),
+            which=lambda name: f"/usr/bin/{name}",
+            find=lambda pattern: [path for path in drivers if fnmatch(path, pattern)],
+        )
         report = doctor.report(tmp_path)
         assert report["ok"] is True
         assert report["godot"] == {"path": str(binary.path), "version": "4.7.2.stable.fake"}

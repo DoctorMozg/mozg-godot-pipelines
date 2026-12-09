@@ -1,0 +1,129 @@
+<!doctype html>
+<!--
+  README GIF: godot-studio-lanes. studiokit opens two file-owned lanes, each in its own warm worktree. The ownership
+  hook refuses an edit that falls outside the lane. Both lanes pass lane check, then studiokit merge runs godotkit
+  gate on the merged tree and commits "Merge verified bag" to main (gold: the one trace into main).
+  Render: ./render.sh godot-studio-lanes   Duration: 15.5 s + hold.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>godot-studio lanes GIF</title>
+<link rel="stylesheet" href="kit/fonts.css">
+<link rel="stylesheet" href="kit/tokens.css">
+<link rel="stylesheet" href="video.css">
+<link rel="stylesheet" href="gif.css">
+<style>
+  .abs { position: absolute; }
+  .lane { inline-size: 760px; block-size: 180px; box-sizing: border-box; }
+  .lane .id { inset-inline-start: 32px; inset-block-start: 20px; font-size: 40px; line-height: 48px; }
+  .lane .own { inset-inline-start: 32px; inset-block-start: 78px; font-size: 30px; line-height: 40px; color: var(--ink); }
+  .lane .wt { inset-inline-start: 32px; inset-block-start: 122px; font-size: 30px; line-height: 40px; color: var(--ink-dim); }
+  .lane .st { inset-inline-end: 32px; inset-block-start: 28px; }
+  .note { font-family: var(--font-code); font-size: 30px; line-height: 42px; }
+  .panel { box-sizing: border-box; block-size: 180px; padding: 20px 32px; }
+</style>
+</head>
+<body class="v-card">
+<div class="g-stage">
+  <div class="g-body" id="body">
+    <svg class="g-draw" viewBox="0 0 1792 744" width="1792" height="744">
+      <path d="M1700 0 V520" stroke="var(--ink)" stroke-width="6" fill="none"/>
+      <rect x="1688" y="238" width="24" height="24" fill="var(--ink)"/>
+      <rect x="1688" y="328" width="24" height="24" fill="var(--ink)"/>
+      <rect x="1688" y="418" width="24" height="24" fill="var(--ink)"/>
+      <path id="link" d="M760 110 H940" stroke="var(--ink)" stroke-width="3" fill="none"/>
+      <path id="gp" d="M1500 110 H1700" stroke="var(--signal)" stroke-width="6" fill="none"/>
+      <rect id="node" x="1686" y="98" width="28" height="28" fill="var(--signal)"/>
+      <circle id="bead" r="12" fill="var(--signal)" stroke="var(--bg)" stroke-width="4"/>
+    </svg>
+
+    <div class="g-box lane abs" id="L1" style="left:0;top:20px">
+      <span class="abs g-code id">bag</span><span class="abs g-status idle st" id="st1">working</span>
+      <span class="abs g-code own">owns scripts/bag/*</span><span class="abs g-code wt">warm worktree, lane/bag</span>
+    </div>
+    <div class="g-box lane abs" id="L2" style="left:0;top:260px">
+      <span class="abs g-code id">hud</span><span class="abs g-status idle st" id="st2">working</span>
+      <span class="abs g-code own">owns ui/hud/*</span><span class="abs g-code wt">warm worktree, lane/hud</span>
+    </div>
+
+    <div class="g-box panel abs is-fail" id="guard" style="left:860px;top:260px;inline-size:740px">
+      <span class="g-status danger">refused</span>
+      <div class="note" style="margin-block-start:8px">scripts/bag/slot.gd</div>
+      <div class="note" style="color:var(--ink-soft)">outside lane hud, owns ui/hud/*</div>
+    </div>
+
+    <div class="g-box panel abs" id="gate" style="left:940px;top:20px;inline-size:560px">
+      <div class="g-label">Merged tree</div>
+      <div class="g-code" style="font-size:36px;margin-block-start:8px">godotkit gate</div>
+      <span class="g-status idle abs" id="gst" style="inset-inline-end:32px;inset-block-start:28px;position:absolute">running</span>
+    </div>
+
+    <span class="g-pin abs" style="left:1480px;top:470px">main</span>
+    <div class="g-verdict abs" id="ans" style="left:940px;top:520px">Merge verified bag</div>
+  </div>
+</div>
+<script src="/__ffkit/ffkit-page.js"></script>
+<script src="stage.js"></script>
+<script src="gif.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const CMDS = [
+  { at: 0, text: "studiokit lane new bag --task plan.md#P07 --own 'scripts/bag/*'", rate: 0.025 },
+  { at: 2.5, text: "studiokit lane new hud --task plan.md#P08 --own 'ui/hud/*'", rate: 0.025 },
+  { at: 4.4, text: "studiokit hook pre-edit", rate: 0.04 },
+  { at: 7.6, text: "studiokit lane check bag", rate: 0.04 },
+  { at: 9.0, text: "studiokit lane check hud", rate: 0.04 },
+  { at: 10.4, text: "studiokit merge bag", rate: 0.04 },
+];
+
+function lane(box, st, t, arrive, checkedAt) {
+  G.show(box, t, arrive);
+  const done = t >= checkedAt;
+  st.textContent = done ? "checked" : "working";
+  st.className = "g-status st abs " + (done ? "ok" : "idle");
+  box.classList.toggle("is-ok", done);
+}
+
+G.start({
+  cmd: CMDS[0].text,
+  duration: 15.5,
+  steps: [
+    { at: 0, caption: "Each task gets a lane that owns its files" },
+    { at: 4.4, caption: "The ownership guard blocks an edit outside a lane" },
+    { at: 7.6, caption: "Finished lanes pass their check" },
+    { at: 10.4, caption: "The queue runs the gate on the merged tree" },
+    { at: 12.8, caption: "One verified merge lands on main" },
+  ],
+  setup() {},
+  render(t, p, f, s) {
+    const { seg, show, draw, DUR, EASE } = G;
+    const cur = [...CMDS].reverse().find((c) => t >= c.at);
+    s.g.cmdNode.style.fontSize = cur.text.length > 50 ? "34px" : "";
+    const typing = G.type(s.g.cmdNode, cur.text, t, cur.at + (cur.at ? 0 : 0.3), cur.rate);
+    s.g.cursor.style.opacity = typing ? 1 : 0;
+
+    lane($("L1"), $("st1"), t, 2.0, 8.8);
+    lane($("L2"), $("st2"), t, 3.9, 10.2);
+
+    // The hook refusal shows while the hook command is on the band, then clears.
+    $("guard").style.opacity = t >= 5.2 && t < 7.4 ? seg(t, 5.2, DUR.dash * 2) : 0;
+
+    // The queue: lane to gate, gate pass on the merged tree, then the one gold trace into main.
+    draw($("link"), seg(t, 10.8, DUR.word, EASE.track));
+    show($("gate"), t, 11.0);
+    const pass = t >= 12.6;
+    $("gst").textContent = pass ? "pass" : "running";
+    $("gst").className = "g-status abs " + (pass ? "ok" : "idle");
+    $("gate").classList.toggle("is-ok", pass);
+    const pt = draw($("gp"), seg(t, 12.9, DUR.phrase, EASE.track));
+    $("bead").setAttribute("cx", pt.x);
+    $("bead").setAttribute("cy", pt.y);
+    $("bead").style.opacity = t >= 12.9 ? 1 : 0;
+    $("node").style.opacity = t >= 14.1 ? 1 : 0;
+    show($("ans"), t, 14.1);
+  },
+});
+</script>
+</body>
+</html>

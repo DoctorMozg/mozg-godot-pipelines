@@ -1,0 +1,159 @@
+<!doctype html>
+<!--
+  README GIF: godot-core-gate. godotkit gate runs import, check, boot and test in order. The boot step reads the
+  Godot log (teal): the process exits 0, but a SCRIPT ERROR line fails the step. After the fix a rerun passes every
+  step, and godotkit receipt verify finds the gate receipt for the tree, so the commit hook lets the commit through
+  (gold: the receipt trace to the commit).
+  Render: ./render.sh godot-core-gate   Duration: 15 s + hold.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>godot-core gate GIF</title>
+<link rel="stylesheet" href="kit/fonts.css">
+<link rel="stylesheet" href="kit/tokens.css">
+<link rel="stylesheet" href="video.css">
+<link rel="stylesheet" href="gif.css">
+<style>
+  .abs { position: absolute; }
+  .row { inline-size: 640px; block-size: 92px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; }
+  .row .g-code { font-size: 36px; }
+  .log { inline-size: 1092px; block-size: 404px; box-sizing: border-box; padding: 20px 28px; }
+  .log.src { border-inline-start: 8px solid var(--read); }
+  .log .g-pin { margin-block-end: 8px; }
+  .lines { position: absolute; inset-inline: 28px; inset-block-start: 84px; }
+  .lines .g-code { display: block; font-size: 32px; line-height: 50px; white-space: pre; color: var(--ink); }
+  .lines .hit { color: var(--danger); font-weight: 600; }
+  .lines .ok { color: var(--read-text); }
+  .lines .minus { color: var(--danger); }
+  .lines .plus { color: var(--ok); }
+  .note { font-family: var(--font-code); font-size: 32px; line-height: 40px; color: var(--ink-soft); }
+  .strip { block-size: 92px; box-sizing: border-box; display: flex; align-items: center; gap: 24px; padding: 0 28px; }
+  .recp { inline-size: 700px; block-size: 96px; box-sizing: border-box; display: flex; align-items: center; gap: 20px; padding: 0 28px; }
+</style>
+</head>
+<body class="v-card">
+<div class="g-stage">
+  <div class="g-body" id="body">
+    <svg class="g-draw" viewBox="0 0 1792 744" width="1792" height="744">
+      <path id="gp" d="M700 648 H1260" stroke="var(--signal)" stroke-width="6" fill="none"/>
+      <circle id="bead" r="12" fill="var(--signal)" stroke="var(--bg)" stroke-width="4"/>
+    </svg>
+
+    <div class="g-box row abs" id="r-import" style="left:0;top:0"><span class="g-code">import</span><span class="g-status idle" id="s-import">running</span></div>
+    <div class="g-box row abs" id="r-check" style="left:0;top:104px"><span class="g-code">check</span><span class="g-status idle" id="s-check">running</span></div>
+    <div class="g-box row abs" id="r-boot" style="left:0;top:208px"><span class="g-code">boot</span><span class="g-status idle" id="s-boot">running</span></div>
+    <div class="g-box row abs" id="r-test" style="left:0;top:312px"><span class="g-code">test</span><span class="g-status idle" id="s-test">running</span></div>
+
+    <div class="g-box log abs" id="log" style="left:700px;top:0">
+      <span class="g-pin read" id="logpin">Godot log</span>
+      <div class="lines" id="logtxt">
+        <span class="g-code" id="l1">Godot Engine v4.7.2.stable.official</span>
+        <span class="g-code hit" id="l2">SCRIPT ERROR: Invalid get index 'hp'</span>
+        <span class="g-code hit" id="l3">          at: _ready (player.gd:14)</span>
+        <span class="g-code" id="l4">GODOTKIT_BOOT {"clicked":true}</span>
+      </div>
+      <div class="lines" id="fixtxt">
+        <span class="g-code minus" id="f1">- var hp := stats.hp</span>
+        <span class="g-code plus" id="f2">+ var hp := stats.hp if stats else 0</span>
+      </div>
+    </div>
+
+    <div class="g-box strip abs" id="exit" style="left:0;top:448px;inline-size:640px"><span class="note">exit code</span><span class="g-code" style="font-size:36px">0</span></div>
+    <div class="g-box strip abs" id="verdict" style="left:700px;top:448px;inline-size:1092px"><span class="g-status danger" id="vs">fail</span><span class="note" id="vt">boot: script_error</span></div>
+
+    <div class="g-box recp abs" id="recp" style="left:0;top:600px"><i data-icon="file-text"></i><span class="g-code" style="font-size:32px">receipts/20261210-gate.json</span></div>
+    <div class="g-verdict abs" id="allow" style="left:1260px;top:606px">Commit allowed</div>
+  </div>
+</div>
+<script src="/__ffkit/ffkit-page.js"></script>
+<script src="stage.js"></script>
+<script src="gif.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const CMDS = [
+  { at: 0, text: "godotkit gate --project ." },
+  { at: 9.4, text: "godotkit gate --project ." },
+  { at: 11.6, text: "godotkit receipt verify --project ." },
+];
+const STEPS = ["import", "check", "boot", "test"];
+
+// state of one gate row at time t: none until `arrive`, running until `done`, then pass or fail.
+function row(t, name, arrive, done, result) {
+  const box = $("r-" + name), st = $("s-" + name);
+  G.show(box, t, arrive);
+  const finished = t >= done;
+  st.textContent = finished ? result : "running";
+  st.className = "g-status " + (finished ? (result === "pass" ? "ok" : "danger") : "idle");
+  box.classList.toggle("is-fail", finished && result === "fail");
+  box.classList.toggle("is-ok", finished && result === "pass");
+}
+
+G.start({
+  cmd: "godotkit gate --project .",
+  duration: 15,
+  steps: [
+    { at: 0, caption: "The gate runs every step in order" },
+    { at: 2.8, caption: "Boot judges the Godot log, not the exit code" },
+    { at: 5.4, caption: "Exit 0, but the ERROR line fails the step" },
+    { at: 8.0, caption: "After the fix a rerun passes every step" },
+    { at: 11.6, caption: "The receipt lets the commit through" },
+  ],
+  setup() {},
+  render(t, p, f, s) {
+    const { seg, show, draw, DUR, EASE } = G;
+    const cur = [...CMDS].reverse().find((c) => t >= c.at);
+    const typing = G.type(s.g.cmdNode, cur.text, t, cur.at + (cur.at ? 0 : 0.3), 0.04);
+    s.g.cursor.style.opacity = typing ? 1 : 0;
+
+    const second = t >= 9.5;
+    // Run 1 fails boot; run 2 (after the fix) passes everything.
+        row(t, "import", second ? 9.6 : 1.4, second ? 10.0 : 2.0, "pass");
+    row(t, "check", second ? 10.0 : 2.0, second ? 10.5 : 2.6, "pass");
+    row(t, "boot", second ? 10.4 : 2.6, second ? 11.0 : 5.4, second ? "pass" : "fail");
+    row(t, "test", second ? 10.8 : 6.0, second ? 11.4 : 6.6, "pass");
+    if (!second && t < 1.4) STEPS.forEach((n) => ($("r-" + n).style.opacity = 0));
+
+    // The log panel is teal while the system reads it; during the fix it shows the diff instead.
+    const fixing = t >= 7.8 && t < 9.5;
+        $("log").style.opacity = t < 2.9 ? 0 : 1;
+    const reading = !fixing && ((t >= 3.0 && t < 7.8) || (t >= 10.4 && t < 11.6));
+    $("log").classList.toggle("src", reading);
+    $("logpin").className = "g-pin " + (fixing ? "idle" : "read");
+    $("logpin").textContent = fixing ? "player.gd" : "Godot log";
+    $("logtxt").style.display = fixing ? "none" : "block";
+    $("fixtxt").style.display = fixing ? "block" : "none";
+    const run2 = t >= 9.5;
+    const lines = run2 ? [10.5, 99, 99, 10.9] : [3.2, 3.9, 4.5, 5.0];
+    ["l1", "l2", "l3", "l4"].forEach((id, i) => {
+      const node = $(id);
+      node.style.display = run2 && (i === 1 || i === 2) ? "none" : "block";
+      show(node, t, lines[i]);
+    });
+    $("l4").className = "g-code" + (run2 ? " ok" : "");
+    show($("f1"), t, 7.9);
+    show($("f2"), t, 8.5);
+
+    // Verdict strip: exit 0 beside the log-judged fail, then the clean second run.
+    const exitOn = t >= 5.4 && t < 9.5;
+    $("exit").style.opacity = exitOn ? seg(t, 5.4, DUR.dash * 2) : 0;
+    const vOn = (t >= 5.6 && t < 9.5) || t >= 11.4;
+    $("verdict").style.opacity = vOn ? seg(t, second ? 11.4 : 5.6, DUR.dash * 2) : 0;
+    $("vs").className = "g-status " + (second ? "ok" : "danger");
+    $("vs").textContent = second ? "pass" : "fail";
+    $("vt").textContent = second ? "failed: []" : "boot: script_error";
+    $("verdict").classList.toggle("is-ok", second);
+    $("verdict").classList.toggle("is-fail", !second);
+
+    // Receipt, then the one gold trace that carries it to the commit.
+    show($("recp"), t, 12.0);
+    const pt = draw($("gp"), seg(t, 12.6, DUR.phrase, EASE.track));
+    $("bead").setAttribute("cx", pt.x);
+    $("bead").setAttribute("cy", pt.y);
+    $("bead").style.opacity = t >= 12.6 ? 1 : 0;
+    show($("allow"), t, 13.9);
+  },
+});
+</script>
+</body>
+</html>

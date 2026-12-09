@@ -1,0 +1,198 @@
+<!doctype html>
+<!--
+  README GIF: godot-l10n-strings. l10nkit check reads the scripts and the string records (teal: files read)
+  and finds a tr() of a key with no record and a hard-coded "Quit game". Two l10nkit add commands fix the
+  leaks and check passes. A batch export masks {name} and %d as tokens, the translation keeps them, apply
+  restores them and parity passes, l10nkit build writes one PO file per locale, and Godot resolves tr() in
+  ru and de. Gold marks the one trace from ru.po to the line Godot printed.
+  Render: ./render.sh godot-l10n-strings   Duration: 15 s + hold.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>godot-l10n-strings GIF</title>
+<link rel="stylesheet" href="kit/fonts.css">
+<link rel="stylesheet" href="kit/tokens.css">
+<link rel="stylesheet" href="video.css">
+<link rel="stylesheet" href="gif.css">
+<style>
+  .abs { position: absolute; }
+  .panel { box-sizing: border-box; padding: 12px 24px; }
+  .panel.src { border-inline-start: 8px solid var(--read); }
+  .row { display: flex; gap: 32px; white-space: pre; font-family: var(--font-code); font-size: 32px; line-height: 56px; }
+  .row .k { inline-size: 270px; color: var(--ink); flex: none; }
+  .row .v { color: var(--ink-soft); }
+  .ln { display: inline-block; inline-size: 40px; color: var(--ink-dim); }
+  .code { font-family: var(--font-code); font-size: 32px; line-height: 56px; white-space: pre; display: block; }
+  .small { font-family: var(--font-code); font-size: 30px; line-height: 44px; white-space: pre; display: block; color: var(--ink-soft); }
+  .chg { color: var(--ok); font-weight: 600; }
+  .tok { background: var(--ink); color: var(--bg); padding: 0 8px; }
+  .lang { color: var(--ink-dim); display: inline-block; inline-size: 56px; }
+  .item { margin-block-end: 10px; }
+  .item .key { font-family: var(--font-code); font-size: 28px; line-height: 36px; color: var(--ink-dim); display: block; }
+  .item .line { font-family: var(--font-code); font-size: 32px; line-height: 48px; white-space: pre; display: block; color: var(--ink); }
+  .item .map { color: var(--ink-dim); }
+</style>
+</head>
+<body class="v-card">
+<div class="g-stage">
+  <div class="g-body" id="body">
+    <svg class="g-draw" viewBox="0 0 1792 744" width="1792" height="744">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="var(--signal)"/>
+        </marker>
+      </defs>
+      <path id="gp" d="M920 200 H884 V388 H920" stroke="var(--signal)" stroke-width="6" fill="none"/>
+      <circle id="bead" r="12" fill="var(--signal)" stroke="var(--bg)" stroke-width="4"/>
+    </svg>
+
+    <!-- left: the string records and the script that uses them -->
+    <span class="g-pin idle abs" id="lp1" style="left:0;top:0">i18n/src/menu.json</span>
+    <div class="g-box panel abs" id="recs" style="left:0;top:48px;inline-size:860px">
+      <div class="row" id="rw0"><span class="k">MENU_TITLE</span><span class="v">Lantern Mine</span></div>
+      <div class="row" id="rw1"><span class="k">MENU_PLAY</span><span class="v">Play</span></div>
+      <div class="row" id="rw2"><span class="k">MENU_GREETING</span><span class="v">Welcome back, {name}!</span></div>
+      <div class="row" id="rw3"><span class="k">MENU_COINS</span><span class="v">%d coins</span></div>
+      <div class="row" id="rw4"><span class="k">MENU_SETTINGS</span><span class="v">Settings</span></div>
+      <div class="row" id="rw5"><span class="k">MENU_QUIT</span><span class="v">Quit game</span></div>
+    </div>
+    <span class="g-pin idle abs" id="lp2" style="left:0;top:448px">ui/menu.gd</span>
+    <div class="g-box panel abs" id="gd" style="left:0;top:496px;inline-size:860px;block-size:192px">
+      <span class="code"><span class="ln">7</span>$Coins.text = tr("MENU_COINS") % 3</span>
+      <span class="code"><span class="ln">8</span>$Settings.text = tr("MENU_SETTINGS")</span>
+      <span class="code" id="l9"><span class="ln">9</span>$Quit.text = "Quit game"</span>
+    </div>
+
+    <!-- right 1: check findings -->
+    <div class="g-box panel abs" id="p1" style="left:920px;top:0;inline-size:872px;block-size:400px">
+      <div id="p1bad">
+        <span class="g-status danger">Error</span>
+        <span class="code" style="line-height:44px">unknown_key</span>
+        <span class="small">ui/menu.gd:8  no key 'MENU_SETTINGS'</span>
+        <div style="block-size:20px"></div>
+        <span class="g-status danger">Error</span>
+        <span class="code" style="line-height:44px">hardcoded</span>
+        <span class="small">ui/menu.gd:9  'Quit game' skips translation</span>
+      </div>
+      <div id="p1ok" style="display:none">
+        <span class="g-status ok">Ok</span>
+        <span class="code" style="line-height:44px">errors 0, warnings 0</span>
+        <span class="small">6 keys, all used, none hard-coded</span>
+      </div>
+    </div>
+
+    <!-- right 2: the masked batch -->
+    <div class="g-box panel abs" id="p2" style="left:920px;top:0;inline-size:872px;block-size:400px;padding-block:16px">
+      <div class="item">
+        <span class="key">MENU_GREETING</span>
+        <span class="line"><span class="lang">en</span>Welcome back, <span class="tok" id="t1">0</span>!</span>
+        <span class="line"><span class="lang">ru</span><span id="ru1">null</span></span>
+        <span class="small map" id="m1"><span class="tok">0</span> = {name}</span>
+      </div>
+      <div class="item">
+        <span class="key">MENU_COINS</span>
+        <span class="line"><span class="lang">en</span><span class="tok" id="t2">0</span> coins</span>
+        <span class="line"><span class="lang">ru</span><span id="ru2">null</span></span>
+        <span class="small map" id="m2"><span class="tok">0</span> = %d</span>
+      </div>
+    </div>
+    <div class="abs" id="par" style="left:920px;top:440px;inline-size:872px">
+      <span class="g-status ok">Parity ok</span>
+      <span class="small" style="margin-block-start:4px">applied 6, refused 0, machine</span>
+    </div>
+
+    <!-- right 3: PO files and what Godot printed -->
+    <span class="g-pin idle abs" id="p3t" style="left:920px;top:0">i18n/build</span>
+    <div class="g-box panel abs" id="p3" style="left:920px;top:48px;inline-size:872px;block-size:192px">
+      <span class="code">en.po  6 entries</span>
+      <span class="code">de.po  6 entries</span>
+      <span class="code" id="rupo">ru.po  6 entries</span>
+    </div>
+    <span class="g-pin read abs" id="p4t" style="left:920px;top:304px">Godot log</span>
+    <div class="g-box panel abs" id="p4" style="left:920px;top:352px;inline-size:872px;block-size:136px">
+      <span class="code" id="gl1">ru  Играть  С возвращением, Mira!</span>
+      <span class="code" id="gl2">de  Spielen  Willkommen zurück, Mira!</span>
+    </div>
+  </div>
+</div>
+<script src="/__ffkit/ffkit-page.js"></script>
+<script src="stage.js"></script>
+<script src="gif.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const CMDS = [
+  { at: 0, text: "l10nkit check", rate: 0.04 },
+  { at: 3.0, text: 'l10nkit add MENU_SETTINGS --ns menu --source "Settings"', rate: 0.02 },
+  { at: 4.5, text: 'l10nkit add MENU_QUIT --ns menu --source "Quit game"', rate: 0.02 },
+  { at: 5.9, text: "l10nkit check", rate: 0.02 },
+  { at: 6.9, text: "l10nkit batch export --ns menu --locale ru --out ru.json", rate: 0.02 },
+  { at: 9.2, text: "l10nkit batch apply ru.json --model claude-sonnet-5-5", rate: 0.02 },
+  { at: 11.4, text: "l10nkit build --register", rate: 0.02 },
+  { at: 12.6, text: "godot --headless --script probe.gd", rate: 0.02 },
+];
+const fade = (id, t, from, to) => { $(id).style.opacity = G.seg(t, from, G.DUR.dash * 2) * (t >= to ? 0 : 1); };
+G.start({
+  cmd: "l10nkit check",
+  duration: 15,
+  steps: [
+    { at: 0, caption: "Check reads scripts and records for leaks" },
+    { at: 3.0, caption: "Each leak becomes a record and a key" },
+    { at: 6.9, caption: "Export masks {name} and %d as tokens" },
+    { at: 9.2, caption: "Apply restores them and parity passes" },
+    { at: 11.4, caption: "PO files build and Godot resolves tr() in ru, de" },
+  ],
+  setup() {},
+  render(t, p, f, s) {
+    const { seg, show, draw, DUR, EASE } = G;
+    const cur = [...CMDS].reverse().find((c) => t >= c.at);
+    const typing = G.type(s.g.cmdNode, cur.text, t, cur.at + (cur.at ? 0 : 0.3), cur.rate);
+    s.g.cursor.style.opacity = typing ? 1 : 0;
+
+    // check: both panels are read (teal), then the findings appear.
+    const reading = t >= 1.1 && t < 2.6;
+    ["recs", "gd"].forEach((id) => $(id).classList.toggle("src", reading));
+    $("lp1").className = "g-pin abs " + (reading ? "read" : "idle");
+    $("lp2").className = "g-pin abs " + (reading ? "read" : "idle");
+    show($("lp1"), t, 0.8); show($("recs"), t, 0.8);
+    show($("lp2"), t, 1.0); show($("gd"), t, 1.0);
+    for (let i = 0; i < 6; i++) {
+      const at = [0.8, 0.8, 0.8, 0.8, 4.2, 5.6][i];
+      show($("rw" + i), t, at);
+    }
+    $("recs").style.blockSize = `${24 + (t >= 5.6 ? 6 : t >= 4.2 ? 5 : 4) * 56}px`;
+    show($("p1"), t, 2.0);
+    $("l9").innerHTML = t >= 5.6 ? '<span class="ln">9</span>$Quit.text = tr("<span class="chg">MENU_QUIT</span>")' : '<span class="ln">9</span>$Quit.text = "Quit game"';
+    const checked = t >= 6.4;
+    $("p1bad").style.display = checked ? "none" : "block";
+    $("p1ok").style.display = checked ? "block" : "none";
+    $("p1").classList.toggle("is-ok", checked);
+    $("p1").style.blockSize = checked ? "240px" : "400px";
+    if (t >= 7.9) $("p1").style.opacity = 0;
+
+    // export, fill, apply: the batch holds tokens, apply restores the placeholders.
+    $("p2").style.opacity = seg(t, 8.2, DUR.dash * 2) * (t >= 11.9 ? 0 : 1);
+    $("p2").style.translate = `0 ${(1 - seg(t, 8.2, DUR.dash * 2)) * -8}px`;
+    const filled = t >= 9.1, restored = t >= 10.4;
+    const tk = (s) => `<span class="tok">${s}</span>`;
+    $("ru1").innerHTML = !filled ? "null" : restored ? "С возвращением, {name}!" : `С возвращением, ${tk("0")}!`;
+    $("ru2").innerHTML = !filled ? "null" : restored ? "%d монет" : `${tk("0")} монет`;
+    $("m1").style.opacity = restored ? 0 : 1;
+    $("m2").style.opacity = restored ? 0 : 1;
+    $("par").style.opacity = seg(t, 10.9, DUR.dash * 2) * (t >= 11.9 ? 0 : 1);
+    $("p2").classList.toggle("is-ok", restored);
+
+    // build and probe: PO files per locale, then the line Godot printed.
+    show($("p3t"), t, 12.0); show($("p3"), t, 12.0);
+    show($("p4t"), t, 13.4); show($("p4"), t, 13.4);
+    const k = seg(t, 13.6, DUR.phrase, EASE.track);
+    const pt = draw($("gp"), k);
+    $("gp").style.opacity = t >= 13.6 ? 1 : 0;
+    $("bead").setAttribute("cx", pt.x); $("bead").setAttribute("cy", pt.y);
+    $("bead").style.opacity = t >= 13.6 ? 1 : 0;
+    $("p4").classList.toggle("src", t >= 13.4 && t < 14.6);
+  },
+});
+</script>
+</body>
+</html>

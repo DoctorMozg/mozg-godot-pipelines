@@ -1,0 +1,199 @@
+<!doctype html>
+<!--
+  README GIF: game-design-balance. The progression graph of a small game is a set of JSON records in
+  design/progression. designkit analyze reads them (teal) and flags the dead end vault; designkit simulate
+  seeds a run and charts cumulative hours against the 8 h target, where gold marks the one point that
+  breaks it (E01 at 10.5 h). Two record edits fix the dead end and the pacing, and the rerun on the same
+  seed lands at 7.5 h, inside the 6 to 8 h band.
+  Render: ./render.sh game-design-balance   Duration: 15 s + hold.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>game-design-balance GIF</title>
+<link rel="stylesheet" href="kit/fonts.css">
+<link rel="stylesheet" href="kit/tokens.css">
+<link rel="stylesheet" href="video.css">
+<link rel="stylesheet" href="gif.css">
+<style>
+  .abs { position: absolute; }
+  .node { inline-size: 132px; block-size: 92px; box-sizing: border-box; padding: 8px 14px; display: flex; flex-direction: column; justify-content: center; }
+  .node .g-code { font-size: 30px; line-height: 36px; color: var(--ink); }
+  .node .hrs { font-family: var(--font-code); font-size: 28px; line-height: 32px; color: var(--ink-dim); }
+  .node.src { border-inline-start: 8px solid var(--read); }
+  .node.warn { border-inline-start: 8px solid var(--warn); }
+  .rec { inline-size: 860px; block-size: 132px; box-sizing: border-box; padding: 12px 24px; }
+  .rec .g-code { font-size: 32px; display: block; white-space: pre; }
+  .rec.src { border-inline-start: 8px solid var(--read); }
+  .rec .chg { color: var(--ok); font-weight: 600; }
+  .find { block-size: 164px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+  .find .g-code { font-size: 32px; }
+  .ctitle { font-family: var(--font-display); font-weight: 600; font-size: 32px; letter-spacing: 0.08em; font-variation-settings: "wdth" 88; text-transform: uppercase; fill: var(--ink-dim); }
+  .ctick { font-family: var(--font-display); font-weight: 600; font-size: 28px; fill: var(--ink-soft); }
+  .clab { font-family: var(--font-display); font-weight: 700; font-size: 30px; }
+</style>
+</head>
+<body class="v-card">
+<div class="g-stage">
+  <div class="g-body" id="body">
+    <svg class="g-draw" viewBox="0 0 1792 744" width="1792" height="744">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="var(--ink)"/>
+        </marker>
+      </defs>
+      <!-- graph edges: columns at 0, 180, 360, 540, 720; rows at 10, 118, 226 (box 132 x 92) -->
+      <g stroke="var(--ink)" stroke-width="3" fill="none">
+        <path id="e0" d="M132 164 H156 V56 H180"/>
+        <path id="e1" d="M132 164 H156 V272 H180"/>
+        <path id="e2" d="M312 56 H336 V164 H360"/>
+        <path id="e3" d="M312 272 H336 V164 H360"/>
+        <path id="e4" d="M492 164 H516 V56 H540"/>
+        <path id="e5" d="M492 164 H516 V272 H540"/>
+        <path id="e6" d="M672 272 H720"/>
+      </g>
+
+      <!-- chart, drawn from the origin of its plot at (1020, 480): x step 148, y 30.83 per hour -->
+      <g id="chart" transform="translate(920 0)">
+        <g stroke="var(--rule)" stroke-width="2">
+          <line x1="100" y1="440" x2="840" y2="440"/>
+          <line x1="100" y1="316.7" x2="840" y2="316.7"/>
+          <line x1="100" y1="193.3" x2="840" y2="193.3"/>
+          <line x1="100" y1="70" x2="840" y2="70"/>
+        </g>
+        <line x1="100" y1="70" x2="100" y2="440" stroke="var(--ink)" stroke-width="3"/>
+        <line x1="100" y1="440" x2="840" y2="440" stroke="var(--ink)" stroke-width="3"/>
+        <g class="ctick" text-anchor="end">
+          <text x="84" y="450">0</text><text x="84" y="327">4</text><text x="84" y="203">8</text><text x="84" y="80">12</text>
+        </g>
+        <g class="ctick" text-anchor="middle">
+          <text x="100" y="488">start</text><text x="248" y="488">lamp</text><text x="396" y="488">pick</text>
+          <text x="544" y="488">shaft</text><text x="692" y="488">lift</text><text x="840" y="488">E01</text>
+        </g>
+        <line id="target" x1="100" y1="193.3" x2="840" y2="193.3" stroke="var(--ink)" stroke-width="3" stroke-dasharray="14 10"/>
+        <text id="tlab" class="clab" x="116" y="168" fill="var(--ink)">target 8 h</text>
+        <path id="ghost" d="M100 440 L248 409.2 L396 362.9 L544 270.4 L692 147.1 L840 116.2" fill="none" stroke="var(--idle)" stroke-width="5" stroke-dasharray="12 8"/>
+        <path id="curveA" d="M100 440 L248 409.2 L396 362.9 L544 270.4 L692 147.1 L840 116.2" fill="none" stroke="var(--ink)" stroke-width="5"/>
+        <path id="curveB" d="M100 440 L248 409.2 L396 362.9 L544 270.4 L692 239.6 L840 208.8" fill="none" stroke="var(--ink)" stroke-width="5"/>
+        <line id="over" x1="840" y1="193.3" x2="840" y2="116.2" stroke="var(--signal)" stroke-width="6"/>
+        <rect id="ptA" x="824" y="100" width="32" height="32" fill="var(--signal)" stroke="var(--bg)" stroke-width="4"/>
+        <text id="ptAlab" class="clab" x="790" y="98" text-anchor="end" fill="var(--signal-text)">10.5 h</text>
+        <rect id="ptB" x="824" y="193" width="32" height="32" fill="var(--ok)" stroke="var(--bg)" stroke-width="4"/>
+        <text id="ptBlab" class="clab" x="856" y="266" text-anchor="end" fill="var(--ok)">7.5 h</text>
+      </g>
+    </svg>
+
+    <div class="g-box node abs" id="n_start" style="left:0;top:118px"><span class="g-code">start</span><span class="hrs">0 h</span></div>
+    <div class="g-box node abs" id="n_lamp" style="left:180px;top:10px"><span class="g-code">lamp</span><span class="hrs">1 h</span></div>
+    <div class="g-box node abs" id="n_pick" style="left:180px;top:226px"><span class="g-code">pick</span><span class="hrs">1.5 h</span></div>
+    <div class="g-box node abs" id="n_shaft" style="left:360px;top:118px"><span class="g-code">shaft</span><span class="hrs">3 h</span></div>
+    <div class="g-box node abs" id="n_vault" style="left:540px;top:10px"><span class="g-code">vault</span><span class="hrs">2 h</span></div>
+    <div class="g-box node abs" id="n_lift" style="left:540px;top:226px"><span class="g-code">lift</span><span class="hrs" id="liftH">4 h</span></div>
+    <div class="g-box node abs" id="n_E01" style="left:720px;top:226px"><span class="g-code">E01</span><span class="hrs">1 h</span></div>
+
+    <span class="g-pin abs" id="rp" style="left:0;top:346px">design/progression</span>
+    <div class="g-box rec abs" id="rec" style="left:0;top:408px">
+      <span class="g-code" id="r1">lift.json   "hours": 4</span>
+      <span class="g-code" id="r2">vault.json  "leaf": false</span>
+    </div>
+
+    <span class="g-label abs" id="ct" style="left:920px;top:0">Cumulative hours, one route</span>
+
+    <div class="g-box find abs" id="fL" style="left:0;top:580px;inline-size:860px">
+      <span class="g-status warn" id="fLs">Warning</span>
+      <span class="g-code" id="fLt">dead_end  vault leads nowhere</span>
+    </div>
+    <div class="g-box find abs" id="fR" style="left:920px;top:580px;inline-size:872px">
+      <span class="g-status warn" id="fRs">Warning</span>
+      <span class="g-code" id="fRt">too_long  E01 median 10.5 h, band 6 to 8</span>
+    </div>
+  </div>
+</div>
+<script src="/__ffkit/ffkit-page.js"></script>
+<script src="stage.js"></script>
+<script src="gif.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const NODES = ["start", "lamp", "pick", "shaft", "vault", "lift", "E01"];
+const CMDS = [
+  { at: 0, text: "designkit analyze --project ." },
+  { at: 4.6, text: "designkit simulate --project . --seed 0" },
+  { at: 11.0, text: "designkit simulate --project . --seed 0" },
+];
+G.start({
+  cmd: "designkit analyze --project .",
+  duration: 15,
+  steps: [
+    { at: 0, caption: "Progression nodes are plain JSON records" },
+    { at: 3.2, caption: "Analyze flags a dead end in the graph" },
+    { at: 4.6, caption: "Simulate charts hours against the 8 h target" },
+    { at: 8.6, caption: "Two record edits fix both findings" },
+    { at: 11.0, caption: "Rerun on the same seed lands within budget" },
+  ],
+  setup() {},
+  render(t, p, f, s) {
+    const { seg, show, draw, DUR, EASE } = G;
+    const cur = [...CMDS].reverse().find((c) => t >= c.at);
+    const typing = G.type(s.g.cmdNode, cur.text, t, cur.at + (cur.at ? 0 : 0.3), 0.04);
+    s.g.cursor.style.opacity = typing ? 1 : 0;
+
+    const fixed = t >= 9.6;
+    // analyze: the records appear and are read (teal), the edges draw, the dead end is flagged.
+    NODES.forEach((id, i) => show($("n_" + id), t, 0.9 + i * 0.15));
+    const reading = t >= 1.9 && t < 3.3;
+    NODES.forEach((id) => $("n_" + id).classList.toggle("src", reading));
+    $("rec").classList.toggle("src", reading);
+    $("rp").className = "g-pin abs" + (reading ? " read" : " idle");
+    show($("rp"), t, 0.9);
+    show($("rec"), t, 1.2);
+    for (let i = 0; i < 7; i++) {
+      const k = seg(t, 1.6 + i * 0.1, DUR.word, EASE.track);
+      draw($("e" + i), k);
+      if (k >= 1) $("e" + i).setAttribute("marker-end", "url(#arr)"); else $("e" + i).removeAttribute("marker-end");
+    }
+    $("n_vault").classList.toggle("warn", t >= 3.4 && !fixed);
+    $("n_vault").classList.toggle("is-idle", fixed);
+    show($("fL"), t, 3.4);
+    $("fLs").className = "g-status " + (fixed ? "ok" : "warn");
+    $("fLs").textContent = fixed ? "Fixed" : "Warning";
+    $("fLt").textContent = fixed ? "vault is a leaf: a side reward" : "dead_end  vault leads nowhere";
+
+    // simulate: the cumulative curve draws, the gold point breaks the target.
+    show($("ct"), t, 5.0);
+    $("chart").style.opacity = seg(t, 5.0, DUR.dash * 2);
+    show($("target"), t, 5.2);
+    show($("tlab"), t, 5.2);
+    const a = seg(t, 5.6, DUR.phrase * 1.4, EASE.track);
+    draw($("curveA"), a);
+    const hitA = seg(t, 7.2, DUR.dash * 2);
+    const goneA = t >= 11.0 ? 0 : 1;
+    $("ptA").style.opacity = hitA * goneA;
+    $("ptAlab").style.opacity = hitA * goneA;
+    $("over").style.opacity = hitA * goneA;
+    show($("fR"), t, 7.4);
+
+    // fix: the records change in place, the old curve is kept as a ghost.
+    $("r1").innerHTML = fixed ? 'lift.json   "hours": <span class="chg">1</span>' : 'lift.json   "hours": 4';
+    $("r2").innerHTML = fixed ? 'vault.json  "leaf": <span class="chg">true</span>' : 'vault.json  "leaf": false';
+    $("liftH").textContent = fixed ? "1 h" : "4 h";
+    $("rec").classList.toggle("is-ok", t >= 9.6);
+    $("ghost").style.opacity = t >= 11.0 ? 1 : 0;
+    $("curveA").style.opacity = t >= 11.0 ? 0 : 1;
+
+    // rerun: same seed, the curve ends under the target.
+    const b = seg(t, 11.6, DUR.phrase * 1.2, EASE.track);
+    draw($("curveB"), b);
+    $("curveB").style.opacity = t >= 11.6 ? 1 : 0;
+    const hitB = seg(t, 12.9, DUR.dash * 2);
+    $("ptB").style.opacity = hitB;
+    $("ptBlab").style.opacity = hitB;
+    const rerun = t >= 13.0;
+    $("fRs").className = "g-status " + (rerun ? "ok" : "warn");
+    $("fRs").textContent = rerun ? "In band" : "Warning";
+    $("fRt").textContent = rerun ? "E01 median 7.5 h, 0 findings" : "too_long  E01 median 10.5 h, band 6 to 8";
+    $("fR").classList.toggle("is-ok", rerun);
+  },
+});
+</script>
+</body>
+</html>

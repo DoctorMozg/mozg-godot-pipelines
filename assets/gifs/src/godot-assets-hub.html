@@ -1,0 +1,133 @@
+<!doctype html>
+<!--
+  README GIF: godot-assets-hub. assetkit registers three versions, each one pending review. The review hub lists them
+  as a ruled list and marks the take waiting on the owner (gold). The owner approves one, retakes one with a hint
+  (a new version follows) and rejects one; the folded status counts update after each decision.
+  Render: ./render.sh godot-assets-hub   Duration: 15 s + hold.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>godot-assets hub GIF</title>
+<link rel="stylesheet" href="kit/fonts.css">
+<link rel="stylesheet" href="kit/tokens.css">
+<link rel="stylesheet" href="video.css">
+<link rel="stylesheet" href="gif.css">
+<style>
+  .abs { position: absolute; }
+  .head { inset-block-start: 0; inset-inline: 0; block-size: 64px; border-block-end: 3px solid var(--ink); }
+  .head .g-status { position: absolute; inset-block-start: 6px; }
+  .item { inset-inline: 0; block-size: 184px; box-sizing: border-box; }
+  .item .name { inset-inline-start: 32px; inset-block-start: 28px; }
+  .item .meta { inset-inline-start: 32px; inset-block-start: 96px; font-size: 32px; line-height: 44px; color: var(--ink-soft); white-space: nowrap; }
+  .item .ver { inset-inline-start: 660px; inset-block-start: 66px; font-size: 40px; }
+  .item .st { inset-inline-start: 790px; inset-block-start: 72px; }
+  .acts { inset-inline-start: 1196px; inset-block-start: 62px; display: flex; gap: 12px; }
+  .btn { padding: 4px 16px; border: 2px solid var(--ink); border-radius: 2px; font-family: var(--font-display); font-weight: 600; font-size: 30px; line-height: 42px;
+    letter-spacing: 0.08em; font-variation-settings: "wdth" 88; text-transform: uppercase; background: var(--surface); }
+  .btn.on { background: var(--ink); color: var(--bg); }
+</style>
+</head>
+<body class="v-card">
+<div class="g-stage">
+  <div class="g-body" id="body">
+    <div class="abs head" id="head">
+      <span class="g-status idle" id="c-pending" style="left:0">pending review 0</span>
+      <span class="g-status ok" id="c-approved" style="left:470px">approved 0</span>
+      <span class="g-status warn" id="c-retake" style="left:860px">retake 0</span>
+      <span class="g-status danger" id="c-rejected" style="left:1200px">rejected 0</span>
+    </div>
+
+    <div class="g-box item" id="i1" style="top:90px">
+      <span class="abs g-title name">Coin</span><span class="abs meta" id="m1">image</span>
+      <span class="abs g-code ver" id="v1">v1</span><span class="abs g-status idle st" id="s1">pending review</span>
+      <div class="abs acts" id="a1"><span class="btn" id="b1a">Approve</span><span class="btn">Retake</span><span class="btn">Reject</span></div>
+    </div>
+    <div class="g-box item" id="i2" style="top:290px">
+      <span class="abs g-title name">Hero</span><span class="abs meta" id="m2">sprite_frames</span>
+      <span class="abs g-code ver" id="v2">v1</span><span class="abs g-status idle st" id="s2">pending review</span>
+      <div class="abs acts" id="a2"><span class="btn">Approve</span><span class="btn" id="b2r">Retake</span><span class="btn">Reject</span></div>
+    </div>
+    <div class="g-box item" id="i3" style="top:490px">
+      <span class="abs g-title name">Alarm</span><span class="abs meta" id="m3">audio</span>
+      <span class="abs g-code ver" id="v3">v1</span><span class="abs g-status idle st" id="s3">pending review</span>
+      <div class="abs acts" id="a3"><span class="btn">Approve</span><span class="btn">Retake</span><span class="btn" id="b3x">Reject</span></div>
+    </div>
+  </div>
+</div>
+<script src="/__ffkit/ffkit-page.js"></script>
+<script src="stage.js"></script>
+<script src="gif.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const CMDS = [
+  { at: 0, text: "assetkit version add coin-4k2m --file c.png --origin human" },
+  { at: 3.6, text: "assetkit hub serve --project ." },
+  { at: 6.0, text: "assetkit decide coin-4k2m approve" },
+  { at: 8.4, text: 'assetkit decide hero-7f3k retake --body "thin outline"' },
+  { at: 10.2, text: "assetkit pending --project ." },
+  { at: 11.9, text: "assetkit decide alarm-2xq9 reject" },
+  { at: 13.5, text: "assetkit status --project ." },
+];
+const WORD = { pending: "pending review", approved: "approved", retake: "retake", rejected: "rejected" };
+const KIND = { pending: "idle", approved: "ok", retake: "warn", rejected: "danger" };
+
+// One list row: `phases` is [[from, state], ...]; the box is gold while waiting on the owner.
+function item(t, n, arrive, phases, turn, press) {
+  const box = $("i" + n);
+  G.show(box, t, arrive);
+  const state = [...phases].reverse().find(([at]) => t >= at)?.[1] ?? "pending";
+  const waiting = t >= turn[0] && t < turn[1];
+  box.classList.toggle("is-turn", waiting);
+  box.classList.toggle("is-ok", state === "approved");
+  box.classList.toggle("is-fail", state === "rejected");
+  const st = $("s" + n);
+  st.textContent = WORD[state];
+  st.className = "g-status st abs " + KIND[state];
+  $("a" + n).style.display = waiting ? "flex" : "none";
+  const btn = $(press.id);
+  btn.classList.toggle("on", t >= press.at);
+  return state;
+}
+
+G.start({
+  cmd: CMDS[0].text,
+  duration: 15,
+  steps: [
+    { at: 0, caption: "Each new version registers as pending review" },
+    { at: 3.6, caption: "The hub lists the take waiting on the owner" },
+    { at: 6.0, caption: "Approve one and its status folds to approved" },
+    { at: 8.4, caption: "Retake with a hint and a new version follows" },
+    { at: 11.9, caption: "Reject one and the folded status updates" },
+  ],
+  setup() {},
+  render(t, p, f, s) {
+    const { show } = G;
+    const cur = [...CMDS].reverse().find((c) => t >= c.at);
+    s.g.cmdNode.style.fontSize = cur.text.length > 50 ? "34px" : ""; // long commands shrink to clear the lockup
+    const typing = G.type(s.g.cmdNode, cur.text, t, cur.at + (cur.at ? 0 : 0.3), 0.04);
+    s.g.cursor.style.opacity = typing ? 1 : 0;
+
+    const states = [
+      item(t, 1, 0.9, [[6.8, "approved"]], [4.2, 6.8], { id: "b1a", at: 6.4 }),
+      item(t, 2, 1.5, [[9.2, "retake"], [11.0, "pending"]], [7.2, 9.2], { id: "b2r", at: 8.9 }),
+      item(t, 3, 2.1, [[13.3, "rejected"]], [11.4, 13.3], { id: "b3x", at: 12.9 }),
+    ];
+    // Hero's retake carries the owner's hint, then v2 answers it.
+    $("m2").textContent = t >= 9.2 ? 'Hint: "thin outline"' : "sprite_frames";
+    $("v2").textContent = t >= 11.0 ? "v2" : "v1";
+    $("m2").style.color = t >= 9.2 ? "var(--ink)" : "";
+
+    // The folded status line counts what is in each state; a row not yet arrived counts nothing.
+    const arrived = [0.9, 1.5, 2.1].map((at) => t >= at);
+    const count = (name) => states.filter((st, i) => arrived[i] && st === name).length;
+    ["pending", "approved", "retake", "rejected"].forEach((name) => {
+      $("c-" + name).textContent = `${WORD[name]} ${count(name)}`;
+    });
+    $("c-pending").style.opacity = t >= 0.9 ? 1 : 0;
+    ["approved", "retake", "rejected"].forEach((name) => ($("c-" + name).style.opacity = t >= 2.4 ? (count(name) ? 1 : 0.45) : 0));
+  },
+});
+</script>
+</body>
+</html>

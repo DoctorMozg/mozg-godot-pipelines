@@ -36,6 +36,11 @@ PAGE_FILES = (
     "bulk.js",
     "app.js",
     "app.css",
+    "tokens.css",
+    "fonts.css",
+    "archivo-latin-wdth-normal.woff2",
+    "readex-pro-latin-wght-normal.woff2",
+    "jetbrains-mono-latin-400-normal.woff2",
 )
 PAGE_ROUTES = {"/" if name == "index.html" else f"/{name}": name for name in PAGE_FILES}
 PAGE_POLICY = "default-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'"

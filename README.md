@@ -15,7 +15,7 @@ A plugin marketplace for Godot 4 game development, for Claude Code and Codex. Ag
 
 ## Plugins
 
-<p align="center"><img src="assets/gifs/plugins.gif" alt="Eight plugin cartridges drop onto a shelf, each labelled with its stdlib Python kit: godotkit, assetkit, designkit, l10nkit, studiokit, artkit, uikit, audiokit" width="100%"></p>
+<p align="center"><img src="assets/gifs/mozg-godot-plugins.gif" alt="Eight plugin cards arrive as each is installed, each with its stdlib Python kit, skill count and job, ending on 8 plugins, 8 kits, 24 skills" width="100%"></p>
 
 | Plugin         | Kit         | Skills                                                                                   | What it does                                                                                                                                                                        |
 | -------------- | ----------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -30,45 +30,27 @@ A plugin marketplace for Godot 4 game development, for Claude Code and Codex. Ag
 
 `godot-l10n` also ships the `l10n-judge` agent, which reviews translations in a fresh context. `godot-studio` ships the `architecture-reviewer` agent for high-risk lanes, and calls godot-core's `godotkit` for worktrees and the gate, so it needs godot-core installed too. `godot-art` ships the `art-readability-judge` and `art-style-judge` agents, calls godot-assets' `assetkit` to register versions, and leaves generation to the fal-media plugin of the mozg-video marketplace. `godot-ui` ships the `ui-readability-judge` and `ui-conformance-judge` agents and calls godot-core's `godotkit`, godot-assets' `assetkit` and godot-l10n's `l10nkit`. `godot-audio` ships no judge, because an agent cannot hear: its reports say "measured, not heard" and the owner listens in the hub. It calls godot-assets' `assetkit` and leaves generation to fal-media.
 
-A Godot run is judged by its log and its summary line, never by the exit code alone.
+A Godot run is judged by its log and its summary line, never by the exit code alone. `godotkit gate` runs every step, a fix means a whole new run, and only a passing gate writes the receipt that lets a commit through.
 
-<p align="center"><img src="assets/gifs/log-judged.gif" alt="A Godot run exits 0 with a script error in its log; godotkit reports script_error, zero_checks, test_failures or ok from the log and summary line" width="100%"></p>
+<p align="center"><img src="assets/gifs/godot-core-gate.gif" alt="The godotkit gate runs import, check, boot and test; boot exits 0 but a SCRIPT ERROR log line fails it, a fix and rerun pass every step, and the gate receipt lets the commit through" width="100%"></p>
 
-`godotkit gate` runs every step, a fix means a whole new run, and the receipt decides whether a commit is allowed.
+`godot-assets` registers every version as pending review, and the owner approves, retakes with a hint or rejects it in the review hub.
 
-<p align="center"><img src="assets/gifs/gate-receipt.gif" alt="A robot hops across the eleven gate steps, a failing test step turns red, the gate is rerun, and receipt verify returns ok" width="100%"></p>
+<p align="center"><img src="assets/gifs/godot-assets-hub.gif" alt="The assetkit review hub lists three assets pending review: one is approved, one is retaken with a hint and gets a new version, one is rejected, and the folded status counts update" width="100%"></p>
 
-`godot-assets` keeps immutable versions, a retake loop and a promote into `res://`.
+`game-design` keeps progression in JSON records that `designkit` analyzes for dead ends and simulates against a time budget.
 
-<p align="center"><img src="assets/gifs/asset-lifecycle.gif" alt="An asset goes through pending_review, a retake with a region note, a second version, approval and assetkit promote into res://" width="100%"></p>
+<p align="center"><img src="assets/gifs/game-design-balance.gif" alt="designkit analyzes a progression graph of JSON node records and simulates it, charting cumulative hours against an 8 h target; after two record edits the rerun lands within the band" width="100%"></p>
 
-`godot-studio` splits work into file-owned lanes and merges them one at a time, each gated.
+`godot-l10n` keeps strings as records, catches leaks in GDScript, masks placeholders during translation, and builds PO files that Godot resolves.
 
-<p align="center"><img src="assets/gifs/studio-lanes.gif" alt="Three lanes branch off main, an edit outside a lane is refused with not_owned, and each lane merges through godotkit gate" width="100%"></p>
+<p align="center"><img src="assets/gifs/godot-l10n-strings.gif" alt="l10nkit finds a missing key and a hard-coded string in a GDScript file, masks placeholders in a translation batch and restores them, builds PO files, and Godot resolves tr() in Russian and German" width="100%"></p>
+
+`godot-studio` splits work into file-owned lanes, and the merge queue runs the gate on the merged tree before anything lands on main.
+
+<p align="center"><img src="assets/gifs/godot-studio-lanes.gif" alt="Two file-owned studiokit lanes open in warm worktrees, the ownership hook refuses an edit outside a lane, both lanes pass lane check, and the merge queue runs the gate on the merged tree before one verified merge lands on main" width="100%"></p>
 
 The plan and the decisions behind it are in [docs/plan.md](docs/plan.md).
-
-## See it work
-
-**godot-core**: the gate judges each step by the Godot log, so a boot that exits 0 with a script error still fails, and only a passing gate writes the receipt that lets a commit through.
-
-![The godotkit gate runs import, check, boot and test; boot exits 0 but a SCRIPT ERROR log line fails it, a fix and rerun pass every step, and the gate receipt lets the commit through](assets/gifs/godot-core-gate.gif)
-
-**godot-assets**: every version is registered as pending review, and the owner approves, retakes with a hint or rejects it in the review hub.
-
-![The assetkit review hub lists three assets pending review: one is approved, one is retaken with a hint and gets a new version, one is rejected, and the folded status counts update](assets/gifs/godot-assets-hub.gif)
-
-**game-design**: progression lives in JSON records that designkit analyzes for dead ends and simulates against a time budget.
-
-![designkit analyzes a progression graph of JSON node records and simulates it, charting cumulative hours against an 8 h target; after two record edits the rerun lands within the band](assets/gifs/game-design-balance.gif)
-
-**godot-l10n**: strings are records, leaks in GDScript are caught, placeholders are masked during translation, and the built PO files resolve in Godot.
-
-![l10nkit finds a missing key and a hard-coded string in a GDScript file, masks placeholders in a translation batch and restores them, builds PO files, and Godot resolves tr() in Russian and German](assets/gifs/godot-l10n-strings.gif)
-
-**godot-studio**: each task gets a lane that owns its files, and the merge queue runs the gate on the merged tree before anything lands on main.
-
-![Two file-owned studiokit lanes open in warm worktrees, the ownership hook refuses an edit outside a lane, both lanes pass lane check, and the merge queue runs the gate on the merged tree before one verified merge lands on main](assets/gifs/godot-studio-lanes.gif)
 
 ## Requirements
 

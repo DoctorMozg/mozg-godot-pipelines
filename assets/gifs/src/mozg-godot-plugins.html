@@ -1,0 +1,82 @@
+<!doctype html>
+<!--
+  README GIF: mozg-godot-plugins. The band types one install per plugin while its card arrives on the 4x2 grid:
+  name, kit, skill count and job. The payoff stamp counts the suite (gold: the stamp's square, the one signal).
+  Render: ./render.sh mozg-godot-plugins   Duration: 12.5 s + hold.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>mozg-godot plugins GIF</title>
+<link rel="stylesheet" href="kit/fonts.css">
+<link rel="stylesheet" href="kit/tokens.css">
+<link rel="stylesheet" href="video.css">
+<link rel="stylesheet" href="gif.css">
+<style>
+  .card { inline-size: 416px; block-size: 250px; box-sizing: border-box; padding: 24px 28px; }
+  .card .g-title { font-size: 44px; line-height: 52px; }
+  .card .g-code { color: var(--read); margin-block-start: 6px; }
+  .card .g-label { margin-block-start: 22px; }
+  .card .g-text { margin-block-start: 6px; color: var(--ink); }
+</style>
+</head>
+<body class="v-card">
+<div class="g-stage">
+  <div class="g-body" id="body"></div>
+</div>
+<script src="/__ffkit/ffkit-page.js"></script>
+<script src="stage.js"></script>
+<script src="gif.js"></script>
+<script>
+const PLUGINS = [
+  ["godot-core", "godotkit", 6, "log-judged gate"],
+  ["godot-assets", "assetkit", 2, "versions, review hub"],
+  ["game-design", "designkit", 6, "records, balance"],
+  ["godot-l10n", "l10nkit", 2, "strings to PO files"],
+  ["godot-studio", "studiokit", 2, "lanes, merge queue"],
+  ["godot-art", "artkit", 2, "art bible, batches"],
+  ["godot-ui", "uikit", 2, "theme, layout checks"],
+  ["godot-audio", "audiokit", 2, "cues, loudness"],
+];
+const FIRST = 0.3;
+const EVERY = 1.25;
+
+G.start({
+  cmd: "",
+  duration: 12.5,
+  steps: [
+    { at: 0, caption: "One marketplace, eight plugins" },
+    { at: 3.4, caption: "Each plugin ships one stdlib Python kit" },
+    { at: 7.0, caption: "Skills call the kit, project data stays JSON records" },
+    { at: 10.6, caption: "Installs on Claude Code and Codex" },
+  ],
+  setup() {
+    const body = document.getElementById("body");
+    const cards = PLUGINS.map(([name, kit, skills, job], i) => {
+      const box = G.el("div", "g-box card", body);
+      box.style.left = `${(i % 4) * 458}px`;
+      box.style.top = `${Math.floor(i / 4) * 290 + 20}px`;
+      G.el("div", "g-title", box, name);
+      G.el("div", "g-code", box, kit);
+      G.el("div", "g-label", box, `${skills} skills`);
+      G.el("div", "g-text", box, job);
+      return box;
+    });
+    const stamp = G.el("div", "g-verdict", body, "8 plugins, 8 kits, 24 skills");
+    stamp.style.position = "absolute";
+    stamp.style.left = "0";
+    stamp.style.top = "620px";
+    return { cards, stamp };
+  },
+  render(t, p, f, s) {
+    const i = Math.min(PLUGINS.length - 1, Math.max(0, Math.floor((t - FIRST) / EVERY)));
+    const at = FIRST + i * EVERY;
+    const typing = G.type(s.g.cmdNode, `claude plugin install ${PLUGINS[i][0]}@mozg-godot`, t, at, 0.02);
+    s.g.cursor.style.opacity = typing ? 1 : 0;
+    s.cards.forEach((card, k) => G.show(card, t, FIRST + k * EVERY + 0.7));
+    G.show(s.stamp, t, 11.0);
+  },
+});
+</script>
+</body>
+</html>

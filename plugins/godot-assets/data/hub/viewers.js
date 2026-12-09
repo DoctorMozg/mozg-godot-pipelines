@@ -407,7 +407,7 @@ window.HubViewers = (() => {
     const file = firstOf(version, "image/svg");
     const url = file && ctx.fileUrl(file);
     if (!url) return image(item, version, ctx);
-    const canvas = el("div", { class: "graph" });
+    const canvas = el("div", { class: "graph", "data-theme": "paper" });
     const notes = ctx.regionNotes(version.id).filter((n) => NODE.test(n.region.selector));
     const draft = ctx.draft();
     const pending = el("span", { class: "meta", "data-pending": "1" },

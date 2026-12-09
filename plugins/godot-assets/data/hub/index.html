@@ -1,17 +1,23 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr" data-theme="auto" data-density="compact">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Asset review</title>
     <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="fonts.css">
+    <link rel="stylesheet" href="tokens.css">
     <link rel="stylesheet" href="app.css">
   </head>
   <body>
+    <a class="skip-link" href="#grid">Skip to assets</a>
     <div class="top">
-    <header class="bar">
+    <header class="bar" data-theme="enamel">
       <h1>Asset review</h1>
-      <input id="search" type="search" placeholder="Search title or id" aria-label="Search">
+      <div class="find">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search" type="search" placeholder="Search title or id" aria-label="Search">
+      </div>
       <label>Family <select id="family"></select></label>
       <label>Status
         <select id="filter">
@@ -49,16 +55,18 @@
     <main id="grid" class="grid" aria-live="polite"></main>
     <section id="strings" class="strings" hidden>
       <h2>Strings</h2>
-      <label>Locale <select id="string-locale"></select></label>
-      <label>State
-        <select id="string-state">
-          <option value="">all</option>
-          <option>machine</option>
-          <option>translated</option>
-          <option>reviewed</option>
-          <option>stale</option>
-        </select>
-      </label>
+      <div class="filters">
+        <label>Locale <select id="string-locale"></select></label>
+        <label>State
+          <select id="string-state">
+            <option value="">all</option>
+            <option>machine</option>
+            <option>translated</option>
+            <option>reviewed</option>
+            <option>stale</option>
+          </select>
+        </label>
+      </div>
       <table>
         <thead><tr><th>Key</th><th>Source</th><th>Translation</th><th>State</th><th>Screenshots</th><th></th></tr></thead>
         <tbody id="string-rows"></tbody>
@@ -66,15 +74,17 @@
     </section>
     <section id="findings" class="strings findings" hidden>
       <h2>Playtest findings</h2>
-      <label>Status
-        <select id="finding-status">
-          <option value="">all</option>
-          <option>open</option>
-          <option>accepted</option>
-          <option>dismissed</option>
-          <option>rerun</option>
-        </select>
-      </label>
+      <div class="filters">
+        <label>Status
+          <select id="finding-status">
+            <option value="">all</option>
+            <option>open</option>
+            <option>accepted</option>
+            <option>dismissed</option>
+            <option>rerun</option>
+          </select>
+        </label>
+      </div>
       <table>
         <thead><tr><th>Finding</th><th>Evidence</th><th>Class</th><th>Status</th><th></th></tr></thead>
         <tbody id="finding-rows"></tbody>

@@ -48,6 +48,28 @@ A Godot run is judged by its log and its summary line, never by the exit code al
 
 The plan and the decisions behind it are in [docs/plan.md](docs/plan.md).
 
+## See it work
+
+**godot-core**: the gate judges each step by the Godot log, so a boot that exits 0 with a script error still fails, and only a passing gate writes the receipt that lets a commit through.
+
+![The godotkit gate runs import, check, boot and test; boot exits 0 but a SCRIPT ERROR log line fails it, a fix and rerun pass every step, and the gate receipt lets the commit through](assets/gifs/godot-core-gate.gif)
+
+**godot-assets**: every version is registered as pending review, and the owner approves, retakes with a hint or rejects it in the review hub.
+
+![The assetkit review hub lists three assets pending review: one is approved, one is retaken with a hint and gets a new version, one is rejected, and the folded status counts update](assets/gifs/godot-assets-hub.gif)
+
+**game-design**: progression lives in JSON records that designkit analyzes for dead ends and simulates against a time budget.
+
+![designkit analyzes a progression graph of JSON node records and simulates it, charting cumulative hours against an 8 h target; after two record edits the rerun lands within the band](assets/gifs/game-design-balance.gif)
+
+**godot-l10n**: strings are records, leaks in GDScript are caught, placeholders are masked during translation, and the built PO files resolve in Godot.
+
+![l10nkit finds a missing key and a hard-coded string in a GDScript file, masks placeholders in a translation batch and restores them, builds PO files, and Godot resolves tr() in Russian and German](assets/gifs/godot-l10n-strings.gif)
+
+**godot-studio**: each task gets a lane that owns its files, and the merge queue runs the gate on the merged tree before anything lands on main.
+
+![Two file-owned studiokit lanes open in warm worktrees, the ownership hook refuses an edit outside a lane, both lanes pass lane check, and the merge queue runs the gate on the merged tree before one verified merge lands on main](assets/gifs/godot-studio-lanes.gif)
+
 ## Requirements
 
 - Python 3.11 or newer. The kits use only the standard library.

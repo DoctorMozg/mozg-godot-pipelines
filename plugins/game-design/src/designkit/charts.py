@@ -13,19 +13,20 @@ from designkit.contracts import Json
 from designkit.design import Design
 from designkit.graph import ProgressionAnalysis, mode_hours
 
-FONT = "font: 12px sans-serif; fill: #1d2025;"
+# SGON palette as hex: a standalone SVG cannot read the page's custom properties.
+# Ink carries the data, teal marks the reference band, gold the one highlighted series.
+FONT = "font: 12px Archivo, system-ui, sans-serif; fill: #0e0f12;"
 STYLE = f"""
 text {{ {FONT} }}
-.axis {{ stroke: #59606b; stroke-width: 1; }}
-.grid {{ stroke: #e3e5e8; stroke-width: 1; }}
-.band {{ fill: #dcfce7; }}
-.spread {{ fill: #93c5fd; }}
-.median {{ stroke: #1d4ed8; stroke-width: 3; }}
-.curve {{ fill: none; stroke: #1d4ed8; stroke-width: 2; }}
-.gap {{ stroke: #b45309; stroke-width: 1.5; stroke-dasharray: 4 3; }}
-.cell {{ fill: #f4f5f7; stroke: #ffffff; stroke-width: 2; }}
-.cell.empty {{ fill: #fee2e2; }}
-.cell.short {{ fill: #fecaca; }}
+.axis {{ stroke: #5a626c; stroke-width: 1; }}
+.grid {{ stroke: #dce0e2; stroke-width: 1; }}
+.band {{ fill: #2b7a8c; fill-opacity: 0.16; }}
+.spread {{ fill: #c3c9ce; }}
+.median {{ stroke: #cba344; stroke-width: 3; }}
+.curve {{ fill: none; stroke: #0e0f12; stroke-width: 2; }}
+.gap {{ stroke: #cba344; stroke-width: 2; stroke-dasharray: 4 3; }}
+.cell {{ fill: #eceeed; stroke: #ffffff; stroke-width: 2; }}
+.cell.empty, .cell.short {{ fill: #f6e4df; }}
 """
 LABEL_W, ROW_H, PLOT_W, CELL_W = 170, 26, 640, 110
 MARGIN = 20

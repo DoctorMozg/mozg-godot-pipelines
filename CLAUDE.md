@@ -9,6 +9,7 @@ Plugin marketplace `mozg-godot` for Godot 4 game development. The plan, its mile
 - `contracts/` — shared schemas, once two plugins exchange files.
 - `tools/` — repo checks: skill lint, layout rules, commit-message rule.
 - `docs/` — plan, research, review queue.
+- `assets/` — README images in the SGON brand (`/home/drmozg/Work/Petproj/sgon-brand`). The hero is rendered by `assets/hero/src/render.sh` from a drafting-sheet plate, each GIF by `assets/gifs/src/render.sh <name>` from its HTML page, and the logo lockups are in `assets/logo/`. Never edit a `.webp` or `.gif` by hand. A plugin icon (`.claude-plugin/icon.png`, 512 px) is an ink line drawing on paper `#f3f4f2` with one flat gold `#cba344` object and no text.
 - `.mz/` — working notes (git-ignored).
 
 ## Commands

@@ -30,14 +30,15 @@ LABEL_CHARS = 22
 SWEEPS = 4
 # Paint goes into attributes, not a <style> element: the hub inlines the graph under a CSP
 # that blocks inline styles, and its own stylesheet can still override attributes.
-EDGE_PAINT = 'fill="none" stroke="#8a8f98" stroke-width="1.2"'
-TEXT_PAINT = 'font-family="sans-serif" font-size="12" fill="#1d2025"'
-BOX_PAINT = {"fill": "#f4f5f7", "stroke": "#59606b", "stroke-width": "1.2"}
+# Colours are SGON palette hex: ink for data, teal for reference, gold only on a highlight.
+EDGE_PAINT = 'fill="none" stroke="#7c818a" stroke-width="1.2"'
+TEXT_PAINT = 'font-family="Archivo, system-ui, sans-serif" font-size="12" fill="#0e0f12"'
+BOX_PAINT = {"fill": "#f3f4f2", "stroke": "#5a626c", "stroke-width": "1.2"}
 # Later classes win, as later rules of a stylesheet would.
 FLAG_PAINT = {
-    "terminal": {"fill": "#dbeafe", "stroke": "#1d4ed8", "stroke-width": "2"},
-    "dead-end": {"stroke": "#b45309", "stroke-dasharray": "4 3"},
-    "unreachable": {"fill": "#fee2e2", "stroke": "#b91c1c"},
+    "terminal": {"fill": "#e9eceb", "stroke": "#0e0f12", "stroke-width": "2"},
+    "dead-end": {"stroke": "#895217", "stroke-dasharray": "4 3"},
+    "unreachable": {"fill": "#f6e4df", "stroke": "#a3301c"},
 }
 
 
@@ -151,7 +152,7 @@ class GraphDrawing:
             f'<g class="{" ".join(classes)}" data-node={quoteattr(node.id)}'
             f' transform="translate({place.x},{place.y})">'
             f"<title>{escape(tooltip)}</title>"
-            f'<rect width="{NODE_W}" height="{NODE_H}" rx="4" {box}/>'
+            f'<rect width="{NODE_W}" height="{NODE_H}" rx="2" {box}/>'
             f'<text x="8" y="19" {TEXT_PAINT}>{escape(label)}</text></g>'
         )
 

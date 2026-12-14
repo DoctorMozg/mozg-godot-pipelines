@@ -6,7 +6,7 @@
     "name": "Stanislav Gonorovskii",
     "url": "https://github.com/DoctorMozg"
   },
-  "license": "Apache-2.0",
+  "license": "MIT",
   "keywords": [
     "godot",
     "orchestration",

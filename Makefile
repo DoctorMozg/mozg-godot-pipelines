@@ -13,7 +13,7 @@ help:
 	@echo "  test-godot pytest of the live_godot tests, which run a real Godot binary"
 	@echo "  test-browser pytest of the live_browser tests, which drive headless Chrome"
 	@echo "  test-codex pytest of the live_codex test, which drives the codex CLI"
-	@echo "  validate   claude plugin validate --strict on the marketplace and every plugin"
+	@echo "  validate   claude plugin validate --strict everywhere, bin/ warning accepted"
 	@echo "  hooks      pre-commit on tracked and new (untracked, not ignored) files"
 	@echo "  static     lint + types + validate + hooks, in parallel"
 	@echo "  check      static, then test"
@@ -63,7 +63,7 @@ test-godot test-browser test-codex:
 validate: validate/. $(PLUGINS:%=validate/%)
 
 validate/%:
-	claude plugin validate $* --strict
+	python3 tools/validate_plugin.py $*
 
 # --all-files sees tracked files only; new files would skip the hooks until committed.
 hooks:

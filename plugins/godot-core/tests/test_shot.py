@@ -186,7 +186,8 @@ def _png_size(path: Path) -> tuple[int, int]:
 
 def _play_rect(layout: Path) -> list[float]:
     controls = json.loads(layout.read_text())["controls"]
-    return next(control["rect_px"] for control in controls if control["path"] == "Main/Play")
+    rect = next(control["rect_px"] for control in controls if control["path"] == "Main/Play")
+    return [float(value) for value in rect]
 
 
 @pytest.mark.live_godot

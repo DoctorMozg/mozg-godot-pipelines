@@ -15,8 +15,8 @@ def simulate(builder: DesignBuilder, runs: int = 50, seed: int = 0) -> dict[str,
 
 
 def ending(report: dict[str, Any]) -> dict[str, Any]:
-    terminal: dict[str, Any]
-    [terminal] = report["terminals"]
+    terminals: list[dict[str, Any]] = report["terminals"]
+    [terminal] = terminals
     return terminal
 
 

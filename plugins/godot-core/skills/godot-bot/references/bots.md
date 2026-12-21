@@ -31,8 +31,9 @@ CLOSE = 0.3
 
 
 def play(godotkit: str, project: str, *args: str) -> Reply:
-    done = subprocess.run([godotkit, "play", *args, "--project", project],
-                          capture_output=True, text=True)
+    done = subprocess.run(
+        [godotkit, "play", *args, "--project", project], capture_output=True, text=True
+    )
     reply: Reply = json.loads(done.stdout.strip().splitlines()[-1])
     if not reply.get("ok"):
         raise SystemExit(f"godotkit play {args[0]} failed: {reply}")
@@ -52,11 +53,21 @@ def acts(state: Reply) -> list[Reply]:
         return [{"kind": "action", "name": "attack"}]
     chosen: list[Reply] = []
     if abs(dx) > CLOSE:
-        chosen.append({"kind": "action", "name": "move_right" if dx > 0 else "move_left",
-                       "hold_frames": STEP_FRAMES})
+        chosen.append(
+            {
+                "kind": "action",
+                "name": "move_right" if dx > 0 else "move_left",
+                "hold_frames": STEP_FRAMES,
+            }
+        )
     if abs(dz) > CLOSE:
-        chosen.append({"kind": "action", "name": "move_back" if dz > 0 else "move_forward",
-                       "hold_frames": STEP_FRAMES})
+        chosen.append(
+            {
+                "kind": "action",
+                "name": "move_back" if dz > 0 else "move_forward",
+                "hold_frames": STEP_FRAMES,
+            }
+        )
     return chosen
 
 
@@ -68,8 +79,9 @@ def main(godotkit: str, project: str, seed: str = "1") -> None:
         if state["result"] != "playing":
             break
         texts = [part for act in acts(state) for part in ("--act", json.dumps(act))]
-        obs = play(godotkit, project, "step", "--session", session, *texts,
-                   "--frames", str(STEP_FRAMES))["obs"]
+        obs = play(
+            godotkit, project, "step", "--session", session, *texts, "--frames", str(STEP_FRAMES)
+        )["obs"]
     play(godotkit, project, "end", "--session", session)
     print(session)
 

@@ -104,9 +104,9 @@ class RegistryIndex:
         )
         for version in versions:
             provenance = version["provenance"]
-            row = (version["id"], asset["id"], provenance["origin"], provenance["license"])
+            version_row = (version["id"], asset["id"], provenance["origin"], provenance["license"])
             connection.execute(
-                "INSERT INTO versions VALUES (?, ?, ?, ?, ?)", (*row, version["created_at"])
+                "INSERT INTO versions VALUES (?, ?, ?, ?, ?)", (*version_row, version["created_at"])
             )
         effects = {
             **dict.fromkeys(folded.stale, "stale"),
@@ -115,5 +115,7 @@ class RegistryIndex:
         for event in events:
             fields = ("version_id", "type", "decision", "status", "author", "at", "body")
             values = tuple(event.get(name) for name in fields)
-            row = (event["id"], asset["id"], *values, effects.get(str(event["id"])))
-            connection.execute("INSERT INTO events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", row)
+            event_row = (event["id"], asset["id"], *values, effects.get(str(event["id"])))
+            connection.execute(
+                "INSERT INTO events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", event_row
+            )

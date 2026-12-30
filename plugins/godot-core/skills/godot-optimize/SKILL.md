@@ -24,6 +24,17 @@ argument-hint: '[scenario, workload, baseline and target metric]'
 
 Measure the player's problem, isolate the cost and test one change against the same game state. Keep both accepted and rejected experiments. An improvement in a single metric still needs gameplay and budget verification.
 
+### Shader profiling plan only
+
+For a first-use shader stall where the user wants a plan, return the following short checklist directly. Adapt only the details the user supplied. Stop there, without inspecting files or running tools. The project workflow below is for taking measurements.
+
+> - **Control.** Leave the shader and material unchanged. Fix the build, device, renderer, viewport, scene population and camera path. Note the cache state. A restart can reuse cached pipelines.
+> - **First use.** Start Debugger → Visual Profiler before revealing the effect. Record the slow frame, rendering CPU time, GPU pass times and any increase in `Performance.PIPELINE_COMPILATIONS_DRAW` where available.
+> - **Warmup.** After the effect has rendered, replay the same path several times. Compare the worst frames, draw counts and GPU times. Exclude readbacks and captures. Flag missing counters as unknown.
+> - **Interpretation.** A spike only on first use alongside new draw compilations suggests pipeline setup. If GPU time stays high, repeat at lower resolution separately. Little improvement weakens the fill-rate hypothesis.
+
+Godot 4.7 references for this checklist are [Visual Profiler](https://docs.godotengine.org/en/4.7/tutorials/scripting/debug/debugger_panel.html#visual-profiler) and [draw compilations](https://docs.godotengine.org/en/4.7/classes/class_performance.html#class-performance-constant-pipeline-compilations-draw).
+
 ## When to Use
 
 - A busy city falls behind at higher simulation speed.
@@ -37,15 +48,6 @@ Measure the player's problem, isolate the cost and test one change against the s
 Record the project, build, platform, scenario, seed, target population, speed, camera path, resolution and budget. Name the primary metric and acceptable margin before starting. Separate startup from steady state. For runs with adapters, read [the adapter guide](references/adapters.md) for the contracts and runnable examples.
 
 ## Core Process
-
-### Plan a shader measurement
-
-For a shader profiling plan, give the experiment below and stop. It works without a project checkout or adapter. Keep the shader and material unchanged.
-
-1. Fix the build, device, active renderer, resolution, camera path, input and scene population. Record cache state. A fresh process can reuse a driver cache.
-1. Capture the first visible draw separately. Correlate the frame spike with CPU submission, GPU time and changes in draw-triggered [pipeline compilations](https://docs.godotengine.org/en/4.7/tutorials/performance/pipeline_compilations.html) where available.
-1. Repeat the identical path after warmup. Compare frame tails, GPU pass times in the Visual Profiler and draw counts on the same hardware. Exclude captures and readbacks from timings.
-1. A first-use spike alone suggests setup work. If warmed GPU time stays high, repeat at lower resolution as a separate fill-rate experiment. Report missing GPU timings as unmeasured. Give a hypothesis and its falsifying result.
 
 ### Establish a baseline
 

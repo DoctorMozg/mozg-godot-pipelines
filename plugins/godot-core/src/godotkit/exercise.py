@@ -9,6 +9,7 @@ from pathlib import Path
 
 from godotkit.measure import build_id, invoke, save
 from godotkit.output import EXIT_FAILED, EXIT_OK, EXIT_REFUSED, emit
+from godotkit.reduce_trace import Counterexample
 
 log = logging.getLogger(__name__)
 
@@ -27,6 +28,7 @@ def add_exercise(commands: argparse._SubParsersAction[argparse.ArgumentParser]) 
         sub.add_argument("--max-growth", type=int, help="maximum managed heap growth in bytes")
         sub.add_argument("--timeout", type=float, default=120)
         sub.add_argument("--out", type=Path)
+        sub.add_argument("--attempts", type=int, default=48, help="candidate deletions per failure")
         sub.set_defaults(unit=unit)
 
 
@@ -79,6 +81,7 @@ def exercise(args: argparse.Namespace) -> int:
         thresholds = {"max_idle": args.max_idle, "max_growth": args.max_growth}
         if (
             args.limit <= 0
+            or args.attempts < 0
             or args.seeds <= 0
             or not args.scenario.strip()
             or any(v is not None and v < 0 for v in thresholds.values())
@@ -118,7 +121,7 @@ def exercise(args: argparse.Namespace) -> int:
             results.append({**row, "seed": seed, "reason": reason})
             if reason != "ok":
                 break
-        report = {
+        report: dict[str, object] = {
             "cmd": args.command,
             "ok": reason == "ok",
             "reason": reason,
@@ -126,6 +129,10 @@ def exercise(args: argparse.Namespace) -> int:
             "request": request,
             "results": results,
         }
+        if reason == "invariant_failed":
+            report["reduction"] = Counterexample(args, request, row).minimize()
+            if build_id(args.adapter) != identity:
+                raise ValueError("adapter changed during minimization")
         save(args.out, report)
     except (OSError, ValueError, OverflowError) as error:
         log.error("exercise failed: %s", error)

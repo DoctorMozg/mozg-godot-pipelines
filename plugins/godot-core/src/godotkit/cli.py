@@ -26,6 +26,7 @@ from godotkit.managed import managed_test
 from godotkit.measure import add_measures, measure_profile
 from godotkit.output import EXIT_OK, EXIT_REFUSED, EXIT_SETUP, emit
 from godotkit.profiles import PROFILE, discover
+from godotkit.reduce_trace import add_reproduce, reproduce
 from godotkit.runner import GodotRunner
 from godotkit.session import regressions
 
@@ -108,6 +109,7 @@ def _parser() -> argparse.ArgumentParser:
     add_benchmarks(commands)
     add_diagnostics(commands)
     add_exercise(commands)
+    add_reproduce(commands)
     add_measures(commands)
     add_core_parser(commands)
     add_scenario_parser(commands)
@@ -247,6 +249,7 @@ def main(argv: Sequence[str]) -> int:
         "perf-diff": benchmark,
         "optimizations": benchmark,
         "invariants": exercise,
+        "reproduce": reproduce,
         "soak": exercise,
         "diagnostics": diagnostics,
         "profile": measure_profile,

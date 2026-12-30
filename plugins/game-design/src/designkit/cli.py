@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import subprocess
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -17,6 +18,7 @@ from designkit.compare import CompareError, compare
 from designkit.contracts import ContractError, Json
 from designkit.design import CAMPAIGN, DESIGN_FILE, NUMBERS, Design, DesignLoader, Finding, Loaded
 from designkit.graph import ProgressionAnalysis
+from designkit.lab import Lab
 from designkit.models import BalanceModel, balance_model
 from designkit.records import RecordLoader, Records, brief
 from designkit.render import Renderer
@@ -44,9 +46,19 @@ def _parser() -> argparse.ArgumentParser:
     simulate = commands.add_parser(
         "simulate", parents=[shared], help="seeded runs to each ending: duration, pools, hazards"
     )
-    simulate.add_argument("--runs", type=_positive, default=1000, help="runs per terminal node")
-    simulate.add_argument("--seed", type=int, default=0)
-    simulate.add_argument("--out", type=Path, help="write the full report here as JSON")
+    simulate.add_argument("--runs", type=_positive, help="runs per terminal node")
+    sweep = commands.add_parser("sweep", parents=[shared], help="tune on disjoint training seeds")
+    sweep.add_argument("--parameter", required=True)
+    sweep.add_argument("--range", required=True, help="inclusive integer LO:HI")
+    sweep.add_argument("--metric", required=True)
+    sweep.add_argument("--target", type=float, required=True, help="target fraction")
+    for command in (simulate, sweep):
+        command.add_argument("--seed", type=int, default=0)
+        command.add_argument("--out", type=Path, help="model JSON or new adapter JSONL")
+        command.add_argument("--adapter", type=Path, help="trusted .NET simulation DLL")
+        command.add_argument("--scenario", help="name passed to the adapter")
+        command.add_argument("--seeds", type=int, help="seed count per sample")
+        command.add_argument("--jobs", type=int, help="parallel adapter batches")
     commands.add_parser(
         "sync", parents=[shared], help="balance numbers against their copies in files and docs"
     )
@@ -70,7 +82,9 @@ def _parser() -> argparse.ArgumentParser:
     paired = commands.add_parser(
         "compare", parents=[shared], help="compare observations paired by policy and seed"
     )
-    paired.add_argument("--before", type=Path, required=True)
+    base = paired.add_mutually_exclusive_group(required=True)
+    base.add_argument("--before", type=Path)
+    base.add_argument("--baseline", help="saved <design>/baselines/NAME.jsonl")
     paired.add_argument("--after", type=Path, required=True)
     paired.add_argument("--metric", required=True)
     paired.add_argument("--tolerance", default="0")
@@ -188,9 +202,29 @@ def main(argv: Sequence[str]) -> int:
     )
     if args.command == "cite":
         return _emit(*cite_report(args.report))
+    if args.command == "sweep" or (
+        args.command == "simulate"
+        and any(v is not None for v in (args.adapter, args.scenario, args.seeds, args.jobs))
+    ):
+        try:
+            payload = Lab(args).run()
+        except (ValueError, OSError, subprocess.TimeoutExpired, OverflowError, RecursionError) as e:
+            log.error("adapter simulation failed: %s", e)
+            return _emit(
+                {"cmd": args.command, "ok": False, "reason": "refused", "detail": str(e)},
+                EXIT_REFUSED,
+            )
+        ok = payload.get("improved", True)
+        return _emit({"cmd": args.command, "ok": ok, **payload}, EXIT_OK if ok else EXIT_FAILED)
     if args.command == "compare":
         try:
-            payload = compare(args.before, args.after, args.metric, args.tolerance)
+            before = args.before
+            if args.baseline is not None:
+                name = args.baseline
+                if not name or not all(c.isalnum() or c in "_-" for c in name):
+                    raise CompareError(f"invalid baseline name: {name!r}")
+                before = (args.design or args.project / "design") / "baselines" / f"{name}.jsonl"
+            payload = compare(before, args.after, args.metric, args.tolerance)
         except (CompareError, OSError, UnicodeError) as error:
             return _emit(
                 {"cmd": "compare", "ok": False, "reason": "refused", "detail": str(error)},
@@ -231,7 +265,7 @@ def main(argv: Sequence[str]) -> int:
                 root,
                 project,
                 args.out,
-                lambda d, m: m.simulate(args.runs, args.seed),
+                lambda d, m: m.simulate(args.runs or 1000, args.seed),
                 simulates=True,
             )
             # The route of every terminal is in --out; the line stays short.

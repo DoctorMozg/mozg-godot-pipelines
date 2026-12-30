@@ -6,6 +6,7 @@ Exit codes: 0 ok, 1 the check failed, 2 setup problem (no Godot or dotnet), 3 re
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import os
 import sys
@@ -16,7 +17,8 @@ from godotkit import cmd_baseline, cmd_files, cmd_gate, cmd_godot, cmd_play, cmd
 from godotkit.coretest import add_core_parser, core_test
 from godotkit.doctor import Doctor
 from godotkit.locate import GodotLocator, GodotNotFound
-from godotkit.output import EXIT_OK, EXIT_SETUP, emit
+from godotkit.output import EXIT_OK, EXIT_REFUSED, EXIT_SETUP, emit
+from godotkit.profiles import PROFILE, discover
 from godotkit.runner import GodotRunner
 
 NATIVE_HELP = "render on X11, Wayland or xvfb-run instead of headless"
@@ -96,6 +98,9 @@ def _parser() -> argparse.ArgumentParser:
     cmd_play.add_parser(commands, NATIVE_HELP)
     cmd_playtest.add_parser(commands)
     add_core_parser(commands)
+    scan = commands.add_parser("discover", help="inspect .NET test projects without running them")
+    scan.add_argument("--project", type=Path, default=Path.cwd())
+    scan.add_argument("--write", action="store_true", help=f"create {PROFILE} for review")
 
     test = commands.add_parser("test", help="run the test entries, all or those a change affects")
     test.add_argument("--project", type=Path, default=Path.cwd())
@@ -171,6 +176,19 @@ def main(argv: Sequence[str]) -> int:
         stream=sys.stderr,
     )
     locator = GodotLocator(os.environ)
+    if args.command == "discover":
+        try:
+            profile = discover(args.project)
+            if args.write:
+                if not profile["groups"]:
+                    raise ValueError("no .NET test projects or test scenes found")
+                with (args.project / PROFILE).open("x", encoding="utf-8") as dest:
+                    dest.write(json.dumps(profile, indent=2) + "\n")
+            emit({"cmd": "discover", "ok": True, **profile})
+            return EXIT_OK
+        except (ValueError, OSError) as error:
+            emit({"cmd": "discover", "ok": False, "detail": str(error)})
+            return EXIT_REFUSED
     if args.command == "doctor":
         report = Doctor(os.environ, locator).report(args.project.resolve())
         emit(report)

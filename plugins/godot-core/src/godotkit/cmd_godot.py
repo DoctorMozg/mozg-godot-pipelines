@@ -32,6 +32,7 @@ from godotkit.testing import (
     EntryResult,
     SuiteRunner,
     changed_since,
+    managed_change,
     select_affected,
     timeout_hint,
 )
@@ -180,10 +181,12 @@ def test(args: argparse.Namespace, runner: GodotRunner) -> int:
         emit({"cmd": "test", "ok": False, "reason": "no_display", "detail": str(error)})
         return EXIT_SETUP
     try:
+        if args.require_run and args.list:
+            raise ValueError("--require-run cannot be combined with --list")
         entries = EntryCatalog(project).entries()
         changed = changed_since(project, args.since) if args.since else args.changed
         selected = entries
-        if changed is not None:
+        if changed is not None and not managed_change(changed):
             selected = select_affected(entries, DependencyGraph.scan(project), changed)
         # Suites extend class_name types (GdUnitTestSuite, GutTest) that resolve through the cache.
         imported_first = not args.list and ProjectImporter(runner).import_if_fresh(
@@ -201,6 +204,10 @@ def test(args: argparse.Namespace, runner: GodotRunner) -> int:
         reason = "test_failures"
     elif not entries:
         reason = "no_tests"
+    elif args.require_run and (
+        not ran or any(r.entry.native and r.entry.skip is None and r.skipped for r in results)
+    ):
+        reason = "not_run"
     else:
         reason = "ok"
     emit(

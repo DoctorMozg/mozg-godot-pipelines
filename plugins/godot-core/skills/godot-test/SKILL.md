@@ -63,9 +63,9 @@ What to test (a script, a class, a reported bug) or the failing entry's path. Th
    		printerr("FAIL: %s" % label)
    ```
 
-1. Run it before the fix: `godotkit test --project P --changed tests/<name>_test.gd`. It must fail with `test_failures`, or with the error the bug raises, and the report quotes that line. A test that passes before the fix proves nothing about the fix.
+1. Run it before the fix: `godotkit test --project P --require-run --changed tests/<name>_test.gd`. It must fail with `test_failures`, or with the error the bug raises, and the report quotes that line. A test that passes before the fix proves nothing about the fix.
 
-1. Change the code, then run the same command until it passes; then run `godotkit test --project P --changed <code file>` for each changed source file, so every entry that can reach it runs.
+1. Change the code, then run the same command until it passes; then run `godotkit test --project P --require-run --changed <code file>` for each changed source file, so every entry that can reach it runs.
 
 1. An entry that raises an error on purpose (a negative-path check calling `push_error`) lists that message in `godotkit.json`, as narrowly as the message allows:
 
@@ -85,16 +85,30 @@ What to test (a script, a class, a reported bug) or the failing entry's path. Th
 
 ## Techniques
 
+- Use `--list` alone to inspect selection. For proof, replace it with `--require-run`. On `not_run`, inspect the changed paths and skipped reasons. Add `--native` for display tests. A project with no entries reports `no_tests`.
+
+- C# and MSBuild edits select all registered Godot entries because the resource graph cannot resolve managed references. Rebuild the game before testing its scenes with the .NET engine. Changes outside the Godot project need their own checks.
+
 - Verdict reasons: `test_failures`, `zero_checks` (the summary counted nothing), `missing_summary`, `bad_summary` (a summary group that is not an integer), `script_error`, `engine_error`, `push_error`, `crash`, `timeout`, `exit_code`. The worst error in the log wins over the summary.
+
 - `--log-dir <path>` keeps the log of every failed entry; read it before changing code.
+
 - Each entry runs with its own `XDG_DATA_HOME`, `XDG_CONFIG_HOME` and `XDG_CACHE_HOME`, so `user://` saves never touch the developer's real ones. Write test data under `user://` only.
+
 - A per-entry `summary` in `godotkit.json` is a regex with named groups `checks` and `failures`, for a harness that prints its own format.
+
 - Seed every random source in a test (`seed(<n>)`, a seeded `RandomNumberGenerator`), so a failure repeats.
+
 - A scene added to `root` during `_initialize` gets `_ready` only on the first frame, so its `@onready` fields are still null there. Add scenes from the first `_physics_process` tick, and keep the tick that calls `quit()` reachable even when a check errors; an entry that never quits only ends at the timeout.
+
 - An entry that reads environment variables takes `"env": {"SCENARIO": "menu_03", "SAVE_DIR": "{tmp}/saves"}`; `{tmp}` is a folder made fresh for each run and removed after it. Every run already has its own `XDG_DATA_HOME`, `XDG_CONFIG_HOME` and `XDG_CACHE_HOME`, so `user://` never leaks between runs or into the real profile.
+
 - An entry that plays out physics takes `"args": ["--fixed-fps", "60"]` in `godotkit.json`: each frame then advances one tick without waiting on the clock (600 ticks in about 2 ms headless on 4.7.2, measured 2026-11-14).
+
 - Determinism across processes: give the scene's root `state_hash() -> String` in group `playtest_state`, then `godotkit replay --frames N` runs it twice and names the first checkpoint whose hashes differ; `--record FILE` saves the action changes and hashes for later `--actions FILE` replays. Async navigation map iterations shift the first synced frame by one in some runs (`navigation/world/map_use_async_iterations=false` fixes it, 4.7.2, 2026-11-15).
+
 - Entries run longest first across `--jobs`, from the durations recorded in `.godot/godotkit/durations.json`.
+
 - Check a nullable result before using it and count the miss as a failure; a null dereference stops the script before its summary line.
 
 ## Common Rationalizations
@@ -117,7 +131,7 @@ What to test (a script, a class, a reported bug) or the failing entry's path. Th
 ## Verification
 
 - The report quotes the `godotkit test` line of the failing run (`"reason": "test_failures"` or the error kind) and of the passing run (`"ok": true` with `failed` at 0).
-- `godotkit test --project P --changed <code file>` passes for every changed source file.
+- `godotkit test --project P --require-run --changed <code file>` passes for every changed source file.
 - Skipped native entries are named in the report with the reason `native`; excluded entries with their `exclude` reason.
 
 ## Error Handling

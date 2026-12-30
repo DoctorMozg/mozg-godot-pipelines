@@ -292,6 +292,54 @@ class TestDurations:
 
 
 class TestSelection:
+    @pytest.mark.parametrize(
+        "path", ["Logic.cs", "UI.csproj", "game.sln", "x.targets", "x.props", "src/global.json"]
+    )
+    def test_managed_inputs_select_every_entry(
+        self, suite: Path, fake_godot: FakeGodotFactory, run_cli: CliRunner, path: str
+    ) -> None:
+        code, reply = run_cli(
+            ["test", "--project", str(suite), "--changed", path, "--list"], fake_godot()
+        )
+        assert code == EXIT_OK
+        assert reply["selection"] == {
+            "entries": 2,
+            "selected": ["tests/a_test.gd", "tests/b_test.gd"],
+            "changed": [path],
+        }
+
+    @pytest.mark.parametrize(
+        ("extra", "code", "reason"),
+        [
+            (["--list"], EXIT_REFUSED, "refused"),
+            (["--changed", "notes.md"], EXIT_FAILED, "not_run"),
+            (["--changed", "model.gd"], EXIT_OK, "ok"),
+            (["--changed", "tests/b_test.gd"], EXIT_FAILED, "not_run"),
+            ([], EXIT_FAILED, "not_run"),
+        ],
+    )
+    def test_required_run(
+        self,
+        suite: Path,
+        fake_godot: FakeGodotFactory,
+        run_cli: CliRunner,
+        extra: list[str],
+        code: int,
+        reason: str,
+    ) -> None:
+        _configure(suite, [{"script": "tests/b_test.gd", "native": True}])
+        args = ["test", "--project", str(suite), "--require-run", *extra]
+        status, reply = run_cli(args, fake_godot(shell=ANSWERS))
+        assert (status, reply["reason"]) == (code, reason)
+
+    def test_failure_takes_priority_over_native_skip(
+        self, suite: Path, fake_godot: FakeGodotFactory, run_cli: CliRunner
+    ) -> None:
+        _configure(suite, [{"script": "tests/a_test.gd", "native": True}])
+        args = ["test", "--project", str(suite), "--require-run"]
+        code, reply = run_cli(args, fake_godot(shell=ANSWERS))
+        assert (code, reply["reason"]) == (EXIT_FAILED, "test_failures")
+
     def test_changes_since_a_ref_select_reaching_entries(
         self, suite: Path, fake_godot: FakeGodotFactory, run_cli: CliRunner
     ) -> None:

@@ -173,6 +173,15 @@ def changed_since(project: Path, ref: str) -> frozenset[str]:
     return normalize_changed(path for path in (*tracked, *fresh) if path)
 
 
+def managed_change(paths: Iterable[str]) -> bool:
+    # The resource graph cannot resolve C# references or shared MSBuild imports.
+    return any(
+        path.lower().endswith((".cs", ".csproj", ".sln", ".targets", ".props"))
+        or Path(path).name.lower() == "global.json"
+        for path in paths
+    )
+
+
 def select_affected(
     entries: Sequence[SuiteEntry], graph: DependencyGraph, changed: Iterable[str]
 ) -> tuple[SuiteEntry, ...]:

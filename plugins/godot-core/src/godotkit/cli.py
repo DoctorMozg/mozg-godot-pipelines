@@ -107,6 +107,9 @@ def _parser() -> argparse.ArgumentParser:
     test.add_argument(
         "--native", action="store_true", help="also run native entries; " + NATIVE_HELP
     )
+    test.add_argument(
+        "--require-run", action="store_true", help="fail on no executions or skipped native tests"
+    )
     test.add_argument("--list", action="store_true", help="print the selection, run nothing")
     test.add_argument("--log-dir", type=Path, help="write the log of every failed entry here")
 

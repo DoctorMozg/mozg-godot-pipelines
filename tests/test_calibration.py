@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -13,6 +14,7 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DESIGNKIT = REPO_ROOT / "plugins" / "game-design" / "bin" / "designkit"
+GODOTKIT = REPO_ROOT / "plugins" / "godot-core" / "bin" / "godotkit"
 KNOWN_GODOT = Path("/home/drmozg/Tools/Godot_v4.7.2-stable_linux.x86_64")
 TIMEOUT_S = 120
 # Set from the first measured run, 2026-11-14 (seed 7, Godot 4.7.2): 750 mined against 600.
@@ -38,13 +40,31 @@ def _measured(bed: str, script: str, scratch: Path) -> dict[str, str]:
         pytest.skip("no Godot binary: set GODOT_BIN")
     copy = scratch / bed
     shutil.copytree(REPO_ROOT / "testbeds" / bed, copy, ignore=shutil.ignore_patterns(".godot"))
-    # Scripts refer to each other by class_name, which only an import registers.
-    base = [godot, "--headless", "--path", str(copy)]
-    subprocess.run([*base, "--import"], capture_output=True, timeout=TIMEOUT_S, check=True)
+    # Cold editor imports sometimes abort on exit. Use the kit's isolated, serial import.
+    imported = subprocess.run(
+        [GODOTKIT, "import", "--single-thread", "--project", copy, "--timeout", str(TIMEOUT_S)],
+        env={**os.environ, "GODOT_BIN": godot},
+        capture_output=True,
+        text=True,
+        timeout=TIMEOUT_S * 2,
+        check=False,
+    )
+    assert imported.stdout, imported.stderr
+    report = json.loads(imported.stdout.strip().splitlines()[-1])
+    assert imported.returncode == 0, report
+    assert report["ok"], report
+
+    env = dict(os.environ)
+    for name in ("XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"):
+        env[name] = str(scratch / name)
     done = subprocess.run(
-        [*base, "-s", script, "--fixed-fps", "60"],
-        capture_output=True, text=True, timeout=TIMEOUT_S, check=False,
+        [godot, "--headless", "--path", str(copy), "-s", script, "--fixed-fps", "60"],
+        env=env, capture_output=True, text=True, timeout=TIMEOUT_S, check=False,
     )  # fmt: skip
+    log = done.stdout + done.stderr
+    assert done.returncode == 0, log
+    assert "ERROR:" not in log, log
+    assert re.search(r"^[1-9]\d* checks?, 0 failures$", done.stdout, re.MULTILINE), log
     line = next((s for s in done.stdout.splitlines() if " seed=" in s), None)
     assert line is not None, f"{bed} printed no summary; stderr: {done.stderr[-2000:]}"
     return dict(field.split("=", 1) for field in line.split()[1:])

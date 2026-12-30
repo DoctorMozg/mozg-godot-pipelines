@@ -118,3 +118,9 @@ make test-browser  # tests that drive headless Chrome
 make test-codex    # live Codex test, costs about 9k tokens on the copied login (auth.json, probe 2026-11-14)
 make fmt           # format and auto-fix Python
 ```
+
+The native crowd test measures wall time, including presentation. Run it on an idle GPU with a working display. If `frame_ms` also trips the budget, check GPU load and whether the runner fell back to Xvfb. On Linux with multiple GPUs, select the Vulkan driver for the test process only. For example, this ran the full workload on the Radeon GPU with X11 (Godot 4.7.2, 2026-12-30). Use the display and driver path from the test host.
+
+```bash
+DISPLAY=:0 VK_DRIVER_FILES=/usr/share/vulkan/icd.d/radeon_icd.json make test-godot
+```

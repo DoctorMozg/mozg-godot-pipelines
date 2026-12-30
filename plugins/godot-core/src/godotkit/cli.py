@@ -17,6 +17,7 @@ from godotkit import cmd_baseline, cmd_files, cmd_gate, cmd_godot, cmd_play, cmd
 from godotkit.coretest import add_core_parser, core_test
 from godotkit.doctor import Doctor
 from godotkit.locate import GodotLocator, GodotNotFound
+from godotkit.managed import managed_test
 from godotkit.output import EXIT_OK, EXIT_REFUSED, EXIT_SETUP, emit
 from godotkit.profiles import PROFILE, discover
 from godotkit.runner import GodotRunner
@@ -106,6 +107,11 @@ def _parser() -> argparse.ArgumentParser:
     test.add_argument("--project", type=Path, default=Path.cwd())
     test.add_argument("--jobs", type=int, default=min(4, os.cpu_count() or 1))
     test.add_argument("--timeout", type=float, default=600.0, help="seconds per entry")
+    managed = test.add_mutually_exclusive_group()
+    managed.add_argument("--affected", action="store_true", help="mapped .NET groups since HEAD")
+    managed.add_argument("--full", action="store_true", help="all .NET groups without filters")
+    managed.add_argument("--group", help="one named .NET test group")
+    managed.add_argument("--failed", action="store_true", help="rerun failing .NET groups")
     affected = test.add_mutually_exclusive_group()
     affected.add_argument("--since", help="git ref: run only entries the changes since it reach")
     affected.add_argument(
@@ -189,6 +195,10 @@ def main(argv: Sequence[str]) -> int:
         except (ValueError, OSError) as error:
             emit({"cmd": "discover", "ok": False, "detail": str(error)})
             return EXIT_REFUSED
+    if args.command == "test" and (
+        args.group is not None or args.failed or args.affected or args.full
+    ):
+        return managed_test(args)
     if args.command == "doctor":
         report = Doctor(os.environ, locator).report(args.project.resolve())
         emit(report)

@@ -120,3 +120,16 @@ def test_discovery_never_overwrites_a_reviewed_map(tmp_path: Path) -> None:
     assert main(args) == 0
     assert list(load_groups(tmp_path)) == ["Tests"]
     assert main(args) == 3
+
+
+def test_duplicate_names_and_symlinks_outside_root(tmp_path: Path) -> None:
+    root = tmp_path / "game"
+    config = _file(root, "godotkit.dev.json", '{"groups": {"a": {}, "a": {}}}')
+    with pytest.raises(ValueError, match="duplicate"):
+        load_groups(root)
+
+    (root / "Game.csproj").symlink_to(_file(tmp_path, "external.csproj"))
+    group = {"kind": "sdk", "target": "Game.csproj", "paths": ["**"]}
+    config.write_text(json.dumps({"groups": {"a": group}}))
+    with pytest.raises(ValueError, match="inside"):
+        load_groups(root)

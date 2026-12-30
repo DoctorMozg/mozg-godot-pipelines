@@ -77,3 +77,12 @@ def test_hypothesis_does_not_block(
         == 0
     )
     assert len(json.loads(capsys.readouterr().out)["hypotheses"]) == 1
+
+
+def test_every_role_can_be_dispatched(repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["review", "--project", str(repo), "--deep"]) == 0
+    plugin = Path(__file__).resolve().parents[1]
+    for name in json.loads(capsys.readouterr().out)["reviewers"]:
+        agent = plugin / "agents" / f"{name}-reviewer.md"
+        assert f"name: {name}-reviewer\n" in agent.read_text()
+        assert "tools: Read, Grep, Glob\n" in agent.read_text()

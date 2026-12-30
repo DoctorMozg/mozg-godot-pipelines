@@ -83,6 +83,8 @@ A goal ("7-8 hours", "oxygen runs out before E03"), a number id, or "initial qua
 
 ## Techniques
 
+For an independent design review, use `godot-review --focus gameplay,balance,player-experience` in godot-studio. Provide the intended incentives and paired observations. Ask which penalties help a policy, which buttons have the same outcome and which strategies become mandatory after the opening. Check the losing seeds in the game before changing a rule.
+
 For trusted .NET simulations, use a game adapter that reads one JSON request with `scenario`, integer `seeds` and a `parameters` object from stdin. Emit one completed observation per policy and seed on stdout using the JSONL format below. Use stderr for logs. The example uses the godot-core Outpost starter on 2026-12-31.
 
 ```bash

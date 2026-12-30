@@ -88,6 +88,8 @@ Run the game gate from the folder with `project.godot`. For a player-facing chan
 
 ## Techniques
 
+For a slow tick, frame spike or allocation regression use `godot-optimize`. For deterministic rule checks run `godotkit invariants` against a game adapter. Preserve the failing report with `--out`, then use `godotkit reproduce` on the same build before editing. The adapter guide in `godot-optimize` includes a runnable starter.
+
 - For a new standalone core run `godotkit new-core Outpost` in a folder where `Outpost` does not exist. Read the [worked example](references/protocols.md) for the complete run.
 - Keep commands, time, random state and outcomes in ordinary C# types. Translate engine input into commands at the scene boundary.
 - Run `godotkit arch --core Core/Core.csproj` from the starter root. It builds the project and checks resolved assembly names for engine references.

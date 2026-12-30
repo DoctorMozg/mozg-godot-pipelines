@@ -86,3 +86,22 @@ def test_every_role_can_be_dispatched(repo: Path, capsys: pytest.CaptureFixture[
         agent = plugin / "agents" / f"{name}-reviewer.md"
         assert f"name: {name}-reviewer\n" in agent.read_text()
         assert "tools: Read, Grep, Glob\n" in agent.read_text()
+
+
+def test_performance_focus_covers_cpu_engine_and_rendering(
+    repo: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["review", "--project", str(repo), "--focus", "simulation,performance"]) == 0
+    assert json.loads(capsys.readouterr().out)["reviewers"] == [
+        "godot-csharp",
+        "rendering",
+        "simulation",
+    ]
+
+
+def test_duplicate_reviews_cannot_override_findings(repo: Path, evidence: Path) -> None:
+    evidence.write_text(evidence.read_text()[:-1] + ', "gameplay":[]}')
+    assert (
+        main(["review", "--project", str(repo), "--focus", "gameplay", "--report", str(evidence)])
+        == 3
+    )

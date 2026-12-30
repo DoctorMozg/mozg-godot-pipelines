@@ -77,11 +77,21 @@ def _validate(root: Path, item: dict[str, object]) -> None:
                 raise ValueError(f"missing or invalid measurement {key}")
 
 
+def _unique(entries: list[tuple[str, object]]) -> dict[str, object]:
+    data = dict(entries)
+    if len(data) != len(entries):
+        raise ValueError("duplicate field or reviewer in report")
+    return data
+
+
 def review(args: argparse.Namespace) -> dict[str, object]:
     root = args.project.resolve()
     paths = _changes(root, args.branch)
     if args.focus is not None:
         reviewers = set(args.focus.split(","))
+        if "performance" in reviewers:
+            reviewers.remove("performance")
+            reviewers.update(("simulation", "godot-csharp", "rendering"))
         if unknown := reviewers - ROUTES.keys():
             raise ValueError(f"unknown reviewers {sorted(unknown)}")
     elif args.deep:
@@ -98,7 +108,7 @@ def review(args: argparse.Namespace) -> dict[str, object]:
     result: dict[str, object] = {"ok": True, "paths": paths, "reviewers": sorted(reviewers)}
     if not args.report:
         return {**result, "phase": "plan"}
-    data = json.loads(args.report.read_text())
+    data = json.loads(args.report.read_text(), object_pairs_hook=_unique)
     if not isinstance(data, dict) or data.keys() != reviewers:
         raise ValueError(f"expected one list for each of {sorted(reviewers)}")
     confirmed: list[dict[str, object]] = []

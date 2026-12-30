@@ -48,7 +48,7 @@ studiokit review --deep
 
 Run the applicable command. The default covers tracked changes against HEAD and untracked files. A branch comparison starts at the merge base. Inspect the diff, untracked files and deleted paths. A plan names reviewers and paths. It has no review verdict.
 
-Use `--deep` for all reviewers or a whole game with no diff. Use `--focus` to request an explicit subset. When a generic filename obscures the affected systems, expand the selection and use that scope for validation too.
+Use `--deep` for all reviewers or a whole game with no diff. Use `--focus` to request an explicit subset. The `performance` focus selects simulation, godot-csharp and rendering. When a generic filename obscures the affected systems, expand the selection and use that scope for validation too.
 
 ### Dispatch
 

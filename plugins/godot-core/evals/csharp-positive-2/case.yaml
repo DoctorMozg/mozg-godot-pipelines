@@ -1,0 +1,16 @@
+schema_version: "1.1"
+name: csharp-positive-2
+description: "Replay an encounter from a checkpoint."
+tags: [godot-csharp, positive]
+runs: 3
+execution:
+  prompt: >-
+    In my Godot .NET simulation the boss fight diverges after restoring a save. Reproduce the command sequence from a checkpoint and compare it with a fresh run.
+  max_turns: 8
+  timeout_seconds: 240
+  allowed_tools: [Skill]
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-csharp"'

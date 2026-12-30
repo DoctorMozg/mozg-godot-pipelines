@@ -83,6 +83,16 @@ A goal ("7-8 hours", "oxygen runs out before E03"), a number id, or "initial qua
 
 ## Techniques
 
+For trusted .NET simulations, use a game adapter that reads one JSON request with `scenario`, integer `seeds` and a `parameters` object from stdin. Emit one completed observation per policy and seed on stdout using the JSONL format below. Use stderr for logs. The example uses the godot-core Outpost starter on 2026-12-31.
+
+```bash
+designkit simulate --adapter "$dll" --scenario early-game --seeds 64 --jobs 4 --out results.jsonl
+designkit sweep --adapter "$dll" --scenario early-game --seeds 64 --jobs 4 \
+  --parameter soldier_damage --range 8:16 --metric win --target 0.5
+```
+
+Inspect losses and policy means. The sweep picks an integer on training seeds and requires lower mean absolute error than current tuning on the next seed block. Check each policy before adopting the change. The command leaves game files untouched. Use `compare --baseline main` in place of `--before` for saved observations in `design/baselines/main.jsonl`.
+
 - Change the number with the largest effect first: a pool upkeep scales over the whole run, a node's hours touch only routes through it.
 - When a rule changes a number's meaning, such as a per-day rate becoming two fixed draws, recompute it from the rule, with the derivation in `source`.
 - For playtest observations, keep the same policies and seeds on both builds. Run

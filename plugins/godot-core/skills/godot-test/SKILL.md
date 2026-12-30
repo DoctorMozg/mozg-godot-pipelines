@@ -101,6 +101,8 @@ What to test (a script, a class, a reported bug) or the failing entry's path. Th
 
 ### Managed gameplay tests
 
+For discovery, watch sessions, grouped retries and checkpoint replay use `godot-csharp`.
+
 For a trusted C# simulation project, start with a focused check before launching Godot. Use the existing test harness and pass its project explicitly, including when tests live beside `game/`.
 
 ```bash

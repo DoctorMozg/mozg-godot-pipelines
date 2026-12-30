@@ -11,6 +11,8 @@
       "<reach change>": "max files reached now and its change against the base commit",
       "<pattern>": "a regular expression",
       "<count>": "a finding count from the survey",
+      "<checks>": "the named regex group for the executed check count",
+      "<failures>": "the named regex group for the failed check count",
       "<file contents>": "the full text of a file to write",
       "<plugin>": "this plugin's root, the parent of the skills folder",
       "<scenario id>": "a playtest scenario id, such as first-day",

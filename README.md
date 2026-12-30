@@ -17,16 +17,16 @@ A plugin marketplace for Godot 4 game development, for Claude Code and Codex. Ag
 
 <p align="center"><img src="assets/gifs/mozg-godot-plugins.gif" alt="Eight plugin cards arrive as each is installed, each with its stdlib Python kit, skill count and job, ending on 8 plugins, 8 kits, 24 skills" width="100%"></p>
 
-| Plugin         | Kit         | Skills                                                                                   | What it does                                                                                                                                                                        |
-| -------------- | ----------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `godot-core`   | `godotkit`  | `godot-init`, `godot-scene`, `godot-test`, `godot-verify`, `godot-playtest`, `godot-bot` | Log-judged checks (import, parse, boot, tests), gate receipts and edit hooks                                                                                                        |
-| `godot-assets` | `assetkit`  | `asset-registry`, `review-hub`                                                           | Asset registry with immutable versions, review events, provenance and a folded status, plus a browser review hub                                                                    |
-| `game-design`  | `designkit` | `gd-balance`, `gd-canon`, `gd-contracts`, `gd-interview`, `gd-research`, `gd-review`     | Design decisions, canon and contracts as records, progression and balance models, sourced research, SVG charts                                                                      |
-| `godot-l10n`   | `l10nkit`   | `l10n-strings`, `l10n-translate`                                                         | Strings as records, built into PO files, checked for parity and leaks, translated in masked batches                                                                                 |
-| `godot-studio` | `studiokit` | `studio-lanes`, `studio-decide`                                                          | File-owned lanes in warm worktrees, ownership and frozen-test guards, a merge queue gated on the merged tree, architecture decision records                                         |
-| `godot-art`    | `artkit`    | `art-bible`, `art-batch`                                                                 | Art bible and briefs with approved roots, fal output registered with its cost and prompt, import and GLB budget audits, readability and style judges                                |
-| `godot-ui`     | `uikit`     | `ui-brief`, `ui-build`                                                                   | UI briefs and design tokens, a generated Godot Theme, scene scans, layout checks at every size, HTML prototype and handoff, captures in the hub, readability and conformance judges |
-| `godot-audio`  | `audiokit`  | `audio-cues`, `audio-batch`                                                              | A cue sheet and audio policy, header, level, loop seam and BS.1770 loudness checks, bus layout lint, seeded synth sounds, fal and synth output registered for listening in the hub  |
+| Plugin         | Kit         | Skills                                                                                                   | What it does                                                                                                                                                                        |
+| -------------- | ----------- | -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `godot-core`   | `godotkit`  | `godot-init`, `godot-scene`, `godot-test`, `godot-csharp`, `godot-verify`, `godot-playtest`, `godot-bot` | Log-judged checks (import, parse, boot, tests), gate receipts and edit hooks                                                                                                        |
+| `godot-assets` | `assetkit`  | `asset-registry`, `review-hub`                                                                           | Asset registry with immutable versions, review events, provenance and a folded status, plus a browser review hub                                                                    |
+| `game-design`  | `designkit` | `gd-balance`, `gd-canon`, `gd-contracts`, `gd-interview`, `gd-research`, `gd-review`                     | Design decisions, canon and contracts as records, progression and balance models, sourced research, SVG charts                                                                      |
+| `godot-l10n`   | `l10nkit`   | `l10n-strings`, `l10n-translate`                                                                         | Strings as records, built into PO files, checked for parity and leaks, translated in masked batches                                                                                 |
+| `godot-studio` | `studiokit` | `studio-lanes`, `studio-decide`                                                                          | File-owned lanes in warm worktrees, ownership and frozen-test guards, a merge queue gated on the merged tree, architecture decision records                                         |
+| `godot-art`    | `artkit`    | `art-bible`, `art-batch`                                                                                 | Art bible and briefs with approved roots, fal output registered with its cost and prompt, import and GLB budget audits, readability and style judges                                |
+| `godot-ui`     | `uikit`     | `ui-brief`, `ui-build`                                                                                   | UI briefs and design tokens, a generated Godot Theme, scene scans, layout checks at every size, HTML prototype and handoff, captures in the hub, readability and conformance judges |
+| `godot-audio`  | `audiokit`  | `audio-cues`, `audio-batch`                                                                              | A cue sheet and audio policy, header, level, loop seam and BS.1770 loudness checks, bus layout lint, seeded synth sounds, fal and synth output registered for listening in the hub  |
 
 `godot-l10n` also ships the `l10n-judge` agent, which reviews translations in a fresh context. `godot-studio` ships the `architecture-reviewer` agent for high-risk lanes, and calls godot-core's `godotkit` for worktrees and the gate, so it needs godot-core installed too. `godot-art` ships the `art-readability-judge` and `art-style-judge` agents, calls godot-assets' `assetkit` to register versions, and leaves generation to the fal-media plugin of the mozg-video marketplace. `godot-ui` ships the `ui-readability-judge` and `ui-conformance-judge` agents and calls godot-core's `godotkit`, godot-assets' `assetkit` and godot-l10n's `l10nkit`. `godot-audio` ships no judge, because an agent cannot hear: its reports say "measured, not heard" and the owner listens in the hub. It calls godot-assets' `assetkit` and leaves generation to fal-media.
 
@@ -65,6 +65,18 @@ godotkit core-test --target Tests/Game.Tests.csproj --kind sdk --filter 'FullyQu
 ```
 
 The .NET SDK is optional. Use a trusted project because a build executes project code. Run the unfiltered core suite separately, then rebuild the game and use a .NET Godot binary for managed scenes. A gate receipt for `game/` cannot cover sibling tests.
+
+### Watch C# edits
+
+Start at the repository root, including sibling test projects. For an existing game, run `godotkit discover` and review the candidates before `godotkit discover --write`. Fill in `godotkit.dev.json` with the real paths, checks and success markers. Ignore local `.godotkit/` reports in Git.
+
+```bash
+godotkit test --affected --since HEAD --list
+godotkit dev                   # stop with Ctrl+C before the full run
+godotkit test --full
+```
+
+For a standalone example, run `godotkit new-core Outpost` and follow the [C# walkthrough](plugins/godot-core/skills/godot-csharp/references/protocols.md). It includes a pure gameplay library, regression checks, a checkpointed encounter and a parallel balance sweep. The [C# skill](plugins/godot-core/skills/godot-csharp/SKILL.md) covers failures, trusted console host reuse and managed scenes.
 
 ### Verify the player outcome
 

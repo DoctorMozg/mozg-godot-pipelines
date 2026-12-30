@@ -166,8 +166,13 @@ class EntryCatalog:
 
 def changed_since(project: Path, ref: str) -> frozenset[str]:
     """Committed, staged, unstaged and untracked changes since `ref`, relative to the project."""
-    tracked = git(project, "diff", "--name-only", "--relative", ref, "--", ".").splitlines()
-    untracked = git(project, "ls-files", "--others", "--exclude-standard", "--", ".").splitlines()
+    # A move affects groups which owned the old path as well as those owning its destination.
+    tracked = git(
+        project, "diff", "--name-only", "--no-renames", "--relative", "-z", ref, "--", "."
+    ).split("\0")
+    untracked = git(project, "ls-files", "--others", "--exclude-standard", "-z", "--", ".").split(
+        "\0"
+    )
     # A new sidecar is import churn; a new asset shows up as its own untracked file.
     fresh = [path for path in untracked if not path.endswith(SIDECAR_SUFFIXES)]
     return normalize_changed(path for path in (*tracked, *fresh) if path)

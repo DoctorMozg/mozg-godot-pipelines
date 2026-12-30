@@ -32,6 +32,7 @@ class ConsoleHost:
             line = self.io.submit(stdout.readline).result(timeout=timeout)
         except TimeoutError:
             self.process.kill()
+            self.process.wait()
             return None, "console host timed out"
         if not line:
             raise ValueError("console host exited without a verdict")

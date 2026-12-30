@@ -168,3 +168,10 @@ def test_compiler_error_survives_truncated_output(core: RunCore) -> None:
             "message": "Bad name",
         }
     ]
+
+
+def test_msbuild_target_path_does_not_leak_into_error_message(core: RunCore) -> None:
+    problem = "/Core.cs(4,1): error CS0103: Missing [/Core.csproj]/bin/Release/Core.dll"
+    _, result = core(*SDK, build=1, compiler=problem)
+    assert isinstance(result["diagnostics"], list)
+    assert result["diagnostics"][0]["message"] == "Missing"

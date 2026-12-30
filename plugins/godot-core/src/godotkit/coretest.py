@@ -43,7 +43,8 @@ class Diagnostic(TypedDict):
 
 
 COMPILER = re.compile(
-    r"^(.+?)\((\d+),(\d+)(?:,\d+,\d+)?\): (error|warning) (\w+): (.*?)(?: \[.*\.csproj\])?$"
+    r"^(.+?)\((\d+),(\d+)(?:,\d+,\d+)?\): (error|warning) (\w+): (.*?)"
+    r"(?: \[.*\.csproj\](?:.*\.dll)?)?$"
 )
 
 
@@ -166,7 +167,7 @@ def _pattern(flag: str, text: str | None) -> re.Pattern[str]:
 
 class CoreRunner:
     def __init__(self, dotnet: str, request: CoreRequest, host: ConsoleHost | None = None) -> None:
-        self._host = host if request.console else None
+        self._host = host if request.console and host and host.process.poll() is None else None
         self._dotnet = dotnet
         self._request = request
         self._deadline = time.monotonic() + request.timeout_s

@@ -104,9 +104,11 @@ class Batch:
         assert group.scene
         assert group.summary
         run = self.engines[project].run(RunRequest(project, (group.scene,), self.timeout, display))
-        verdict = LogJudge().judge(run.output, run.exit_code, run.timed_out)
+        marker = re.compile(group.summary, re.MULTILINE)
+        judge = LogJudge(marker) if marker.groupindex else LogJudge()
+        verdict = judge.judge(run.output, run.exit_code, run.timed_out)
         reason = verdict.reason
-        if verdict.ok and not re.search(group.summary, run.output, re.MULTILINE):
+        if verdict.ok and not marker.search(run.output):
             reason = "missing_summary"
         return {
             **data,
@@ -166,7 +168,30 @@ def execute(args: argparse.Namespace, host: ConsoleHost | None) -> int:
         emit({"cmd": "test", "ok": False, "reason": "no_dotnet"})
         return EXIT_SETUP
     batch = Batch(dotnet, args.timeout, host)
-    rows = [batch.run(g) for g in chosen]
+    # A broad fallback strips filters, which can collapse several groups onto the same suite.
+    runs: dict[Group, dict[str, object]] = {}
+    rows: list[dict[str, object]] = []
+    for group in chosen:
+        key = replace(group, name="", paths=())
+        if key in runs:
+            row = {
+                "name": group.name,
+                "same_as": runs[key]["name"],
+                "ok": runs[key]["ok"],
+                "reason": runs[key]["reason"],
+            }
+        else:
+            try:
+                row = batch.run(group)
+            except (OSError, ValueError, GodotNotFound, NoDisplay) as error:
+                row = {
+                    "name": group.name,
+                    "ok": False,
+                    "reason": "setup_failed",
+                    "detail": str(error),
+                }
+            runs[key] = row
+        rows.append(row)
     for g, row in zip(chosen, rows, strict=True):
         if not row["ok"]:
             failed[g.name] = failed.get(g.name, False) or g.filter is None
@@ -178,7 +203,7 @@ def execute(args: argparse.Namespace, host: ConsoleHost | None) -> int:
     temp.replace(path)
     record(root, rows)
     ok = all(row["ok"] for row in rows)
-    emit({"cmd": "test", "ok": ok, "ran": len(rows), "results": rows})
+    emit({"cmd": "test", "ok": ok, "ran": len(runs), "results": rows})
     return EXIT_OK if ok else EXIT_FAILED
 
 

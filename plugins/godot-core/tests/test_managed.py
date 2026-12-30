@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -112,3 +113,79 @@ def test_competing_batch_is_refused_and_releases_after_exit(managed: Path) -> No
         assert main(args) == 3
         assert not (managed / "calls").exists()
     assert main(args) == 0
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [("7 checks, 1 failures", 1), ("0 checks, 0 failures", 1), ("3 checks, 0 failures", 0)],
+)
+def test_scene_counts_require_real_success(
+    managed: Path, monkeypatch: pytest.MonkeyPatch, line: str, expected: int
+) -> None:
+    (managed / "project.godot").touch()
+    (managed / "fight.tscn").touch()
+    group = {
+        "kind": "scene",
+        "scene": "res://fight.tscn",
+        "paths": ["**"],
+        "target": "Tests.csproj",
+        "summary": r"(?P<checks>\d+) checks, (?P<failures>\d+) failures",
+    }
+    (managed / "godotkit.dev.json").write_text(json.dumps({"groups": {"scene": group}}))
+    engine = managed / "godot"
+    engine.write_text(
+        f"#!{sys.executable}\nimport sys\n"
+        f"print('4.7.2.stable.mono' if '--version' in sys.argv else {line!r})"
+    )
+    engine.chmod(0o755)
+    monkeypatch.setenv("GODOT_BIN", str(engine))
+    monkeypatch.setenv("PATH", str(managed) + os.pathsep + os.defpath)
+    assert main(["test", "--full", "--project", str(managed)]) == expected
+
+
+def test_full_does_not_repeat_identical_suites(managed: Path) -> None:
+    assert main(["test", "--project", str(managed), "--full"]) == 0
+    assert (managed / "calls").read_text().splitlines() == [
+        "build Release",
+        "run --no-launch-profile",
+    ]
+
+
+def test_moving_a_source_selects_both_groups(
+    managed: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import subprocess
+
+    monkeypatch.setenv("PATH", os.defpath)
+    old = managed / "src/combat/Unit.cs"
+    old.parent.mkdir(parents=True)
+    old.write_text("class Unit {}")
+    (managed / "src/store").mkdir()
+    for args in (
+        ["init", "-q"],
+        ["add", "."],
+        ["-c", "user.name=test", "-c", "user.email=test@example.org", "commit", "-qm", "Initial"],
+        ["mv", "src/combat/Unit.cs", "src/store/Unit.cs"],
+    ):
+        subprocess.run(["git", *args], cwd=managed, check=True)
+    assert main(["test", "--project", str(managed), "--affected", "--list"]) == 0
+    assert json.loads(capsys.readouterr().out)["groups"] == ["combat", "store"]
+
+
+def test_failure_is_kept_when_another_group_cannot_start(
+    managed: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from godotkit.managed import Batch
+    from godotkit.profiles import Group
+
+    def failure(self: Batch, group: Group) -> dict[str, object]:
+        if group.name == "store":
+            raise ValueError("console host exited without a verdict")
+        return {"ok": False, "reason": "timeout", "name": group.name}
+
+    monkeypatch.setattr(Batch, "run", failure)
+    args = ["test", "--project", str(managed)]
+    assert main([*args, "--affected", "--changed", "shared/shared.cs"]) == 1
+    capsys.readouterr()
+    assert main([*args, "--failed", "--list"]) == 0
+    assert json.loads(capsys.readouterr().out)["groups"] == ["combat", "store"]

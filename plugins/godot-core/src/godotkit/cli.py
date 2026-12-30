@@ -20,6 +20,7 @@ from godotkit.coretest import add_core_parser, core_test
 from godotkit.csharp import check_core, new_core
 from godotkit.diagnostics import add_diagnostics, diagnostics
 from godotkit.doctor import Doctor
+from godotkit.exercise import add_exercise, exercise
 from godotkit.locate import GodotLocator, GodotNotFound
 from godotkit.managed import managed_test
 from godotkit.measure import add_measures, measure_profile
@@ -106,6 +107,7 @@ def _parser() -> argparse.ArgumentParser:
     cmd_playtest.add_parser(commands)
     add_benchmarks(commands)
     add_diagnostics(commands)
+    add_exercise(commands)
     add_measures(commands)
     add_core_parser(commands)
     add_scenario_parser(commands)
@@ -244,6 +246,8 @@ def main(argv: Sequence[str]) -> int:
         "benchmark": benchmark,
         "perf-diff": benchmark,
         "optimizations": benchmark,
+        "invariants": exercise,
+        "soak": exercise,
         "diagnostics": diagnostics,
         "profile": measure_profile,
         "allocations": measure_profile,

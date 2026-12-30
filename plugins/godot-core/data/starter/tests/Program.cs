@@ -29,6 +29,11 @@ if (request.TryGetProperty("op", out var op) && op.GetString() == "profile")
     Write(Measurements.Run(request));
     return;
 }
+if (op.ValueKind == JsonValueKind.String && op.GetString() == "exercise")
+{
+    Write(Exercise.Run(request));
+    return;
+}
 switch (request.GetProperty("scenario").GetString())
 {
     case "combat/boss":

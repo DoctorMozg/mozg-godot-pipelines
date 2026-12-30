@@ -85,6 +85,20 @@ A goal ("7-8 hours", "oxygen runs out before E03"), a number id, or "initial qua
 
 - Change the number with the largest effect first: a pool upkeep scales over the whole run, a node's hours touch only routes through it.
 - When a rule changes a number's meaning, such as a per-day rate becoming two fixed draws, recompute it from the rule, with the derivation in `source`.
+- For playtest observations, keep the same policies and seeds on both builds. Run
+  `designkit compare --before before.jsonl --after after.jsonl --metric win_room_2 --tolerance 0`.
+  Each JSONL row has an integer `seed`, a nonempty `policy`, boolean `completed`, and a `metrics`
+  object of numeric values. Mark a finished losing run completed and record its loss as zero.
+- For Mines of Dwarvia, group the `tests/Balance.cs` CSV visits by `shift` (policy) and `seed`.
+  In each grouped run, map `won` to 1 or 0 for the metric `win_room_N`, where `N` is the CSV's
+  one-based `room` (export format checked 2026-12-30). Omit that metric if the run never
+  entered the room. This synthetic example records a loss in the second room.
+  `{"seed":7,"policy":"First crew","completed":true,"metrics":{"win_room_1":1,"win_room_2":0}}`.
+- Report each policy's completed entrants and means on both sides and the median after-minus-before
+  delta for completed pairs with the metric on both sides. A single delta outside tolerance, an
+  unpaired or incomplete run, a metric entry change, or a policy with no usable pairs returns 1.
+  Review the affected seeds before interpreting the means or changing the tuning. Invalid data or
+  tolerance returns 3.
 - A seed and run count held fixed make before and after comparable; raise `--runs` only to steady a result near the band edge.
 - Bind the simulation input too: a number bound only to game files can drift from what `simulate` measured.
 - `"model"` in `design/design.json` picks what `simulate` reports. `combat` gives closed-form duels and encounters from `design/units` and `design/encounters`, the same for every seed. `rts` gives an economy timeline from `design/economy.json` and equal-spend counters of costed units, with a `dominant` warning for a unit that wins or ties every pairing. `numbers` holds balance numbers only, so a project without a progression graph still gets `sync`; `simulate` refuses it. `analyze` and `render` serve only `campaign`.

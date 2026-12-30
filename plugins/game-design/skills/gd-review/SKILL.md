@@ -55,6 +55,12 @@ A focus (a topic, "pacing", "endings") or nothing for the whole design. The proj
    - `simulate`: `stuck`, `too_short`, `too_long`, `shortage`, and P10/P50/P90 hours per ending against `targets.run_hours`.
    - `sync`: `drift`, `missing_copy`, `marker_drift`.
 
+1. When a playable build exists, compare the intended decisions with a blind first run and a repeatable route. Note the first choice, the cue that explained it, what happened after a mistake, and stretches where the same action kept winning. Report missing play evidence as UNTESTED.
+
+   - Compare novice and experienced policies on the same reachable seeds. Include a missed early action and an unattended run. Distinguish the last simulated day from the last day alive, and accepted orders from completed work.
+   - Check the current rule set against engine observations before using a faster model for tuning. Use `gd-balance` to compare paired observations. Recheck after changes to the scheduler or player commands.
+   - Report playability separately from document completeness. A bot can demonstrate a route without showing that a new player can find it.
+
 1. Dispatch one fresh reader, read-only by instruction: the Agent tool with type `general-purpose` in Claude Code, a new default subagent in Codex. The prompt carries:
 
    - the project path and the focus;

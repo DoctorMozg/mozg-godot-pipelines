@@ -52,6 +52,26 @@ A Godot run is judged by its log and its summary line, never by the exit code al
 
 The plan and the decisions behind it are in [docs/plan.md](docs/plan.md).
 
+## Shorten the edit loop
+
+Run the smallest check that exercises the change, then run the full suite and the project gate before handoff. The [testing skill](plugins/godot-core/skills/godot-test/SKILL.md) covers SDK tests, console harnesses and scene entries.
+
+```bash
+# GDScript or registered scene tests
+godotkit test --project game --since HEAD --require-run
+
+# C# simulation tests without launching Godot
+godotkit core-test --target Tests/Game.Tests.csproj --kind sdk --filter 'FullyQualifiedName~SupplyTests'
+```
+
+The .NET SDK is optional. Use a trusted project because a build executes project code. Run the unfiltered core suite separately, then rebuild the game and use a .NET Godot binary for managed scenes. A gate receipt for `game/` cannot cover sibling tests.
+
+### Verify the player outcome
+
+- For UI or gameplay, [judge a played session](plugins/godot-core/skills/godot-playtest/SKILL.md) with `--require-effect --control IDLE_SESSION`. Replay the same frame schedule without input in the control. A timer that wins both sessions fails this check.
+- For scale tests, set [`perf.workload`](plugins/godot-core/skills/godot-verify/SKILL.md) to the custom monitor that counts active entities. Check the rendered scene and zoom separately.
+- For [balance changes](plugins/game-design/skills/gd-balance/SKILL.md), run `designkit compare --before base.jsonl --after candidate.jsonl --metric survival`. Keep losses in both samples. Review missing entrants and individual seeds before interpreting the averages.
+
 ## Requirements
 
 - Python 3.11 or newer. The kits use only the standard library.

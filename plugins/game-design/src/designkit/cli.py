@@ -13,6 +13,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from designkit.cite import CitationCheck
+from designkit.compare import CompareError, compare
 from designkit.contracts import ContractError, Json
 from designkit.design import CAMPAIGN, DESIGN_FILE, NUMBERS, Design, DesignLoader, Finding, Loaded
 from designkit.graph import ProgressionAnalysis
@@ -66,6 +67,13 @@ def _parser() -> argparse.ArgumentParser:
     render.add_argument("--out", type=Path, required=True, help="folder for the SVGs and manifest")
     render.add_argument("--runs", type=_positive, default=1000, help="simulated runs per terminal")
     render.add_argument("--seed", type=int, default=0)
+    paired = commands.add_parser(
+        "compare", parents=[shared], help="compare observations paired by policy and seed"
+    )
+    paired.add_argument("--before", type=Path, required=True)
+    paired.add_argument("--after", type=Path, required=True)
+    paired.add_argument("--metric", required=True)
+    paired.add_argument("--tolerance", default="0")
     return parser
 
 
@@ -180,6 +188,16 @@ def main(argv: Sequence[str]) -> int:
     )
     if args.command == "cite":
         return _emit(*cite_report(args.report))
+    if args.command == "compare":
+        try:
+            payload = compare(args.before, args.after, args.metric, args.tolerance)
+        except (CompareError, OSError, UnicodeError) as error:
+            return _emit(
+                {"cmd": "compare", "ok": False, "reason": "refused", "detail": str(error)},
+                EXIT_REFUSED,
+            )
+        ok = not any(policy["findings"] for policy in payload["policies"].values())
+        return _emit({"cmd": "compare", "ok": ok, **payload}, EXIT_OK if ok else EXIT_FAILED)
     project: Path = args.project.resolve()
     root: Path = (args.design or project / "design").resolve()
     if not root.is_dir():

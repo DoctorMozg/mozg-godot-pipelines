@@ -25,6 +25,7 @@ from studiokit.lanes import (
     ToolMissing,
 )
 from studiokit.queue import MergeQueue, MergeRefused
+from studiokit.review import review
 from studiokit.verify import Freezer, LaneCheck
 
 EXIT_OK, EXIT_FAILED, EXIT_SETUP, EXIT_REFUSED = 0, 1, 2, 3
@@ -38,6 +39,12 @@ def _parser() -> argparse.ArgumentParser:
     shared = argparse.ArgumentParser(add_help=False)
     shared.add_argument("--project", type=Path, default=argparse.SUPPRESS)
     commands = parser.add_subparsers(dest="command", required=True)
+    game = commands.add_parser("review", parents=[shared], help="route or validate a game review")
+    game.add_argument("--branch", default="HEAD")
+    scope = game.add_mutually_exclusive_group()
+    scope.add_argument("--deep", action="store_true")
+    scope.add_argument("--focus", help="comma-separated reviewer names")
+    game.add_argument("--report", type=Path, help="validate collected findings")
     lane = commands.add_parser("lane", parents=[shared], help="file-owned lanes in warm worktrees")
     actions = lane.add_subparsers(dest="action", required=True)
     new = actions.add_parser(
@@ -183,6 +190,14 @@ def main(argv: Sequence[str]) -> int:
         format="studiokit: %(message)s",
         stream=sys.stderr,
     )
+    if args.command == "review":
+        try:
+            result = review(args)
+        except (ValueError, OSError, OverflowError) as error:
+            emit({"cmd": "review", "ok": False, "reason": "refused", "detail": str(error)})
+            return EXIT_REFUSED
+        emit({"cmd": "review", **result})
+        return EXIT_OK if result["ok"] else EXIT_FAILED
     if args.command == "hook":
         return hooks.run(args.event, sys.stdin.read())
     command = "merge" if args.command == "merge" else f"{args.command} {args.action}"

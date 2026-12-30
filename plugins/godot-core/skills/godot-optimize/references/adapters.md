@@ -75,6 +75,19 @@ Run `godotkit reproduce --adapter "$dll" --report checks.json` on a failure repo
 
 ## Optional diagnostics
 
-Use `godotkit diagnostics counters --pid "$PID" --seconds 15 --out runtime.csv` or `godotkit diagnostics trace --pid "$PID" --seconds 15 --out cpu.nettrace` on a running managed game. These example durations are local choices from 2026-12-31. The tools must already be on PATH. Captures are bounded and use a new file. Live collector integration remains untested on hosts without the tools.
+Use `godotkit diagnostics counters --pid "$PID" --seconds 15 --out runtime.csv` or `godotkit diagnostics trace --pid "$PID" --seconds 15 --out cpu.nettrace` on a running managed game. These example durations are local choices from 2026-12-31. The tools must already be on PATH. Captures are bounded and use a new file. The collector stops after the requested duration. A CSV with only a header fails the capture.
+
+The standalone .NET 8 starter exposes `System.Runtime`. The Godot 4.7.2 .NET host tested on 2026-12-31 did not. For a game with a named meter, select it with `godotkit diagnostics counters --provider Crowd --pid "$PID" --seconds 15 --out crowd.csv`. Match the name in the scene. For example, keep this meter alive while the scene runs and dispose it on exit.
+
+```csharp
+private readonly System.Diagnostics.Metrics.Meter meter = new("Crowd");
+
+public override void _Ready() =>
+    meter.CreateObservableGauge("gc_heap_bytes", () => System.GC.GetTotalMemory(false));
+
+public override void _ExitTree() => meter.Dispose();
+```
+
+Verify the trace with `dotnet-trace report cpu.nettrace topN --inclusive`. Check for methods from the workload before interpreting CPU costs.
 
 See [dotnet-counters](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-counters), [dotnet-trace](https://learn.microsoft.com/en-us/dotnet/core/diagnostics/dotnet-trace), [Godot thread safety](https://docs.godotengine.org/en/stable/tutorials/performance/thread_safe_apis.html) and [signal lifetimes](https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/c_sharp_signals.html).

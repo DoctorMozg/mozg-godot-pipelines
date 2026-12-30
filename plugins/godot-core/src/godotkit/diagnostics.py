@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import logging
+import math
 import shutil
-import signal
 import subprocess
 import tempfile
 from pathlib import Path
@@ -20,25 +21,36 @@ def add_diagnostics(commands: argparse._SubParsersAction[argparse.ArgumentParser
     parser.add_argument("tool", choices=["trace", "counters"])
     parser.add_argument("--pid", type=int, required=True)
     parser.add_argument("--seconds", type=int, required=True)
+    parser.add_argument("--provider", help="counter provider or meter (default System.Runtime)")
     parser.add_argument("--out", type=Path, required=True)
 
 
 def _capture(command: list[str], seconds: int) -> None:
-    with subprocess.Popen(
-        command, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True
-    ) as proc:
-        try:
-            _, error = proc.communicate(timeout=seconds)
-        except subprocess.TimeoutExpired:
-            # Let the collector flush its output on Ctrl+C, then bound shutdown too.
-            try:
-                proc.send_signal(signal.SIGINT)
-                _, error = proc.communicate(timeout=10)
-            except (subprocess.TimeoutExpired, ValueError, OSError):
-                proc.kill()
-                raise
-        if proc.returncode:
-            raise RuntimeError(f"collector exited {proc.returncode}: {error[-500:]}")
+    # SIGINT can discard the counters CSV when the collector runs without a terminal.
+    days, remaining = divmod(seconds, 86400)
+    hours, remaining = divmod(remaining, 3600)
+    minutes, secs = divmod(remaining, 60)
+    duration = f"{days:02}:{hours:02}:{minutes:02}:{secs:02}"
+    proc = subprocess.run(
+        [*command, "--duration", duration],
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        text=True,
+        timeout=seconds + 10,
+    )
+    if proc.returncode:
+        raise RuntimeError(f"collector exited {proc.returncode}: {proc.stderr[-500:]}")
+
+
+def _check_counters(path: Path, provider: str) -> None:
+    with path.open(encoding="utf-8-sig", newline="") as source:
+        for row in csv.reader(source):
+            if len(row) >= 5 and row[1] == provider and row[2] and math.isfinite(float(row[-1])):
+                return
+    raise RuntimeError(
+        f"no samples for {provider!r}. Try a longer capture or select a meter with --provider"
+    )
 
 
 def diagnostics(args: argparse.Namespace) -> int:
@@ -46,6 +58,10 @@ def diagnostics(args: argparse.Namespace) -> int:
     suffix = ".csv" if args.tool == "counters" else ".nettrace"
     out: Path = args.out
     info = {"cmd": "diagnostics", "tool": tool, "pid": args.pid, "out": str(out)}
+    if args.provider is not None and (args.tool != "counters" or not args.provider.strip()):
+        emit({**info, "ok": False, "reason": "refused", "detail": "expected a counter provider"})
+        return EXIT_REFUSED
+    provider = args.provider or "System.Runtime"
     if args.pid < 1 or args.seconds < 1 or out.suffix != suffix or out.exists():
         emit(
             {
@@ -67,13 +83,15 @@ def diagnostics(args: argparse.Namespace) -> int:
             dest = Path(scratch) / out.name
             command = [binary, "collect", "--process-id", str(args.pid), "--output", str(dest)]
             if args.tool == "counters":
-                command.extend(["--format", "csv", "--counters", "System.Runtime"])
+                command.extend(["--format", "csv", "--counters", provider])
             _capture(command, args.seconds)
             if not dest.is_file() or not dest.stat().st_size:
                 raise RuntimeError("collector wrote no samples")
+            if args.tool == "counters":
+                _check_counters(dest, provider)
             with dest.open("rb") as source, out.open("xb") as target:
                 shutil.copyfileobj(source, target)
-    except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as error:
+    except (OSError, ValueError, RuntimeError, csv.Error, subprocess.TimeoutExpired) as error:
         log.error("capture failed: %s", error)
         emit({**info, "ok": False, "reason": "capture_failed", "detail": str(error)})
         return EXIT_FAILED

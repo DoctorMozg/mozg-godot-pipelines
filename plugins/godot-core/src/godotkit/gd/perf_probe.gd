@@ -24,6 +24,8 @@ var _samples: Dictionary[String, PackedFloat64Array] = {}
 
 func _ready() -> void:
 	_config = _read_config()
+	if DisplayServer.get_name() != "headless":
+		RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	# The tree's frame signals start each timing; these callbacks run after every game node's.
 	process_priority = 1000000
 	process_physics_priority = 1000000
@@ -60,6 +62,10 @@ func _process(_delta: float) -> void:
 	if _measuring():
 		_add("process_ms", (Time.get_ticks_usec() - _process_usec) / 1000.0)
 		_add("physics_ms", _physics_ms)
+		if DisplayServer.get_name() != "headless":
+			var gpu := RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
+			if gpu > 0:
+				_add("viewport_gpu_ms", gpu)
 		for key: String in COUNTERS:
 			_add(key, Performance.get_monitor(COUNTERS[key]))
 		for key: StringName in Performance.get_custom_monitor_names():
@@ -111,6 +117,14 @@ func _report(frames: int) -> void:
 	var workload: String = _config.get("workload", "")
 	for key: String in _samples:
 		report[key] = _stats(_samples[key], key == workload)
+	var outcomes: PackedFloat64Array = _samples.get("game/outcome", PackedFloat64Array())
+	if outcomes.size() == frames:
+		var valid: bool = true
+		for value: float in outcomes:
+			if not is_finite(value):
+				valid = false
+		if valid:
+			report["digest"] = JSON.stringify(outcomes, "", true, true).sha256_text()
 	if report.has("frame_ms") and _config.get("frame_budget") != null:
 		var missed: int = 0
 		for value: float in _samples["frame_ms"]:

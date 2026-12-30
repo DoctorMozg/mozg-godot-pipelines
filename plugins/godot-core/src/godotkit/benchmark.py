@@ -33,7 +33,7 @@ def add_benchmarks(commands: argparse._SubParsersAction[argparse.ArgumentParser]
     add_options(bench)
     bench.add_argument("--baseline", required=True)
     for sub in (bench, compare):
-        sub.add_argument("--metric", default="tick_ms")
+        sub.add_argument("--metric", help="default frame_ms for native, tick_ms for managed")
         sub.add_argument("--higher", action="store_true", help="larger values are better")
         sub.add_argument(
             "--tolerance", type=float, default=0, help="absolute margin in metric units"
@@ -143,6 +143,10 @@ def benchmark(args: argparse.Namespace) -> int:
         if args.tolerance < 0 or not math.isfinite(args.tolerance):
             raise ValueError("expected nonnegative finite tolerance")
         before, after = _pair(args)
+        if not args.metric:
+            args.metric = (
+                "frame_ms" if after["environment"].get("backend") == "native" else "tick_ms"
+            )
         verdict = _compare(before, after, args)
         ok = verdict["reason"] == "improved"
         summary = {

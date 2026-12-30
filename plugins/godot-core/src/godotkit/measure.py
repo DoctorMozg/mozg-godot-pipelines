@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import TypedDict
 
 from godotkit.output import EXIT_FAILED, EXIT_OK, EXIT_REFUSED, emit
+from godotkit.render_profile import render, scene_id
 
 log = logging.getLogger(__name__)
 
@@ -66,7 +67,9 @@ def add_measures(commands: argparse._SubParsersAction[argparse.ArgumentParser]) 
 
 def add_options(sub: argparse.ArgumentParser) -> None:
     sub.add_argument("--project", type=Path, default=Path.cwd())
-    sub.add_argument("--adapter", type=Path, required=True)
+    source = sub.add_mutually_exclusive_group(required=True)
+    source.add_argument("--adapter", type=Path)
+    source.add_argument("--native", action="store_true", help="profile a rendered Godot scene")
     sub.add_argument("--scenario", required=True)
     sub.add_argument("--seed", type=int, default=0)
     sub.add_argument("--size", type=int, required=True, help="required active entities")
@@ -108,17 +111,22 @@ def build_id(dll: Path) -> str:
 
 
 class Measurement:
-    def __init__(self, args: argparse.Namespace, adapter: Path) -> None:
+    def __init__(self, args: argparse.Namespace, adapter: Path | None) -> None:
         if not args.scenario.strip() or min(args.runs, args.size, args.steps) < 1:
             raise ValueError("scenario, positive runs, size and steps required")
         self.args = args
-        self.dll = adapter.resolve()
+        if not math.isfinite(args.timeout) or args.timeout <= 0:
+            raise ValueError("timeout must be positive")
+        if args.native and args.command == "allocations":
+            raise ValueError("allocations requires a .NET adapter")
+        self.source = (adapter or args.project).resolve()
+        self.identify = scene_id if args.native else build_id
         env = {
             "system": platform.platform(),
             "arch": platform.machine(),
             "host": platform.node(),
             "cpu_count": str(os.cpu_count()),
-            "backend": "dotnet",
+            "backend": "native" if args.native else "dotnet",
         }
         self.series = Series(
             scenario=args.scenario,
@@ -126,13 +134,13 @@ class Measurement:
             size=args.size,
             steps=args.steps,
             environment=env,
-            build=build_id(self.dll),
+            build=self.identify(self.source),
             samples=[],
         )
 
     def run(self) -> None:
         args = self.args
-        log.info("profiling %s, seed %s on %s", args.scenario, args.seed, self.dll)
+        log.info("profiling %s, seed %s on %s", args.scenario, args.seed, self.source)
         request = {
             "op": "profile",
             "scenario": args.scenario,
@@ -140,10 +148,15 @@ class Measurement:
             "size": args.size,
             "steps": args.steps,
         }
-        sample = read_sample(invoke(self.dll, request, args))
+        response = (
+            render(args, self.source, self.series["environment"])
+            if args.native
+            else invoke(self.source, request, args)
+        )
+        sample = read_sample(response)
         if args.command == "allocations" and "allocated_bytes" not in sample["metrics"]:
             raise ValueError("adapter did not measure allocated_bytes")
-        if self.series["build"] != build_id(self.dll):
+        if self.series["build"] != self.identify(self.source):
             raise ValueError("build changed during measurement")
         self.series["samples"].append(sample)
 

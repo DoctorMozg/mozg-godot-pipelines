@@ -50,6 +50,7 @@ class SizeResult(TypedDict):
     workload: NotRequired[WorkloadStats]
     timings: NotRequired[dict[str, dict[str, float]]]
     renderer: NotRequired[str]
+    digest: NotRequired[str]
     environment: NotRequired[dict[str, object]]
 
 
@@ -196,6 +197,7 @@ class ScaleProbe:
                 reason = "workload_mismatch"
         row = SizeResult(
             size=size,
+            digest=str(raw.get("digest") or ""),
             renderer=str(raw.get("renderer", "unknown")),
             environment={k: raw.get(k) for k in ("device", "resolution", "scene", "cpu", "engine")},
             timings={

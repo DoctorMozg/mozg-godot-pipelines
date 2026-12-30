@@ -46,7 +46,9 @@ func _start() -> void:
 func _end_run() -> void:
 	if _arena.result == Arena.PLAYING:
 		print(_arena.summary())
-	_check(_arena.result == "won", "bot wins within %d ticks (got %s)" % [TICK_BUDGET, _arena.result])
+	_check(
+		_arena.result == "won", "bot wins within %d ticks (got %s)" % [TICK_BUDGET, _arena.result]
+	)
 	_check(not _arena.enemy.alive(), "the enemy is down")
 	var position: Vector3 = _arena.player.global_position
 	_finishes.append("%d %.4v" % [_arena.ticks, position])

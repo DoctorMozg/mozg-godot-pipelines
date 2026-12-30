@@ -12,7 +12,7 @@ var health: int = STATS.health
 
 var _cooldown: float = 0.0
 
-@onready var _playback: AnimationNodeStateMachinePlayback = $AnimationTree.get("parameters/playback")
+@onready var _anim: AnimationNodeStateMachinePlayback = $AnimationTree.get("parameters/playback")
 
 
 func _physics_process(delta: float) -> void:
@@ -27,9 +27,9 @@ func _physics_process(delta: float) -> void:
 	_cooldown = maxf(_cooldown - delta, 0.0)
 	if intent.attack and _cooldown == 0.0:
 		_attack()
-	elif _playback.get_current_node() != &"attack":
+	elif _anim.get_current_node() != &"attack":
 		var moving: bool = Vector2(velocity.x, velocity.z).length() > MOVING_SPEED
-		_playback.travel(&"run" if moving else &"idle")
+		_anim.travel(&"run" if moving else &"idle")
 
 
 func in_reach(enemy: Enemy) -> bool:
@@ -45,12 +45,12 @@ func take_hit(amount: int) -> void:
 
 
 func animation_state() -> StringName:
-	return _playback.get_current_node()
+	return _anim.get_current_node()
 
 
 func _attack() -> void:
 	_cooldown = STATS.attack_cooldown
-	_playback.start(&"attack")
+	_anim.start(&"attack")
 	for node: Node in get_tree().get_nodes_in_group(&"enemies"):
 		var enemy: Enemy = node as Enemy
 		if enemy != null and in_reach(enemy):

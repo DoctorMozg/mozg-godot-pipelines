@@ -57,12 +57,17 @@ func _check_drawing() -> void:
 	for t: int in 2:
 		var view: MultiMeshInstance3D = _match.get_node(TEAM_VIEWS[t]) as MultiMeshInstance3D
 		var drawn: int = view.multimesh.visible_instance_count
-		_check(drawn == _match.sim.alive(t), "team %d draws %d of %d units" % [t, drawn, _match.sim.alive(t)])
+		_check(
+			drawn == _match.sim.alive(t),
+			"team %d draws %d of %d units" % [t, drawn, _match.sim.alive(t)]
+		)
 
 
 func _check_detour() -> void:
 	var map: RID = _match.get_world_3d().navigation_map
-	var path: PackedVector3Array = NavigationServer3D.map_get_path(map, MatchSim.BASES[0], MatchSim.BASES[1], true)
+	var path: PackedVector3Array = NavigationServer3D.map_get_path(
+		map, MatchSim.BASES[0], MatchSim.BASES[1], true
+	)
 	_check(path.size() >= 3, "the base-to-base path bends (%d points)" % path.size())
 	for point: Vector3 in path:
 		var inside: bool = absf(point.x) < OBSTACLE_HALF and absf(point.z) < OBSTACLE_HALF

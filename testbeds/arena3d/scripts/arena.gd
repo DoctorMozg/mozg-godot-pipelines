@@ -40,23 +40,43 @@ func use_controller(controller: PlayerController) -> void:
 
 
 func summary() -> String:
-	return "arena seed=%d result=%s ticks=%d player_health=%d enemy_health=%d" % [
-		seed_value, result, ticks, player.health, enemy.health]
+	return (
+		"arena seed=%d result=%s ticks=%d player_health=%d enemy_health=%d"
+		% [seed_value, result, ticks, player.health, enemy.health]
+	)
 
 
 # What a playtest bot or agent reads each step: the fight and positions on the floor plane.
 func playtest_state() -> Dictionary:
-	return {"result": result, "ticks": ticks, "player_health": player.health,
-		"enemy_health": enemy.health, "player": _flat(player.global_position),
-		"enemy": _flat(enemy.global_position), "exit": _flat(exit_area.global_position)}
+	return {
+		"result": result,
+		"ticks": ticks,
+		"player_health": player.health,
+		"enemy_health": enemy.health,
+		"player": _flat(player.global_position),
+		"enemy": _flat(enemy.global_position),
+		"exit": _flat(exit_area.global_position)
+	}
 
 
 # What godotkit replay compares between runs: the fight's outcome and what the player sees.
 func state_hash() -> String:
 	var context: HashingContext = HashingContext.new()
 	context.start(HashingContext.HASH_SHA256)
-	context.update(var_to_bytes([ticks, result, player.global_transform, player.velocity,
-		player.health, player.animation_state(), enemy.global_transform, enemy.health]))
+	context.update(
+		var_to_bytes(
+			[
+				ticks,
+				result,
+				player.global_transform,
+				player.velocity,
+				player.health,
+				player.animation_state(),
+				enemy.global_transform,
+				enemy.health
+			]
+		)
+	)
 	return context.finish().hex_encode()
 
 

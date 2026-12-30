@@ -25,7 +25,10 @@ func _physics_process(_delta: float) -> bool:
 		_open_length = _arm.get_hit_length()
 		_arena.player.global_position = NEAR_SOUTH_WALL
 	elif _ticks == SETTLE_TICKS * 2:
-		_check(is_equal_approx(_open_length, _arm.spring_length), "full arm in the open (%.2f)" % _open_length)
+		_check(
+			is_equal_approx(_open_length, _arm.spring_length),
+			"full arm in the open (%.2f)" % _open_length
+		)
 		var blocked: float = _arm.get_hit_length()
 		_check(blocked < _arm.spring_length * 0.5, "wall behind pulls the arm in (%.2f)" % blocked)
 		print("%d checks, %d failures" % [checks, failures])

@@ -1,6 +1,6 @@
 class_name HumanController
 extends PlayerController
-## Keyboard play: WASD moves, Space attacks. Actions are registered here to keep project.godot short.
+## WASD moves, Space attacks. Register actions here to keep project.godot short.
 
 const KEYS: Dictionary[String, Key] = {
 	"move_left": KEY_A,

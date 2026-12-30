@@ -50,7 +50,9 @@ func _init(seed_value: int, per_team: int, find_path: Callable) -> void:
 	for t: int in 2:
 		var base: Vector3 = BASES[t]
 		var home: float = signf(base.x)
-		var field: Vector3 = base + Vector3(_rng.randf_range(-3, 3), 0, -home * _rng.randf_range(8, 12))
+		var field: Vector3 = (
+			base + Vector3(_rng.randf_range(-3, 3), 0, -home * _rng.randf_range(8, 12))
+		)
 		_rally.append(base - Vector3(home, 0, home) * 4.0)
 		_routes.append(_path(find_path, base, field))
 		_routes.append(_path(find_path, field, base))

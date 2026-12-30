@@ -27,7 +27,10 @@ func _physics_process(_delta: float) -> void:
 		# The region's polygons reach the map a sync or two after it starts; paths are empty before.
 		if NavigationServer3D.map_get_iteration_id(map) == 0:
 			return
-		if NavigationServer3D.map_get_closest_point_owner(map, MatchSim.BASES[0]) != _navigation.get_rid():
+		if (
+			NavigationServer3D.map_get_closest_point_owner(map, MatchSim.BASES[0])
+			!= _navigation.get_rid()
+		):
 			return
 		var find_path: Callable = func(from: Vector3, to: Vector3) -> PackedVector3Array:
 			return NavigationServer3D.map_get_path(map, from, to, true)
@@ -60,8 +63,13 @@ func _process(_delta: float) -> void:
 func playtest_state() -> Dictionary:
 	if sim == null:
 		return {"winner": -1, "tick": 0, "peak_units": 0, "base_a": 0, "base_b": 0}
-	return {"winner": sim.winner, "tick": sim.tick, "peak_units": sim.peak,
-		"base_a": sim.base_health[0], "base_b": sim.base_health[1]}
+	return {
+		"winner": sim.winner,
+		"tick": sim.tick,
+		"peak_units": sim.peak,
+		"base_a": sim.base_health[0],
+		"base_b": sim.base_health[1]
+	}
 
 
 # The navigation map syncs a few ticks after start; the match exists only after that.
@@ -70,6 +78,17 @@ func state_hash() -> String:
 
 
 func summary() -> String:
-	return "rts seed=%d winner=%d ticks=%d peak_units=%d base_health=%d/%d mined=%d@%d hash=%s" % [
-		seed_value, sim.winner, sim.tick, sim.peak, sim.base_health[0], sim.base_health[1],
-		sim.mined_early, MatchSim.MINED_BY_TICK, sim.state_hash().left(12)]
+	return (
+		"rts seed=%d winner=%d ticks=%d peak_units=%d base_health=%d/%d mined=%d@%d hash=%s"
+		% [
+			seed_value,
+			sim.winner,
+			sim.tick,
+			sim.peak,
+			sim.base_health[0],
+			sim.base_health[1],
+			sim.mined_early,
+			MatchSim.MINED_BY_TICK,
+			sim.state_hash().left(12)
+		]
+	)

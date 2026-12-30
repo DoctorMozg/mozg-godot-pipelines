@@ -44,6 +44,11 @@ func _on_process_start() -> void:
 	var now: int = Time.get_ticks_usec()
 	if _measuring() and _last_frame_usec > 0:
 		_add("frame_ms", (now - _last_frame_usec) / 1000.0)
+		# The last frame interval closes at the start of the following frame.
+		var frames: int = _config.get("frames", 1)
+		if _samples["frame_ms"].size() == frames:
+			_started = false
+			_report(frames)
 	_last_frame_usec = now
 	_process_usec = now
 
@@ -65,10 +70,6 @@ func _process(_delta: float) -> void:
 				value = 0.0
 			_add(str(key), value)
 	_physics_ms = 0.0
-	var warmup: int = _config.get("warmup", 0)
-	var frames: int = _config.get("frames", 1)
-	if _frame >= warmup + frames:
-		_report(frames)
 
 
 func _measuring() -> bool:
@@ -100,12 +101,22 @@ func _report(frames: int) -> void:
 	var report: Dictionary = {
 		"scene": _scene.scene_file_path if _scene else "",
 		"frames": frames,
+		"engine": Engine.get_version_info()["string"],
+		"cpu": OS.get_processor_name(),
+		"device": RenderingServer.get_video_adapter_name(),
+		"resolution": str(get_viewport().get_visible_rect().size),
 		"size_set": property.is_empty() or (_scene != null and property in _scene),
 		"renderer": RenderingServer.get_current_rendering_method(),
 	}
 	var workload: String = _config.get("workload", "")
 	for key: String in _samples:
 		report[key] = _stats(_samples[key], key == workload)
+	if report.has("frame_ms") and _config.get("frame_budget") != null:
+		var missed: int = 0
+		for value: float in _samples["frame_ms"]:
+			if value > float(_config["frame_budget"]):
+				missed += 1
+		report["frame_ms"]["missed"] = missed
 	# Full precision preserves fractional differences from the requested size.
 	print("GODOTKIT_PERF " + JSON.stringify(report, "", true, not workload.is_empty()))
 	get_tree().quit()
@@ -122,10 +133,10 @@ func _stats(values: PackedFloat64Array, workload: bool) -> Dictionary:
 	sorted.sort()
 	var last: int = sorted.size() - 1
 	var stats: Dictionary = {
+		"count": sorted.size(), "p99": sorted[int(last * 0.99)],
 		"p50": sorted[int(last * 0.5)], "p95": sorted[int(last * 0.95)], "max": sorted[last]
 	}
 	if workload:
-		stats["count"] = sorted.size()
 		stats["min"] = null if _workload_invalid else sorted[0]
 	return stats
 

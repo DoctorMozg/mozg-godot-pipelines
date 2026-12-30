@@ -222,6 +222,9 @@ class TestRealGodot:
         assert payload["reason"] == reason, payload
         table = payload["table"]
         assert isinstance(table, list)
+        assert all(row["timings"]["frame_ms"]["count"] == 60 for row in table)
+        assert "p99" in table[0]["timings"]["frame_ms"]
+        assert "missed" in table[0]["timings"]["frame_ms"]
         nodes = [row["metrics"]["nodes"] for row in table]
         assert nodes[1] < 50 if multimesh else nodes[1] > 1000
 
@@ -319,3 +322,18 @@ func _active() -> int:
     table = payload["table"]
     assert isinstance(table, list)
     assert table[0]["workload"] == {"monitor": "game/active", "count": 3, "min": 88, "max": 88}
+
+
+def test_exposes_hitches_not_just_p95(
+    project: Path, fake_godot: FakeGodotFactory, run_cli: CliRunner
+) -> None:
+    raw = json.loads(_report().removeprefix("GODOTKIT_PERF "))
+    raw["frame_ms"].update(p99=37, max=50, missed=5, count=300)
+    binary = fake_godot("GODOTKIT_PERF " + json.dumps(raw) + "\n")
+    _, out = run_cli(["perf", "--project", str(project)], binary)
+    table = out["table"]
+    assert isinstance(table, list)
+    row = table[0]
+    assert row["timings"]["frame_ms"] == raw["frame_ms"]
+    assert row["renderer"] == "forward_plus"
+    assert row["metrics"]["frame_ms"] == 2

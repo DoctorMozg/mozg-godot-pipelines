@@ -48,6 +48,9 @@ class SizeResult(TypedDict):
     missing: list[str]
     duration_s: float
     workload: NotRequired[WorkloadStats]
+    timings: NotRequired[dict[str, dict[str, float]]]
+    renderer: NotRequired[str]
+    environment: NotRequired[dict[str, object]]
 
 
 @dataclass(frozen=True)
@@ -163,6 +166,7 @@ class ScaleProbe:
             "size": size,
             "warmup": config.warmup,
             "frames": config.frames,
+            "frame_budget": config.budget.get("frame_ms"),
         }
         if config.workload is not None:
             settings["workload"] = config.workload
@@ -192,6 +196,13 @@ class ScaleProbe:
                 reason = "workload_mismatch"
         row = SizeResult(
             size=size,
+            renderer=str(raw.get("renderer", "unknown")),
+            environment={k: raw.get(k) for k in ("device", "resolution", "scene", "cpu", "engine")},
+            timings={
+                key: stats
+                for key, stats in raw.items()
+                if key.endswith("_ms") and isinstance(stats, dict)
+            },
             reason=reason,
             metrics=metrics,
             breaches=breaches,

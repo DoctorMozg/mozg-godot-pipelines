@@ -22,6 +22,8 @@ OPTIONAL_TOOLS = {
     "xvfb-run": "native renders without a desktop display",
     "ffmpeg": "audio loudness and video clips",
     "git": "worktrees and receipts",
+    "dotnet-counters": "managed runtime and garbage collection counters",
+    "dotnet-trace": "managed CPU samples and runtime events",
     "dotnet": "C# core tests without Godot (core-test)",
 }
 

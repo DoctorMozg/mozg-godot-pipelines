@@ -24,6 +24,7 @@ plan = json.loads((here / "plan.json").read_text())
 with (here / "calls.jsonl").open("a") as log:
     log.write(json.dumps(args) + "\\n")
 if args[0] == "build":
+    print(plan.get("compiler", ""))
     sys.exit(plan.get("build", 0))
 time.sleep(plan.get("sleep", 0))
 print(plan.get("out", ""))
@@ -144,3 +145,26 @@ def test_doctor_reports_optional_dotnet(tmp_path: Path, found: str | None) -> No
     report = Doctor({}, GodotLocator({}, which=which), which=which).report(tmp_path)
     assert report["tools"]["dotnet"] == found
     assert any(note.startswith("dotnet missing") for note in report["notes"]) is (found is None)
+
+
+def test_timing_separates_build_and_execution(core: RunCore) -> None:
+    _, result = core(*SDK, trx=[_trx(1)])
+    assert isinstance(result["build_ms"], float)
+    assert isinstance(result["test_ms"], float)
+    assert result["diagnostics"] == []
+
+
+def test_compiler_error_survives_truncated_output(core: RunCore) -> None:
+    problem = "/tmp/Core Test/Sim.cs(31,9): error CS0103: Bad name [Core.csproj]"
+    _, result = core(*SDK, build=1, compiler="\n".join([problem, problem, *["noise"] * 30]))
+    assert result["test_ms"] is None
+    assert result["diagnostics"] == [
+        {
+            "path": "/tmp/Core Test/Sim.cs",
+            "line": 31,
+            "column": 9,
+            "severity": "error",
+            "code": "CS0103",
+            "message": "Bad name",
+        }
+    ]

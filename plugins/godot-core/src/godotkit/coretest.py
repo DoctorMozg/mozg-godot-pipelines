@@ -16,6 +16,7 @@ import xml.etree.ElementTree as ET
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TypedDict
 
 from godotkit.output import EXIT_FAILED, EXIT_OK, EXIT_REFUSED, EXIT_SETUP, MAX_ISSUES_SHOWN, emit
 
@@ -31,8 +32,54 @@ class CoreRequest:
     timeout_s: float
 
 
+class Diagnostic(TypedDict):
+    path: str
+    line: int
+    column: int
+    severity: str
+    code: str
+    message: str
+
+
+COMPILER = re.compile(
+    r"^(.+?)\((\d+),(\d+)(?:,\d+,\d+)?\): (error|warning) (\w+): (.*?)(?: \[.*\.csproj\])?$"
+)
+
+
+@dataclass(frozen=True)
+class Build:
+    target: Path
+    configuration: str
+    code: int | None
+    output: str
+    duration_ms: float
+
+    @property
+    def diagnostics(self) -> list[Diagnostic]:
+        issues: list[Diagnostic] = []
+        for line in dict.fromkeys(self.output.splitlines()):
+            match = COMPILER.match(line.strip())
+            if match:
+                path, row, col, level, code, text = match.groups()
+                issues.append(
+                    Diagnostic(
+                        path=path,
+                        line=int(row),
+                        column=int(col),
+                        severity=level,
+                        code=code,
+                        message=text,
+                    )
+                )
+                if len(issues) >= MAX_ISSUES_SHOWN:
+                    break
+        return issues
+
+
 @dataclass(frozen=True)
 class CoreResult:
+    build: Build
+    test_ms: float | None
     reason: str
     checks: int = 0
     failures: int = 0
@@ -69,20 +116,23 @@ def core_test(args: argparse.Namespace) -> int:
         emit({"cmd": "core-test", "ok": False, "reason": "no_dotnet", "detail": "not on PATH"})
         return EXIT_SETUP
     result = CoreRunner(dotnet, request).run()
+    emit({"cmd": "core-test", "target": str(request.target), **core_report(result)})
+    return EXIT_OK if result.reason == "ok" else EXIT_FAILED
+
+
+def core_report(result: CoreResult) -> dict[str, object]:
     ok = result.reason == "ok"
-    emit(
-        {
-            "cmd": "core-test",
-            "ok": ok,
-            "reason": result.reason,
-            "target": str(request.target),
-            "checks": result.checks,
-            "failures": result.failures,
-            "exit_code": result.exit_code,
-            "output_tail": [] if ok else result.output.splitlines()[-MAX_ISSUES_SHOWN:],
-        }
-    )
-    return EXIT_OK if ok else EXIT_FAILED
+    return {
+        "ok": ok,
+        "reason": result.reason,
+        "checks": result.checks,
+        "failures": result.failures,
+        "exit_code": result.exit_code,
+        "build_ms": result.build.duration_ms,
+        "test_ms": result.test_ms,
+        "diagnostics": result.build.diagnostics,
+        "output_tail": [] if ok else result.output.splitlines()[-MAX_ISSUES_SHOWN:],
+    }
 
 
 def _request(args: argparse.Namespace) -> CoreRequest:
@@ -119,12 +169,22 @@ class CoreRunner:
         self._request = request
         self._deadline = time.monotonic() + request.timeout_s
 
-    def run(self) -> CoreResult:
-        target = str(self._request.target)
-        code, output = self._dotnet_run(["build", target, "-c", "Release"])
-        if code != 0:
-            reason = "timeout" if code is None else "build_failed"
-            return CoreResult(reason, exit_code=code, output=output)
+    def build(self, *, debug: bool = False) -> Build:
+        config = "Debug" if debug else "Release"
+        target = self._request.target
+        start = time.monotonic()
+        code, output = self._dotnet_run(["build", str(target), "-c", config])
+        return Build(target, config, code, output, _elapsed(start))
+
+    def run(self, build: Build | None = None) -> CoreResult:
+        build = build or self.build()
+        if build.target != self._request.target or build.configuration != "Release":
+            raise ValueError(f"wrong build for {self._request.target}: {build.target}")
+        if build.code != 0:
+            reason = "timeout" if build.code is None else "build_failed"
+            return CoreResult(build, None, reason, exit_code=build.code, output=build.output)
+        start = time.monotonic()
+        target = str(build.target)
         # A new folder per run, so a report left by an earlier run is never counted.
         with tempfile.TemporaryDirectory(prefix="godotkit-trx-") as folder:
             code, output = self._dotnet_run(self._test_args(target, folder))
@@ -132,7 +192,15 @@ class CoreRunner:
                 evidence = _read_reports(Path(folder))
             else:
                 evidence = _read_console(output, *self._request.console)
-        return CoreResult(_reason(code, evidence), evidence.checks, evidence.failures, code, output)
+        return CoreResult(
+            build,
+            _elapsed(start),
+            _reason(code, evidence),
+            evidence.checks,
+            evidence.failures,
+            code,
+            output,
+        )
 
     def _test_args(self, target: str, folder: str) -> list[str]:
         text = self._request.filter
@@ -171,6 +239,10 @@ class CoreRunner:
                     process.wait()
             sink.seek(0)
             return code, sink.read().decode("utf-8", errors="replace")
+
+
+def _elapsed(start: float) -> float:
+    return round((time.monotonic() - start) * 1000, 2)
 
 
 def _reason(code: int | None, evidence: Evidence) -> str:

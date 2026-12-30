@@ -126,9 +126,10 @@ func _report(frames: int) -> void:
 		if valid:
 			report["digest"] = JSON.stringify(outcomes, "", true, true).sha256_text()
 	if report.has("frame_ms") and _config.get("frame_budget") != null:
+		var frame_budget: float = _config["frame_budget"]
 		var missed: int = 0
 		for value: float in _samples["frame_ms"]:
-			if value > float(_config["frame_budget"]):
+			if value > frame_budget:
 				missed += 1
 		report["frame_ms"]["missed"] = missed
 	# Full precision preserves fractional differences from the requested size.

@@ -31,13 +31,19 @@ def lint(args: argparse.Namespace) -> int:
     return EXIT_OK if ok else EXIT_FAILED
 
 
+def effect_flags_match(args: argparse.Namespace) -> bool:
+    return bool(args.require_effect) == (args.control is not None)
+
+
 def judge(args: argparse.Namespace, runner: GodotRunner | None) -> int:
     """`runner` is None under --no-replay, so judging needs no Godot binary then."""
     project = args.project.resolve()
     try:
+        if not effect_flags_match(args):
+            raise ValueError("--require-effect and --control must be used together")
         scenario = Scenario.read(args.scenario)
         report = AgentReport.read(args.report) if args.report else AgentReport()
-        request = JudgeRequest(args.session, scenario, report, _cost(args))
+        request = JudgeRequest(args.session, scenario, report, _cost(args), args.control)
         confirmer = ReplayConfirmer(ReplayProbe(runner)) if runner else None
         record = RunJudge(project, confirmer, args.timeout).judge(request)
     except ScenarioError as error:
@@ -98,3 +104,7 @@ def add_parser(commands: argparse._SubParsersAction[argparse.ArgumentParser]) ->
     judge.add_argument("--usd", type=float, help="measured cost in dollars")
     judge.add_argument("--no-replay", action="store_true", help="record bugs unreplayed")
     judge.add_argument("--timeout", type=float, default=120.0, help="seconds per replay")
+    judge.add_argument(
+        "--require-effect", action="store_true", help="require player input to matter"
+    )
+    judge.add_argument("--control", help="the ended idle session used with --require-effect")

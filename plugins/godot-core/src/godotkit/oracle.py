@@ -51,6 +51,8 @@ class TraceStep:
     wall_s: float
     obs: Mapping[str, Json]
 
+    requested: Sequence[Json] = ()
+
     @property
     def frame(self) -> int:
         return int(self.obs["frame"])
@@ -126,6 +128,28 @@ class Oracle:
         steps, frames, wall_s = last.step, last.frame, last.wall_s
         return Verdict(result, reason, tuple(findings), steps, frames, wall_s, passed_at)
 
+    def demonstrates_input(self, trace: Sequence[TraceStep]) -> bool:
+        """Check the played prefix through its first success."""
+        if trace[0].step != 0 or len(trace) < 2:
+            return False
+        if self.first_success(trace[:1]) is not None:
+            return False
+        return any(_player_input(step) for step in trace[1:]) and all(
+            any(milestone.holds(step.state, step.errors) for step in trace)
+            for milestone in self._scenario.milestones
+        )
+
+    def first_success(self, trace: Sequence[TraceStep]) -> int | None:
+        errors: list[str] = []
+        for step in trace:
+            errors.extend(step.errors)
+            if self._goal_met(step.state, errors):
+                return step.step
+        return None
+
+    def _goal_met(self, state: dict[str, Json], errors: list[str]) -> bool:
+        return all(p.holds(state, errors) for p in self._scenario.success)
+
     def _walk(self, trace: Sequence[TraceStep]) -> tuple[list[Finding], int | None, int | None]:
         scenario = self._scenario
         findings: list[Finding] = []
@@ -153,7 +177,7 @@ class Oracle:
                     progress = True
                     if milestone.within is not None and step.step > milestone.within:
                         findings.append(_late(milestone, step))
-            if passed_at is None and all(p.holds(state, log_so_far) for p in scenario.success):
+            if passed_at is None and self._goal_met(state, log_so_far):
                 passed_at = step.step
             hash_value = step.obs.get("hash")
             marker = json.dumps(state, sort_keys=True) if hash_value is None else str(hash_value)
@@ -182,6 +206,28 @@ class Oracle:
                 kind = Kind("budget", name, "difficulty_or_agent_limit")
                 return [last.found(kind, Text(title, "goal met", actual))]
         return []
+
+
+def _player_input(step: TraceStep) -> bool:
+    acts = step.obs.get("acts", [])
+    if not isinstance(acts, list):
+        return False
+    for act in acts:
+        if not isinstance(act, dict):
+            continue
+        click, action, strength = act.get("click"), act.get("action"), act.get("strength")
+        if isinstance(click, str) and click:
+            return True
+        if (
+            isinstance(action, str)
+            and action
+            and act.get("pressed") is True
+            and isinstance(strength, (int, float))
+            and not isinstance(strength, bool)
+            and strength > 0
+        ):
+            return True
+    return False
 
 
 def normalize(text: str) -> str:

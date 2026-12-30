@@ -193,7 +193,7 @@ def main(argv: Sequence[str]) -> int:
         return cmd_baseline.baseline(args, locator)
     if args.command == "playtest" and args.op == "lint":
         return cmd_playtest.lint(args)
-    if args.command == "playtest" and args.no_replay:
+    if args.command == "playtest" and (args.no_replay or not cmd_playtest.effect_flags_match(args)):
         return cmd_playtest.judge(args, None)
     try:
         binary = locator.locate()

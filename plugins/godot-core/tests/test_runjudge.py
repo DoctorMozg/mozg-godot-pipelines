@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from godotkit.locate import GodotBinary
 from godotkit.output import EXIT_FAILED, EXIT_REFUSED
+from godotkit.playsession import SessionConfig, SessionFiles
 from godotkit.runjudge import read_usage
 from godotkit_rig import UI_SCRIPT, CliRunner, ProjectFactory
 from test_play import Session
@@ -123,3 +124,189 @@ class TestRealGodot:
         code, reply = _judge(run_cli, real_godot, base, played, *scenario, "--timeout", "60")
         (found,) = _findings(reply)
         assert (code, found["class"], found["confidence"]) == (EXIT_FAILED, "bug", "confirmed")
+
+
+def _effect_scenario(folder: Path, query: str = "Main.frame") -> Path:
+    path = _scenario(folder, query, 99)
+    raw = json.loads(path.read_text())
+    raw["success"][0]["value"] = 1
+    path.write_text(json.dumps(raw))
+    return path
+
+
+def _session_files(project: Path, name: str, change: str) -> None:
+    files = SessionFiles.of(project, name)
+    files.folder.mkdir(parents=True)
+    SessionConfig(
+        project,
+        Path("godot"),
+        scene="res://other.tscn" if change == "scene" else None,
+        seed=int(change == "seed"),
+        native=change == "native",
+    ).write(files.config)
+    clean = change != "unclean"
+    files.write_state({"state": "ended", "ok": clean, "reason": "ok" if clean else "bridge_lost"})
+    acts = {
+        "play": [{"f": 1, "click": "/root/Main/Start"}],
+        "unclean": [{"f": 1, "click": "/root/Main/Start"}],
+        "late_click": [{"f": 2, "click": "/root/Main/Start"}],
+        "press": [{"f": 1, "action": "walk", "pressed": True, "strength": 1.0}],
+        "release": [{"f": 1, "action": "walk", "pressed": False, "strength": 0.0}],
+        "zero": [{"f": 1, "action": "walk", "pressed": True, "strength": 0.0}],
+        "semantic": [{"f": 1, "do": "build"}],
+        "applied": [{"f": 1, "click": "/root/Main/Start"}],
+        "bug": [{"f": 1, "click": "/root/Main/Start"}],
+    }
+    played = name == "play"
+    rows = []
+    length = 3 if change in {"late_timer", "late_click"} else 2
+    act_step = 2 if change == "late_click" else 1
+    for n in range(1 if change == "short" else length):
+        value = int((n == 1 and (played or change == "timer")) or change == "initial_goal")
+        if n == 2 and change == "late_timer":
+            value = 1
+        if n == 0 and change == "initial_mismatch":
+            value = -1
+        rows.append(
+            {
+                "step": n,
+                "frames": n * (2 if change == "schedule" else 1),
+                "wall_s": 0,
+                "act": [{"kind": "click", "target": "Start"}]
+                if n and change in {"requested", "rejected"}
+                else [],
+                "obs": {
+                    "frame": n,
+                    "scene": "res://different.tscn"
+                    if change == "observed_scene"
+                    else "res://main.tscn",
+                    "entities": [{"path": "/root/Main", "state": {"frame": value}}],
+                    "acts": acts.get(change, []) if n == act_step else [],
+                    "errors": ["ERROR: planted bug"] if n and change == "bug" else [],
+                },
+            }
+        )
+    files.trace.write_text("".join(json.dumps(row) + "\n" for row in rows))
+
+
+@pytest.mark.parametrize(
+    ("play", "control", "reason"),
+    [
+        ("play", "idle", "pass"),
+        ("press", "idle", "pass"),
+        ("play", "timer", "no_effect"),
+        ("unclean", "idle", "bad_session"),
+        ("late_click", "idle", "no_effect"),
+        ("play", "late_timer", "pass"),
+        ("release", "idle", "no_effect"),
+        ("zero", "idle", "no_effect"),
+        ("semantic", "idle", "no_effect"),
+        ("rejected", "idle", "no_effect"),
+        ("initial_goal", "idle", "no_effect"),
+        ("milestone", "idle", "no_effect"),
+        ("play", "requested", "bad_control"),
+        ("play", "applied", "bad_control"),
+        ("play", "seed", "bad_control"),
+        ("play", "scene", "bad_control"),
+        ("play", "observed_scene", "bad_control"),
+        ("play", "native", "bad_control"),
+        ("play", "schedule", "bad_control"),
+        ("play", "initial_mismatch", "bad_control"),
+        ("play", "unclean", "bad_control"),
+        ("play", "short", "bad_control"),
+        ("play", "missing", "bad_control"),
+        ("play", "same_session", "bad_control"),
+        ("bug", "missing", "fail_bug"),
+    ],
+)
+def test_effect_verdict(
+    bridged_godot: GodotBinary,
+    run_cli: CliRunner,
+    tmp_path: Path,
+    play: str,
+    control: str,
+    reason: str,
+) -> None:
+    scenario = _effect_scenario(tmp_path)
+    if play == "milestone":
+        raw = json.loads(scenario.read_text())
+        raw["milestones"] = [
+            {"id": "more", "query": "Main.frame", "op": ">", "value": 1, "expect_within_steps": 2}
+        ]
+        scenario.write_text(json.dumps(raw))
+        play = "play"
+    _session_files(tmp_path, "play", play)
+    if control not in {"missing", "same_session"}:
+        _session_files(tmp_path, "control", control)
+    code, reply = _judge(
+        run_cli,
+        bridged_godot,
+        ["--project", str(tmp_path)],
+        "play",
+        "--scenario",
+        str(scenario),
+        *TOKENS,
+        "--no-replay",
+        "--require-effect",
+        "--control",
+        "play" if control == "same_session" else "control",
+    )
+    result = reason if reason in {"pass", "fail_bug"} else "invalid"
+    assert (code, reply["result"], reply["reason"]) == (int(reason != "pass"), result, reason)
+
+
+@pytest.mark.parametrize("flags", [("--require-effect",), ("--control", "idle")])
+def test_effect_flags_require_each_other(
+    bridged_godot: GodotBinary, run_cli: CliRunner, tmp_path: Path, flags: tuple[str, ...]
+) -> None:
+    scenario = _effect_scenario(tmp_path)
+    _session_files(tmp_path, "play", "play")
+    code, _ = _judge(
+        run_cli,
+        bridged_godot,
+        ["--project", str(tmp_path)],
+        "play",
+        "--scenario",
+        str(scenario),
+        *TOKENS,
+        "--no-replay",
+        *flags,
+    )
+    assert code == EXIT_REFUSED
+
+
+@pytest.mark.live_godot
+def test_a_real_click_wins_against_paired_idle(
+    real_godot: GodotBinary, project: Path, run_cli: CliRunner, tmp_path: Path
+) -> None:
+    session = Session(run_cli, real_godot, project)
+    idle = Session(run_cli, real_godot, project)
+    assert session.start()["ok"]
+    try:
+        assert session.obs(frames=2)["hash"] == "clicks=0 built= held=0"
+        assert session.obs({"kind": "click", "target": "/root/Main/Start"})["hash"] == (
+            "clicks=1 built= held=0"
+        )
+    finally:
+        assert session.end()["reason"] == "ok"
+    assert idle.start()["ok"]
+    try:
+        idle.obs(frames=2)
+        assert idle.obs()["hash"] == "clicks=0 built= held=0"
+    finally:
+        assert idle.end()["reason"] == "ok"
+    scenario = _effect_scenario(tmp_path, "Main.clicks")
+    code, reply = _judge(
+        run_cli,
+        real_godot,
+        session.base,
+        session.id,
+        "--scenario",
+        str(scenario),
+        *TOKENS,
+        "--no-replay",
+        "--require-effect",
+        "--control",
+        idle.id,
+    )
+    assert (code, reply["result"], reply["passed_at_step"]) == (0, "pass", 2)

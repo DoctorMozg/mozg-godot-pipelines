@@ -73,6 +73,21 @@ A scenario file, or a goal to write one for, and the project path (the folder wi
 - Judging the same session twice does not double-count: a finding merges by fingerprint and counts each run once.
 - The hub (`review-hub` in godot-assets) shows findings with approve (fix it), reject (not a problem) and retake (run again).
 
+### Verify player effect
+
+For a player-facing change, start a separate idle session with the played run's seed, scene and display
+mode. Step it with the same `--frames` values through the played run's first success, omitting
+every `--act`, then end it cleanly. Add `--require-effect --control IDLE_SESSION` to the judge
+command. The starting observations must match. A pass requires an unmet initial goal, all
+milestones by first success, and an applied click or positive-strength press by that step.
+A win during the same idle span gives `invalid` with `no_effect`. An unusable control gives
+`invalid` with `bad_control`. An unclean played session gives `bad_session`. Bug verdicts still take precedence.
+
+Use the same game revision for both sessions. Keep setup actions out of the measured path.
+Choose an observable consequence such as damage applied or a saved choice restored. A
+successful click alone cannot establish either. Follow the scripted run with a blind attempt
+and record time and inputs to the first meaningful choice, missed cues and recovery steps.
+
 ## Common Rationalizations
 
 | Rationalization                                         | Rebuttal                                                                                                                                                                                  |

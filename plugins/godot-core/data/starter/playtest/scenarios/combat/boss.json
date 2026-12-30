@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "seed": 48,
+  "steps": [
+    {
+      "command": {
+        "action": "approach"
+      },
+      "checkpoint": "before-boss",
+      "expect": {
+        "boss": 38
+      }
+    },
+    {
+      "command": {
+        "action": "fire"
+      }
+    },
+    {
+      "command": {
+        "action": "fire"
+      },
+      "expect": {
+        "charge": 0
+      }
+    },
+    {
+      "command": {
+        "action": "reload"
+      },
+      "expect": {
+        "charge": 3
+      }
+    },
+    {
+      "command": {
+        "action": "fire"
+      }
+    },
+    {
+      "command": {
+        "action": "fire"
+      }
+    },
+    {
+      "command": {
+        "action": "fire"
+      },
+      "expect": {
+        "hp": 5,
+        "boss": 0
+      }
+    }
+  ]
+}

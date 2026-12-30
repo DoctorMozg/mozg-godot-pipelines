@@ -16,6 +16,7 @@ from pathlib import Path
 from godotkit import cmd_baseline, cmd_files, cmd_gate, cmd_godot, cmd_play, cmd_playtest, hooks
 from godotkit.checkpoint import add_scenario_parser, scenario
 from godotkit.coretest import add_core_parser, core_test
+from godotkit.csharp import check_core, new_core
 from godotkit.doctor import Doctor
 from godotkit.locate import GodotLocator, GodotNotFound
 from godotkit.managed import managed_test
@@ -102,6 +103,8 @@ def _parser() -> argparse.ArgumentParser:
     cmd_playtest.add_parser(commands)
     add_core_parser(commands)
     add_scenario_parser(commands)
+    starter = commands.add_parser("new-core", help="create a standalone .NET gameplay starter")
+    starter.add_argument("directory", type=Path)
     watch = commands.add_parser("dev", help="run reviewed groups and watch for edits")
     watch.add_argument("--project", type=Path, default=Path.cwd())
     watch.add_argument("--group", help="pin a single group instead of following changed files")
@@ -156,6 +159,7 @@ def _parser() -> argparse.ArgumentParser:
 
     arch = commands.add_parser("arch", help="architecture.json rules on the dependency graph")
     arch.add_argument("--project", type=Path, default=Path.cwd())
+    arch.add_argument("--core", type=Path, help="build a .NET core and reject Godot references")
     arch.add_argument("--no-baseline", action="store_true", help="report baselined findings too")
 
     baseline = commands.add_parser("baseline", help="record old violations so only new ones fail")
@@ -231,10 +235,11 @@ def main(argv: Sequence[str]) -> int:
         emit(report)
         return EXIT_OK if report["ok"] else EXIT_SETUP
     file_commands = {
+        "new-core": new_core,
         "worktree": cmd_files.worktree,
         "strict": cmd_files.strict,
         "lint": cmd_files.lint,
-        "arch": cmd_files.arch,
+        "arch": check_core if args.command == "arch" and args.core else cmd_files.arch,
         "core-test": core_test,
         "scenario": scenario,
         "receipt": cmd_gate.receipt_verify,

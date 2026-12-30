@@ -1,0 +1,15 @@
+{
+  "groups": {
+    "combat": {
+      "kind": "console",
+      "target": "tests/Checks.csproj",
+      "paths": [
+        "Core/**",
+        "tests/**"
+      ],
+      "filter": "--checks",
+      "check": "^ok  ",
+      "summary": "^all passed$"
+    }
+  }
+}

@@ -24,6 +24,11 @@ if (string.IsNullOrWhiteSpace(input))
 
 using var doc = JsonDocument.Parse(input);
 var request = doc.RootElement;
+if (request.TryGetProperty("op", out var op) && op.GetString() == "profile")
+{
+    Write(Measurements.Run(request));
+    return;
+}
 switch (request.GetProperty("scenario").GetString())
 {
     case "combat/boss":

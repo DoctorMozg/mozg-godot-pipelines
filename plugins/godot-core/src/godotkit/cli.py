@@ -21,6 +21,7 @@ from godotkit.diagnostics import add_diagnostics, diagnostics
 from godotkit.doctor import Doctor
 from godotkit.locate import GodotLocator, GodotNotFound
 from godotkit.managed import managed_test
+from godotkit.measure import add_measures, measure_profile
 from godotkit.output import EXIT_OK, EXIT_REFUSED, EXIT_SETUP, emit
 from godotkit.profiles import PROFILE, discover
 from godotkit.runner import GodotRunner
@@ -103,6 +104,7 @@ def _parser() -> argparse.ArgumentParser:
     cmd_play.add_parser(commands, NATIVE_HELP)
     cmd_playtest.add_parser(commands)
     add_diagnostics(commands)
+    add_measures(commands)
     add_core_parser(commands)
     add_scenario_parser(commands)
     starter = commands.add_parser("new-core", help="create a standalone .NET gameplay starter")
@@ -238,6 +240,8 @@ def main(argv: Sequence[str]) -> int:
         return EXIT_OK if report["ok"] else EXIT_SETUP
     file_commands = {
         "diagnostics": diagnostics,
+        "profile": measure_profile,
+        "allocations": measure_profile,
         "new-core": new_core,
         "worktree": cmd_files.worktree,
         "strict": cmd_files.strict,

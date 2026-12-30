@@ -18,6 +18,7 @@ var _last_frame_usec: int = 0
 var _process_usec: int = 0
 var _physics_usec: int = 0
 var _physics_ms: float = 0.0
+var _workload_invalid: bool = false
 var _samples: Dictionary[String, PackedFloat64Array] = {}
 
 
@@ -58,6 +59,10 @@ func _process(_delta: float) -> void:
 			_add(key, Performance.get_monitor(COUNTERS[key]))
 		for key: StringName in Performance.get_custom_monitor_names():
 			var value: float = Performance.get_custom_monitor(key)
+			if key == _config.get("workload", "") and not is_finite(value):
+				_workload_invalid = true
+				# Keep the sample count and sort only finite values.
+				value = 0.0
 			_add(str(key), value)
 	_physics_ms = 0.0
 	var warmup: int = _config.get("warmup", 0)
@@ -98,9 +103,11 @@ func _report(frames: int) -> void:
 		"size_set": property.is_empty() or (_scene != null and property in _scene),
 		"renderer": RenderingServer.get_current_rendering_method(),
 	}
+	var workload: String = _config.get("workload", "")
 	for key: String in _samples:
-		report[key] = _stats(_samples[key])
-	print("GODOTKIT_PERF " + JSON.stringify(report))
+		report[key] = _stats(_samples[key], key == workload)
+	# Full precision preserves fractional differences from the requested size.
+	print("GODOTKIT_PERF " + JSON.stringify(report, "", true, not workload.is_empty()))
 	get_tree().quit()
 
 
@@ -110,11 +117,17 @@ func _add(key: String, value: float) -> void:
 	_samples[key].append(value)
 
 
-func _stats(values: PackedFloat64Array) -> Dictionary:
+func _stats(values: PackedFloat64Array, workload: bool) -> Dictionary:
 	var sorted: PackedFloat64Array = values.duplicate()
 	sorted.sort()
 	var last: int = sorted.size() - 1
-	return {"p50": sorted[int(last * 0.5)], "p95": sorted[int(last * 0.95)], "max": sorted[last]}
+	var stats: Dictionary = {
+		"p50": sorted[int(last * 0.5)], "p95": sorted[int(last * 0.95)], "max": sorted[last]
+	}
+	if workload:
+		stats["count"] = sorted.size()
+		stats["min"] = null if _workload_invalid else sorted[0]
+	return stats
 
 
 func _read_config() -> Dictionary:

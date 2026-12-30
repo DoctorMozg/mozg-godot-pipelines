@@ -53,6 +53,7 @@ The project path, the folder that holds `project.godot`. Without one, use the cu
    - `boot` with `input_dead` or `no_boot_report`: the main scene starts but takes no click, or never reports. Fix startup order, not the probe.
    - `test`: rerun the failed entries alone with `godotkit test --project P --changed <entry> --log-dir <dir>` and read the log before changing code.
    - `perf` with `over_budget`: `detail.table` names each size's breached metric (`frame_ms` and `physics_ms` are p95, counters are maxima). Fix the cost; a budget changes only with the owner. `godotkit perf --native` adds the renderer counters `draw_calls` and `objects`, which read zero headless.
+   - `perf` with `workload_mismatch`: configure `"workload": "game/active"` in the `perf` section of `godotkit.json` to check a custom monitor of the attained size. Each table row reports its sample count, minimum and maximum for measured frames. The count must equal `frames` and both extremes must equal the requested size. Warmup is excluded. An absent monitor reports `missing_metric`.
    - `feel` with `over_budget`: `detail.breaches` names a late action (`input_frames:<action>`, frames after the press, `null` for no response), `camera_clip_frames` or `stuck_frames` from the walk. Rerun with `godotkit feel --project P`.
 
 1. Run `godotkit receipt verify --project P`. Commit only on `ok`; the commit hook refuses anything else. The hook judges the worktree the commit runs in, followed through `cd DIR &&` and `git -C DIR`, so a lane commits from the main session without switching into it.

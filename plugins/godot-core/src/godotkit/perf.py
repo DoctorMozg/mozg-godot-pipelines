@@ -7,7 +7,7 @@ import logging
 import re
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from godotkit.display import NativeDisplay
 from godotkit.gates import GD_DIR, probe_override
@@ -17,7 +17,7 @@ from godotkit.runner import GodotRunner, RunRequest
 log = logging.getLogger(__name__)
 
 CONFIG_FILE = "godotkit.json"
-PERF_KEYS = frozenset({"scene", "property", "sizes", "warmup", "frames", "budget"})
+PERF_KEYS = frozenset({"scene", "property", "sizes", "warmup", "frames", "budget", "workload"})
 PERF_LINE = re.compile(r"^GODOTKIT_PERF (?P<json>\{.*\})$", re.M)
 # The dummy renderer draws nothing, so these read zero headless and are not judged there.
 RENDER_COUNTERS = frozenset({"draw_calls", "objects"})
@@ -33,6 +33,13 @@ class Breach(TypedDict):
     budget: float
 
 
+class WorkloadStats(TypedDict):
+    monitor: str
+    count: int | None
+    min: float | None
+    max: float | None
+
+
 class SizeResult(TypedDict):
     size: int
     reason: str
@@ -40,6 +47,7 @@ class SizeResult(TypedDict):
     breaches: list[Breach]
     missing: list[str]
     duration_s: float
+    workload: NotRequired[WorkloadStats]
 
 
 @dataclass(frozen=True)
@@ -50,6 +58,7 @@ class PerfConfig:
     scene: str | None = None
     warmup: int = 60
     frames: int = 300
+    workload: str | None = None
 
     @classmethod
     def read(cls, project: Path) -> PerfConfig | None:
@@ -90,8 +99,19 @@ class PerfConfig:
             raise ValueError(
                 f"{path}: 'perf.frames' must be at least 1 and 'perf.warmup' at least 0"
             )
+        workload = perf.get("workload")
+        if "workload" in perf and (
+            not isinstance(workload, str) or not re.fullmatch(r"[^/\s]+(?:/[^/\s]+)+", workload)
+        ):
+            raise ValueError(f"{path}: 'perf.workload' must name a custom monitor as group/name")
         return cls(
-            prop, tuple(sizes), {k: float(v) for k, v in budget.items()}, scene, warmup, frames
+            prop,
+            tuple(sizes),
+            {k: float(v) for k, v in budget.items()},
+            scene,
+            warmup,
+            frames,
+            workload,
         )
 
     def with_sizes(self, sizes: tuple[int, ...]) -> PerfConfig:
@@ -144,6 +164,8 @@ class ScaleProbe:
             "warmup": config.warmup,
             "frames": config.frames,
         }
+        if config.workload is not None:
+            settings["workload"] = config.workload
         scene = (config.scene,) if config.scene else ()
         args = (*scene, "--fixed-fps", str(FPS), "--", "--godotkit-perf=" + json.dumps(settings))
         with probe_override(project, OVERRIDE.format(probe=GD_DIR / "perf_probe.gd"), "perf probe"):
@@ -156,9 +178,19 @@ class ScaleProbe:
         breaches = _breaches(metrics, config.budget, skip)
         missing = sorted(k for k in config.budget if k not in metrics and k not in skip)
         reason = _reason(verdict, report is not None, bool(raw.get("size_set")), breaches)
-        if reason in ("ok", "over_budget") and missing:
-            reason = "missing_metric"
-        return SizeResult(
+        workload = _workload(raw, config.workload)
+        if config.workload is not None and workload is None and config.workload not in missing:
+            missing = sorted([*missing, config.workload])
+        if reason in ("ok", "over_budget"):
+            if missing:
+                reason = "missing_metric"
+            elif workload is not None and (
+                workload["count"] != config.frames
+                or workload["min"] != size
+                or workload["max"] != size
+            ):
+                reason = "workload_mismatch"
+        row = SizeResult(
             size=size,
             reason=reason,
             metrics=metrics,
@@ -166,6 +198,24 @@ class ScaleProbe:
             missing=missing,
             duration_s=round(result.duration_s, 3),
         )
+        if workload is not None:
+            row["workload"] = workload
+        return row
+
+
+def _workload(raw: dict[str, object], monitor: str | None) -> WorkloadStats | None:
+    if monitor is None:
+        return None
+    stats = raw.get(monitor)
+    if not isinstance(stats, dict):
+        return None
+    count, minimum, maximum = stats.get("count"), stats.get("min"), stats.get("max")
+    return WorkloadStats(
+        monitor=monitor,
+        count=count if type(count) is int else None,
+        min=minimum if type(minimum) in (int, float) else None,
+        max=maximum if type(maximum) in (int, float) else None,
+    )
 
 
 def _metrics(raw: dict[str, object]) -> dict[str, float]:

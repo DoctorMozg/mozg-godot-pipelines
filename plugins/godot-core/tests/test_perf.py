@@ -239,3 +239,83 @@ class TestRealGodot:
         assert isinstance(table, list)
         breached = {breach["metric"] for breach in table[1]["breaches"]}
         assert breached == {"objects", "nodes"}, payload
+
+
+@pytest.mark.parametrize(
+    "workload", [None, False, {}, "", "nodes", "game/", "/active", "game/ active", " game/active"]
+)
+def test_refuses_invalid_workload(make_project: ProjectFactory, workload: object) -> None:
+    perf = {"property": "count", "sizes": [88], "budget": BUDGET, "workload": workload}
+    with pytest.raises(ValueError, match=r"perf\.workload"):
+        _read(_config(make_project(HEALTHY_SCRIPT), perf))
+
+
+@pytest.mark.parametrize(
+    ("stats", "reason"),
+    [
+        (None, "missing_metric"),
+        ({"count": 3, "min": 24, "max": 24}, "workload_mismatch"),
+        ({"count": 3, "min": 87.99999, "max": 88}, "workload_mismatch"),
+        ({"count": 3, "min": 88, "max": 89}, "workload_mismatch"),
+        ({"count": 2, "min": 88, "max": 88}, "workload_mismatch"),
+        ({"count": 3, "min": 88, "max": 88}, "ok"),
+    ],
+)
+def test_every_workload_sample_must_match_size(
+    fake_godot: FakeGodotFactory,
+    make_project: ProjectFactory,
+    run_cli: CliRunner,
+    stats: dict[str, float] | None,
+    reason: str,
+) -> None:
+    perf = {"sizes": [88], "budget": BUDGET, "frames": 3, "workload": "game/active"}
+    project = _config(make_project(HEALTHY_SCRIPT), perf)
+    raw = json.loads(_report().removeprefix("GODOTKIT_PERF "))
+    if stats is not None:
+        raw["game/active"] = {"p50": 88, "p95": 88, **stats}
+    godot = fake_godot("GODOTKIT_PERF " + json.dumps(raw) + "\n")
+    code, payload = run_cli(["perf", "--project", str(project)], godot)
+    assert (code, payload["reason"]) == (0 if reason == "ok" else 1, reason)
+    table = payload["table"]
+    assert isinstance(table, list)
+    if stats is None:
+        assert table[0]["missing"] == ["game/active"]
+    else:
+        assert table[0]["workload"] == {"monitor": "game/active", **stats}
+
+
+@pytest.mark.live_godot
+def test_workload_excludes_warmup_frames(
+    real_godot: GodotBinary, make_project: ProjectFactory, run_cli: CliRunner
+) -> None:
+    script = """extends Node
+
+@export var count: int = 1
+var frames_seen: int = 0
+
+func _enter_tree() -> void:
+	Performance.add_custom_monitor("game/active", _active)
+
+func _exit_tree() -> void:
+	Performance.remove_custom_monitor("game/active")
+
+func _process(_delta: float) -> void:
+	frames_seen += 1
+
+func _active() -> int:
+	return count if frames_seen > 2 else 24
+"""
+    perf = {
+        "property": "count",
+        "sizes": [88],
+        "budget": {"nodes": 100},
+        "workload": "game/active",
+        "warmup": 2,
+        "frames": 3,
+    }
+    project = _config(make_project(script), perf)
+    code, payload = run_cli(["perf", "--project", str(project)], real_godot)
+    assert (code, payload["reason"]) == (0, "ok"), payload
+    table = payload["table"]
+    assert isinstance(table, list)
+    assert table[0]["workload"] == {"monitor": "game/active", "count": 3, "min": 88, "max": 88}

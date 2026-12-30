@@ -103,6 +103,7 @@ def _parser() -> argparse.ArgumentParser:
     watch = commands.add_parser("dev", help="run reviewed groups and watch for edits")
     watch.add_argument("--project", type=Path, default=Path.cwd())
     watch.add_argument("--group", help="pin a single group instead of following changed files")
+    watch.add_argument("--host", action="store_true", help="share a trusted .NET 8 console host")
     watch.add_argument("--once", action="store_true", help="run one cycle without watching")
     watch.add_argument("--timeout", type=float, default=300.0)
     watch.set_defaults(

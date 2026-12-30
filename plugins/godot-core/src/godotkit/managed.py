@@ -14,6 +14,7 @@ from dataclasses import replace
 from fnmatch import fnmatchcase
 from pathlib import Path
 
+from godotkit.consolehost import ConsoleHost, console_host
 from godotkit.coretest import Build, CoreRequest, CoreRunner, core_report
 from godotkit.display import NoDisplay, find_display
 from godotkit.importer import ImportRequest, ProjectImporter
@@ -55,7 +56,8 @@ def affected(groups: list[Group], changed: set[str]) -> list[Group]:
 
 
 class Batch:
-    def __init__(self, dotnet: str, timeout: float) -> None:
+    def __init__(self, dotnet: str, timeout: float, host: ConsoleHost | None) -> None:
+        self.host = host
         self.dotnet = dotnet
         self.timeout = timeout
         self.builds: dict[tuple[Path, bool], Build] = {}
@@ -66,7 +68,7 @@ class Batch:
         if group.check and group.summary:
             console = (re.compile(group.check), re.compile(group.summary))
         request = CoreRequest(group.target, group.filter, console, self.timeout)
-        runner = CoreRunner(self.dotnet, request)
+        runner = CoreRunner(self.dotnet, request, self.host)
         debug = group.kind == "scene"
         key = (group.target, debug)
         shared = key in self.builds
@@ -148,7 +150,7 @@ def select(
     return affected(list(groups.values()), paths)
 
 
-def execute(args: argparse.Namespace) -> int:
+def execute(args: argparse.Namespace, host: ConsoleHost | None) -> int:
     root = args.project.resolve()
     path = root / ".godotkit/failed.json"
     groups = load_groups(root)
@@ -163,9 +165,7 @@ def execute(args: argparse.Namespace) -> int:
     if not dotnet:
         emit({"cmd": "test", "ok": False, "reason": "no_dotnet"})
         return EXIT_SETUP
-    if not math.isfinite(args.timeout) or args.timeout <= 0:
-        raise ValueError("--timeout must be positive")
-    batch = Batch(dotnet, args.timeout)
+    batch = Batch(dotnet, args.timeout, host)
     rows = [batch.run(g) for g in chosen]
     for g, row in zip(chosen, rows, strict=True):
         if not row["ok"]:
@@ -191,13 +191,17 @@ def managed_test(args: argparse.Namespace) -> int:
         if args.log_dir or args.native:
             raise ValueError("use native in the managed scene profile; logs are in results")
         watch = Watch(args.project) if args.command == "dev" and not args.once else None
-        while True:
-            with nullcontext() if args.list else exclusive(args.project.resolve()):
-                status = execute(args)
-            if watch is None or status == EXIT_SETUP:
-                return status
-            sys.stdout.flush()
-            args.changed = watch.next_edit()
+        host_mode = args.command == "dev" and args.host
+        if not math.isfinite(args.timeout) or args.timeout <= 0:
+            raise ValueError("--timeout must be positive")
+        with console_host(args.timeout) if host_mode else nullcontext() as host:
+            while True:
+                with nullcontext() if args.list else exclusive(args.project.resolve()):
+                    status = execute(args, host)
+                if watch is None or status == EXIT_SETUP:
+                    return status
+                sys.stdout.flush()
+                args.changed = watch.next_edit()
     except KeyboardInterrupt:
         return 130
     except (ValueError, OSError, GitError, GodotNotFound, NoDisplay) as error:

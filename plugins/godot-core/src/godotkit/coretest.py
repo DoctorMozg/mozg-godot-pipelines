@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TypedDict
 
+from godotkit.consolehost import ConsoleHost
 from godotkit.output import EXIT_FAILED, EXIT_OK, EXIT_REFUSED, EXIT_SETUP, MAX_ISSUES_SHOWN, emit
 
 log = logging.getLogger(__name__)
@@ -164,7 +165,8 @@ def _pattern(flag: str, text: str | None) -> re.Pattern[str]:
 
 
 class CoreRunner:
-    def __init__(self, dotnet: str, request: CoreRequest) -> None:
+    def __init__(self, dotnet: str, request: CoreRequest, host: ConsoleHost | None = None) -> None:
+        self._host = host if request.console else None
         self._dotnet = dotnet
         self._request = request
         self._deadline = time.monotonic() + request.timeout_s
@@ -173,7 +175,11 @@ class CoreRunner:
         config = "Debug" if debug else "Release"
         target = self._request.target
         start = time.monotonic()
-        code, output = self._dotnet_run(["build", str(target), "-c", config])
+        args = ["build", str(target), "-c", config]
+        if self._host:
+            # Without an explicit target, MSBuild only evaluates the property, skipping compilation.
+            args.extend(["-t:Build", "-getProperty:TargetPath"])
+        code, output = self._dotnet_run(args)
         return Build(target, config, code, output, _elapsed(start))
 
     def run(self, build: Build | None = None) -> CoreResult:
@@ -187,7 +193,18 @@ class CoreRunner:
         target = str(build.target)
         # A new folder per run, so a report left by an earlier run is never counted.
         with tempfile.TemporaryDirectory(prefix="godotkit-trx-") as folder:
-            code, output = self._dotnet_run(self._test_args(target, folder))
+            if self._host:
+                dll = Path(build.output.strip().splitlines()[-1] if build.output.strip() else "")
+                if not dll.is_absolute() or dll.suffix != ".dll" or not dll.is_file():
+                    raise ValueError(f"build returned no assembly path for {target}")
+                code, output = self._host.run(
+                    dll,
+                    build.target,
+                    self._request.filter,
+                    max(0, self._deadline - time.monotonic()),
+                )
+            else:
+                code, output = self._dotnet_run(self._test_args(target, folder))
             if self._request.console is None:
                 evidence = _read_reports(Path(folder))
             else:

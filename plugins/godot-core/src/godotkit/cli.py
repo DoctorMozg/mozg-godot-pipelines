@@ -1,6 +1,6 @@
 """godotkit command line: every command prints one JSON line on stdout.
 
-Exit codes: 0 ok, 1 the check failed, 2 setup problem (no Godot), 3 refused input.
+Exit codes: 0 ok, 1 the check failed, 2 setup problem (no Godot or dotnet), 3 refused input.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from godotkit import cmd_baseline, cmd_files, cmd_gate, cmd_godot, cmd_play, cmd_playtest, hooks
+from godotkit.coretest import add_core_parser, core_test
 from godotkit.doctor import Doctor
 from godotkit.locate import GodotLocator, GodotNotFound
 from godotkit.output import EXIT_OK, EXIT_SETUP, emit
@@ -94,6 +95,7 @@ def _parser() -> argparse.ArgumentParser:
 
     cmd_play.add_parser(commands, NATIVE_HELP)
     cmd_playtest.add_parser(commands)
+    add_core_parser(commands)
 
     test = commands.add_parser("test", help="run the test entries, all or those a change affects")
     test.add_argument("--project", type=Path, default=Path.cwd())
@@ -178,6 +180,7 @@ def main(argv: Sequence[str]) -> int:
         "strict": cmd_files.strict,
         "lint": cmd_files.lint,
         "arch": cmd_files.arch,
+        "core-test": core_test,
         "receipt": cmd_gate.receipt_verify,
     }
     if args.command in file_commands:

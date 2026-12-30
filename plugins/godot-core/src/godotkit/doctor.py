@@ -22,6 +22,7 @@ OPTIONAL_TOOLS = {
     "xvfb-run": "native renders without a desktop display",
     "ffmpeg": "audio loudness and video clips",
     "git": "worktrees and receipts",
+    "dotnet": "C# core tests without Godot (core-test)",
 }
 
 # Mesa software drivers for the optional backend shader gate (research 21, 2026-11-13).

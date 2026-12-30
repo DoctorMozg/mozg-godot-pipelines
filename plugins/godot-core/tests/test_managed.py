@@ -70,3 +70,45 @@ def test_nested_change_and_full_gate(managed: Path) -> None:
     assert main([*args, "--full"]) == 0
     assert "run --no-launch-profile" in calls.read_text()
     assert main([*args, "--group", "missing"]) == 3
+
+
+def test_catalog_keeps_failure_after_repair(
+    managed: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    args = ["dev", "--project", str(managed), "--once", "--group", "store"]
+    bad = managed / "bad-store"
+    bad.touch()
+    assert main(args) == 1
+    bad.unlink()
+    assert main(args) == 0
+    capsys.readouterr()
+    assert main(["regressions", "missing_summary", "--project", str(managed)]) == 0
+    [row] = json.loads(capsys.readouterr().out)["matches"]
+    assert row["name"] == "store"
+    assert row["reason"] == "missing_summary"
+
+
+def test_watch_notices_changes_during_build(managed: Path) -> None:
+    from godotkit.session import Watch
+
+    (managed / "obj").mkdir()
+    (managed / "obj/build.cs").touch()
+    source = managed / "src/store/Item.cs"
+    source.parent.mkdir(parents=True)
+    watch = Watch(managed)
+    (managed / "obj/build.cs").write_text("ignore")
+    assert watch.poll() == []
+    source.write_text("edit")
+    assert watch.poll() == ["src/store/Item.cs"]
+    source.unlink()
+    assert watch.poll() == ["src/store/Item.cs"]
+
+
+def test_competing_batch_is_refused_and_releases_after_exit(managed: Path) -> None:
+    from godotkit.session import exclusive
+
+    args = ["test", "--project", str(managed), "--group", "store"]
+    with exclusive(managed):
+        assert main(args) == 3
+        assert not (managed / "calls").exists()
+    assert main(args) == 0

@@ -21,6 +21,7 @@ from godotkit.managed import managed_test
 from godotkit.output import EXIT_OK, EXIT_REFUSED, EXIT_SETUP, emit
 from godotkit.profiles import PROFILE, discover
 from godotkit.runner import GodotRunner
+from godotkit.session import regressions
 
 NATIVE_HELP = "render on X11, Wayland or xvfb-run instead of headless"
 
@@ -99,6 +100,25 @@ def _parser() -> argparse.ArgumentParser:
     cmd_play.add_parser(commands, NATIVE_HELP)
     cmd_playtest.add_parser(commands)
     add_core_parser(commands)
+    watch = commands.add_parser("dev", help="run reviewed groups and watch for edits")
+    watch.add_argument("--project", type=Path, default=Path.cwd())
+    watch.add_argument("--group", help="pin a single group instead of following changed files")
+    watch.add_argument("--once", action="store_true", help="run one cycle without watching")
+    watch.add_argument("--timeout", type=float, default=300.0)
+    watch.set_defaults(
+        changed=None,
+        since=None,
+        affected=True,
+        full=False,
+        failed=False,
+        require_run=True,
+        list=False,
+        log_dir=None,
+        native=False,
+    )
+    history = commands.add_parser("regressions", help="search past managed failures")
+    history.add_argument("--project", type=Path, default=Path.cwd())
+    history.add_argument("query", nargs="?", default="")
     scan = commands.add_parser("discover", help="inspect .NET test projects without running them")
     scan.add_argument("--project", type=Path, default=Path.cwd())
     scan.add_argument("--write", action="store_true", help=f"create {PROFILE} for review")
@@ -182,6 +202,10 @@ def main(argv: Sequence[str]) -> int:
         stream=sys.stderr,
     )
     locator = GodotLocator(os.environ)
+    if args.command == "dev":
+        return managed_test(args)
+    if args.command == "regressions":
+        return regressions(args)
     if args.command == "discover":
         try:
             profile = discover(args.project)

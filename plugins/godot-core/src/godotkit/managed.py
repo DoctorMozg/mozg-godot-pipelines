@@ -8,6 +8,8 @@ import math
 import os
 import re
 import shutil
+import sys
+from contextlib import nullcontext
 from dataclasses import replace
 from fnmatch import fnmatchcase
 from pathlib import Path
@@ -20,6 +22,7 @@ from godotkit.logjudge import LogJudge
 from godotkit.output import EXIT_FAILED, EXIT_OK, EXIT_REFUSED, EXIT_SETUP, emit
 from godotkit.profiles import PROFILE, Group, load_groups
 from godotkit.runner import GodotRunner, RunRequest
+from godotkit.session import Watch, exclusive, record
 from godotkit.testing import changed_since
 from godotkit.worktree import GitError
 
@@ -128,6 +131,8 @@ def select(
         if args.group not in groups:
             raise ValueError(f"unknown group {args.group!r}")
         return [groups[args.group]]
+    if args.command == "dev" and not args.changed:
+        return list(groups.values())
     if args.failed:
         return [
             replace(g, filter=None) if failed[g.name] else g
@@ -168,7 +173,10 @@ def execute(args: argparse.Namespace) -> int:
         elif g.filter is None or not failed.get(g.name):
             failed.pop(g.name, None)
     path.parent.mkdir(exist_ok=True)
-    path.write_text(json.dumps(failed, sort_keys=True))
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps(failed, sort_keys=True))
+    temp.replace(path)
+    record(root, rows)
     ok = all(row["ok"] for row in rows)
     emit({"cmd": "test", "ok": ok, "ran": len(rows), "results": rows})
     return EXIT_OK if ok else EXIT_FAILED
@@ -182,7 +190,16 @@ def managed_test(args: argparse.Namespace) -> int:
             raise ValueError("use --affected to specify changed files")
         if args.log_dir or args.native:
             raise ValueError("use native in the managed scene profile; logs are in results")
-        return execute(args)
+        watch = Watch(args.project) if args.command == "dev" and not args.once else None
+        while True:
+            with nullcontext() if args.list else exclusive(args.project.resolve()):
+                status = execute(args)
+            if watch is None or status == EXIT_SETUP:
+                return status
+            sys.stdout.flush()
+            args.changed = watch.next_edit()
+    except KeyboardInterrupt:
+        return 130
     except (ValueError, OSError, GitError, GodotNotFound, NoDisplay) as error:
         emit({"cmd": "test", "ok": False, "reason": "refused", "detail": str(error)})
         return EXIT_REFUSED

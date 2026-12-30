@@ -1,6 +1,6 @@
 ---
 name: godot-optimize
-description: Profiles frame spikes, slow simulation ticks and C# allocations. Use when a Godot game stutters, falls behind or needs a measured optimization. Not for read-only gameplay review (use godot-review).
+description: Profiles shader stalls, frame spikes, slow simulation ticks and C# allocations. Use when a Godot game stutters, falls behind or needs a measured optimization. Not for read-only gameplay review (use godot-review).
 argument-hint: '[scenario, workload, baseline and target metric]'
 ---
 
@@ -30,12 +30,22 @@ Measure the player's problem, isolate the cost and test one change against the s
 - A camera movement, first save, combat wave or large crowd stalls the game.
 - A proposed optimization needs evidence of cost and preserved behavior.
 - For a pre-commit gate use `godot-verify`. For code and design critique use `godot-review`.
+- Keep profiling of existing shaders here. Use `godot-shader` only for authoring or changing the effect.
 
 ## Input
 
-Record the project, build, platform, scenario, seed, target population, speed, camera path, resolution and budget. Name the primary metric and acceptable margin before starting. Separate startup from steady state. Read [the adapter guide](references/adapters.md) for the contracts and runnable examples.
+Record the project, build, platform, scenario, seed, target population, speed, camera path, resolution and budget. Name the primary metric and acceptable margin before starting. Separate startup from steady state. For runs with adapters, read [the adapter guide](references/adapters.md) for the contracts and runnable examples.
 
 ## Core Process
+
+### Plan a shader measurement
+
+For a shader profiling plan, give the experiment below and stop. It works without a project checkout or adapter. Keep the shader and material unchanged.
+
+1. Fix the build, device, active renderer, resolution, camera path, input and scene population. Record cache state. A fresh process can reuse a driver cache.
+1. Capture the first visible draw separately. Correlate the frame spike with CPU submission, GPU time and changes in draw-triggered [pipeline compilations](https://docs.godotengine.org/en/4.7/tutorials/performance/pipeline_compilations.html) where available.
+1. Repeat the identical path after warmup. Compare frame tails, GPU pass times in the Visual Profiler and draw counts on the same hardware. Exclude captures and readbacks from timings.
+1. A first-use spike alone suggests setup work. If warmed GPU time stays high, repeat at lower resolution as a separate fill-rate experiment. Report missing GPU timings as unmeasured. Give a hypothesis and its falsifying result.
 
 ### Establish a baseline
 

@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: shader-positive-2
+description: "Screen effect behind UI."
+tags: [godot-shader, positive]
+runs: 1
+execution:
+  prompt: >-
+    In Godot 4.7 make a ColorRect invert the screen behind the pause menu. Show the shader inline and how to keep the menu readable. No file edits.
+  max_turns: 8
+  timeout_seconds: 240
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-shader"'
+  - name: shader-input
+    type: regex
+    pattern: 'hint_screen_texture'
+  - name: binding
+    type: regex
+    pattern: 'SCREEN_UV'

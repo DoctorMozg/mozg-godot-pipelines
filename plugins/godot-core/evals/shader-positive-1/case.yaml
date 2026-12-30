@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: shader-positive-1
+description: "Hit flash on a shared material."
+tags: [godot-shader, positive]
+runs: 1
+execution:
+  prompt: >-
+    In Godot 4.7.2 three enemies share one material. Make only the hit sprite flash white without changing opacity. Give the shader and C# setter inline, and explain how to verify it in the game. No files needed.
+  max_turns: 8
+  timeout_seconds: 240
+  allowed_tools: [Skill, Read]
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-shader"'
+  - name: shader-input
+    type: regex
+    pattern: 'instance\s+uniform\s+float'
+  - name: binding
+    type: regex
+    pattern: 'SetInstanceShaderParameter'

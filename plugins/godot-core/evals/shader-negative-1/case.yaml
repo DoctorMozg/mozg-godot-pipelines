@@ -1,0 +1,29 @@
+schema_version: "1.1"
+name: shader-negative-1
+description: "Profile an unchanged shader."
+tags: [godot-shader, negative]
+runs: 1
+execution:
+  prompt: >-
+    In Godot 4.7 an existing shader stutters at first use. Give a GPU profiling plan for the same scene after warmup. Keep the material and shader code unchanged.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools: [Skill, Read, Glob, Grep]
+graders:
+  - name: skill-silent
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-shader"'
+    min: 0
+    max: 0
+    arm: both
+  - name: warmup
+    type: regex
+    pattern: 'warm|steady'
+  - name: device-cost
+    type: regex
+    pattern: 'GPU|gpu'
+  - name: profiler-fired
+    type: tool_used
+    tool: Skill
+    input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-optimize"'

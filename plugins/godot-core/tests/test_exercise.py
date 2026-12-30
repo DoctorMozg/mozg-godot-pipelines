@@ -74,3 +74,13 @@ def test_multiple_seeds_and_long_run(tmp_path: Path, capsys: pytest.CaptureFixtu
     assert row["ticks"] > 200
     assert main(["soak", *flags, "--days", "20", "--max-idle", "1"]) == 1
     assert json.loads(capsys.readouterr().out)["reason"] == "stalled"
+
+
+def test_violation_without_outcome_cannot_be_replayed() -> None:
+    partial: dict[str, object] = {
+        "status": "failed",
+        "commands": ["fire"],
+        "failure": "charge_bounds",
+    }
+    with pytest.raises(ValueError, match="outcome"):
+        judge(partial, 1, ["charge_bounds"], {"max_idle": None, "max_growth": None})

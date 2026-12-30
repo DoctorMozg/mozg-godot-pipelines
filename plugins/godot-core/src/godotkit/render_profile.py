@@ -54,6 +54,7 @@ def render(args: argparse.Namespace, root: Path, environment: dict[str, str]) ->
     environment.update(current)
     metrics = row["metrics"].copy()
     metrics.pop("game/outcome", None)
+    metrics["budget_breaches"] = len(row["breaches"])
     for name, stats in row["timings"].items():
         for key in ("p50", "p95", "p99", "max"):
             metrics[name.removesuffix("_ms") + "_" + key + "_ms"] = stats[key]

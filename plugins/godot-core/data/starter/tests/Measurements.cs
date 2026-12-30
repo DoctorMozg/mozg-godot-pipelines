@@ -25,6 +25,8 @@ internal static class Measurements
         var states = new int[size * 5];
         using var digest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         int gen0 = GC.CollectionCount(0), gen1 = GC.CollectionCount(1), gen2 = GC.CollectionCount(2);
+        var pause = GC.GetTotalPauseDuration();
+        long measuredStart = Stopwatch.GetTimestamp();
         long allocated = 0;
         for (int i = 0; i < steps; i++)
         {
@@ -46,6 +48,8 @@ internal static class Measurements
             }
             digest.AppendData(MemoryMarshal.AsBytes(states.AsSpan()));
         }
+        double elapsed = Stopwatch.GetElapsedTime(measuredStart).TotalSeconds;
+        double pauses = (GC.GetTotalPauseDuration() - pause).TotalMilliseconds;
         int gc0 = GC.CollectionCount(0) - gen0, gc1 = GC.CollectionCount(1) - gen1;
         int gc2 = GC.CollectionCount(2) - gen2;
         Array.Sort(times);
@@ -53,8 +57,17 @@ internal static class Measurements
         var cold = RoundTrip(battles);
         var warmSave = RoundTrip(battles);
         return new {
+            context = new {
+                runtime = RuntimeInformation.FrameworkDescription,
+#if DEBUG
+                configuration = "Debug"
+#else
+                configuration = "Release"
+#endif
+            },
             workload = battles.Length, steps = times.Length, outcome = Convert.ToHexString(digest.GetHashAndReset()),
             metrics = new {
+                gc_pause_ms = pauses, simulation_tps = steps / elapsed,
                 tick_ms = times.Average(), tick_p50_ms = Percentile(.50), tick_p95_ms = Percentile(.95),
                 tick_p99_ms = Percentile(.99), tick_max_ms = times[^1], allocated_bytes = allocated,
                 bytes_per_tick = (double)allocated / times.Length, gc0, gc1, gc2,

@@ -67,5 +67,9 @@ def test_runner_measures_actual_combat(tmp_path: Path, capsys: pytest.CaptureFix
     assert a["workload"] == 5
     assert a["metrics"]["tick_p99_ms"] >= a["metrics"]["tick_p50_ms"]
     assert a["metrics"]["allocated_bytes"] > 0
+    assert a["metrics"]["gc_pause_ms"] >= 0
+    assert a["metrics"]["simulation_tps"] > 0
+    assert report["environment"]["configuration"] == "Release"
+    assert report["environment"]["runtime"].startswith(".NET")
     assert main(["allocations", *flags]) == 0
     assert main(["profile", *flags, "--out", str(dest)]) == 3

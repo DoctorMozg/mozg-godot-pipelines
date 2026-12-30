@@ -153,7 +153,21 @@ class Measurement:
             if args.native
             else invoke(self.source, request, args)
         )
+        context = response.get("context", {})
+        if not isinstance(context, dict) or any(
+            not isinstance(v, str) or not v for v in context.values()
+        ):
+            raise ValueError("invalid adapter context")
+        if context.keys() - {"runtime", "configuration"}:
+            raise ValueError("expected runtime and configuration in adapter context")
+        env = self.series["environment"]
+        for key in ("runtime", "configuration"):
+            if self.series["samples"] and env.get(key) != context.get(key):
+                raise ValueError(f"changed adapter context {key}")
+        env.update(context)
         sample = read_sample(response)
+        if hasattr(os, "getloadavg"):
+            sample["metrics"]["host_load_1m"] = os.getloadavg()[0]
         if args.command == "allocations" and "allocated_bytes" not in sample["metrics"]:
             raise ValueError("adapter did not measure allocated_bytes")
         if self.series["build"] != self.identify(self.source):

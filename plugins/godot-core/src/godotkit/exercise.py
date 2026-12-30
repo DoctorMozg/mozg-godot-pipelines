@@ -52,6 +52,9 @@ def judge(
             or not all(isinstance(x, str) and x.strip() for x in actions)
         ):
             raise ValueError("violation needs a requested invariant and a command prefix")
+        outcome = row.get("outcome")
+        if not isinstance(outcome, str) or not outcome.strip():
+            raise ValueError("violation needs a replayable outcome digest")
         return "invariant_failed"
     if status in ("ended", "stalled"):
         return "early_end" if status == "ended" else "stalled"

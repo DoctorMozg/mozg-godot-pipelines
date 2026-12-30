@@ -31,7 +31,11 @@ def add_benchmarks(commands: argparse._SubParsersAction[argparse.ArgumentParser]
         "benchmark", help="compare with a baseline DLL or saved profile name"
     )
     add_options(bench)
-    bench.add_argument("--baseline", required=True)
+    bench.add_argument(
+        "--baseline",
+        required=True,
+        help="DLL, native project path, profile JSON or name under .godotkit/benchmarks/",
+    )
     for sub in (bench, compare):
         sub.add_argument("--metric", help="default frame_ms for native, tick_ms for managed")
         sub.add_argument("--higher", action="store_true", help="larger values are better")
@@ -76,8 +80,14 @@ def _pair(args: argparse.Namespace) -> tuple[Series, Series]:
     if args.command == "perf-diff":
         return _read(args.before), _read(args.after)
     candidate = Measurement(args, args.adapter)
-    if re.fullmatch(r"[\w-]+", args.baseline):
-        before = _read(args.project / ".godotkit/benchmarks" / f"{args.baseline}.json")
+    named = re.fullmatch(r"[\w-]+", args.baseline)
+    if named or args.baseline.endswith(".json"):
+        path = (
+            args.project / ".godotkit/benchmarks" / f"{args.baseline}.json"
+            if named
+            else Path(args.baseline)
+        )
+        before = _read(path)
         for _ in range(args.runs):
             candidate.run()
         return before, candidate.series

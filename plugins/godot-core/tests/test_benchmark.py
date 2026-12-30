@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from godotkit.cli import main
+from godotkit.measure import Measurement
 
 
 @pytest.fixture
@@ -82,3 +83,48 @@ def test_higher_is_better_and_history(
 
 def test_no_metric_no_verdict(reports: list[str]) -> None:
     assert main([*reports, "--metric", "missing"]) == 3
+
+
+def test_saved_profile_as_baseline(
+    reports: list[str],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    source = Path(reports[-3])
+    before = tmp_path / "control.json"
+    source.rename(before)
+    data = json.loads(before.read_text())
+
+    def run(self: Measurement) -> None:
+        self.series["environment"] = data["environment"]
+        self.series["samples"].append(
+            {"workload": 88, "steps": 100, "outcome": "same", "metrics": {"tick_ms": 2}}
+        )
+
+    monkeypatch.setattr(Measurement, "run", run)
+    dll = tmp_path / "candidate.dll"
+    dll.touch()
+    assert (
+        main(
+            [
+                "benchmark",
+                "--project",
+                str(tmp_path),
+                "--baseline",
+                str(before),
+                "--adapter",
+                str(dll),
+                "--scenario",
+                "tower",
+                "--size",
+                "88",
+                "--steps",
+                "100",
+                "--seed",
+                "21",
+            ]
+        )
+        == 0
+    )
+    assert json.loads(capsys.readouterr().out)["before"] == 10

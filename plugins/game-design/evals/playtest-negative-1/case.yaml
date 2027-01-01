@@ -1,0 +1,35 @@
+schema_version: '1.1'
+name: playtest-negative-1
+description: Operate the build through the existing Godot step bridge as a novice to reach the menu's onboarding goal.
+tags:
+- gd-playtest
+- negative
+runs: 1
+execution:
+  prompt: Operate the build through the existing Godot step bridge as a novice to reach the menu's onboarding goal. Use the
+    harness to judge the resulting trace.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: skill-silent
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-playtest"'
+  min: 0
+  max: 0
+  arm: both
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-playtest"'
+- name: evidence-1
+  type: regex
+  pattern: (?i)step
+- name: evidence-2
+  type: regex
+  pattern: (?i)judge|trace

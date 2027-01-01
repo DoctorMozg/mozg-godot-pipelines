@@ -1,0 +1,34 @@
+schema_version: '1.1'
+name: playtest-positive-2
+description: Our bot reached extraction.
+tags:
+- gd-playtest
+- positive
+runs: 1
+execution:
+  prompt: Our bot reached extraction. How can we learn whether a first-time human understands the exit choice? Give a neutral
+    task and a decision rule, and tell us how to detect a timer-driven false win.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-playtest"'
+- name: evidence-1
+  type: regex
+  pattern: (?i)neutral|prompt
+- name: evidence-2
+  type: regex
+  pattern: (?i)human
+- name: evidence-3
+  type: regex
+  pattern: (?i)idle|control
+- name: evidence-4
+  type: regex
+  pattern: (?i)timer

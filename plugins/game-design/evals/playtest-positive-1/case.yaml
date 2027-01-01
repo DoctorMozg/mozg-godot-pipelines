@@ -1,0 +1,35 @@
+schema_version: '1.1'
+name: playtest-positive-1
+description: 'Interpret synthetic playtest notes: a novice missed the exit, finished after a hint, retried unaided, and said
+  the exit was obvious.'
+tags:
+- gd-playtest
+- positive
+runs: 1
+execution:
+  prompt: 'Interpret synthetic playtest notes: a novice missed the exit, finished after a hint, retried unaided, and said
+    the exit was obvious. Decide what evidence to gather next.'
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-playtest"'
+- name: evidence-1
+  type: regex
+  pattern: (?i)assist|prompt|hint
+- name: evidence-2
+  type: regex
+  pattern: (?i)unaided
+- name: evidence-3
+  type: regex
+  pattern: (?i)contradict|report|said
+- name: evidence-4
+  type: regex
+  pattern: (?i)transfer|changed

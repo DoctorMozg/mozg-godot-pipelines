@@ -24,6 +24,16 @@ argument-hint: '[hotspot, workload, baseline and target]'
 
 Start from a measured simulation cost. Preserve the sequence of observable decisions, including ties, failure paths and intermediate state. A faster run that did less work fails acceptance.
 
+### Equivalence or benchmark plan only
+
+For a plan or a verdict on supplied evidence, answer from the stated workload alone. Return the following short test matrix and stop. Omit unrelated checkout details, code listings and invented sample sizes. Project discovery, tools and the workflow below are for carrying out the experiment.
+
+> - **Reference algorithm.** Name the independent oracle and keep it separate from the performance baseline. The existing implementation may already contain the defect.
+> - **Equivalence.** State the expected result and a deliberate fault the test must catch. For spatial indexing, compare the grid against a brute-force all-pairs oracle that bypasses the index entirely. Apply the same distance predicate and check ordered IDs, duplicates and tie decisions.
+> - **Edges.** Cover empty, sparse and crowded inputs, movement, removal and reset. For a grid include negative coordinates, cell boundaries and queries spanning several cells.
+> - **Replay.** Pair seeds and commands. Check intermediate state and the outcome. Preserve the first divergent tick and reject any behavioral change.
+> - **Cost.** Warm both Release builds. Alternate runs on the same device with equal active work. Include index maintenance, measure tick tails and allocations, and confirm the effect in Godot. Keep only a repeatable gain against the budget.
+
 ## When to Use
 
 - Tick time or backlog grows with active agents, pairs, map size or scheduled operations.
@@ -35,6 +45,17 @@ Start from a measured simulation cost. Preserve the sequence of observable decis
 Collect the trigger, current profile, revision, authoritative state owner and project budget. Record the engine, SDK, runtime, build configuration, seed, steps, requested size, achieved workload and adapter contract. Mark missing data explicitly.
 
 ## Core Process
+
+### Scan for engine improvements
+
+For project optimization, check available tools first. Launch the following independent read-only subagents alongside baseline work. Skip for a standalone explanation or test plan. Reuse findings on handoff only for the same revision, targets and workload.
+
+- Give `godot-core:engine-usage` the project scope, `godotkit doctor` result, target builds and hotspot evidence. Ask for matching implementations and exceptions.
+- When web access is allowed and available, dispatch `godot-core:engine-releases` with public feature terms, target versions, SDK, renderer, platform and sanitized dated findings. Use background mode where supported. Request at most one official lookup for a missing decision-critical fact. Compare latest stable with supported builds. If dated evidence already excludes the feature, ask for a verdict from that evidence alone. Skip unrelated alternatives. Never delay a settled verdict for a pending freshness check. Mark any missing version evidence unknown.
+
+On Codex, give separate fresh readers `<plugin>/agents/engine-usage.md` and `<plugin>/agents/engine-releases.md` with the same tool restrictions. Offline, skip the release agent, use dated evidence already supplied and label freshness unknown. If delegation is unavailable, disclose the missing independent review and keep advice conditional.
+
+Join findings by behavior and target. Report file:line, proposed code change, versioned source and date, tradeoff and parity test. Separate usable now from upgrade-only and unsupported options. Never upgrade automatically. Compare engine calls with a batched transfer or a pure rules change. Keep engine dependencies out of the rules assembly. Check exact C# signatures against the pinned SDK and require matched tick outcomes, allocations and throughput.
 
 ### Pin a reproducible load
 

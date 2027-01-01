@@ -112,6 +112,8 @@ Use [godot-shader](plugins/godot-core/skills/godot-shader/SKILL.md) to make one 
 
 Use [godot-optimize](plugins/godot-core/skills/godot-optimize/SKILL.md) to profile a managed simulation or a rendered scene, replay a counterexample and compare paired runs. The [adapter guide](plugins/godot-core/skills/godot-optimize/references/adapters.md) includes a standalone example and the native monitor contract.
 
+For project work, all three optimizers run independent [code](plugins/godot-core/agents/engine-usage.md) and [release](plugins/godot-core/agents/engine-releases.md) scans alongside profiling. The first locates equivalent implementations and exceptions. The second checks public API terms against official releases. The result separates changes supported by the game's engine, renderer and C# SDK from options that need an upgrade. A replacement still needs a matched benchmark and behavior check. Standalone test plans skip these scans.
+
 ```bash
 godotkit new-core Outpost
 cd Outpost

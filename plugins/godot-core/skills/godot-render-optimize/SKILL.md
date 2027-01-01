@@ -24,6 +24,10 @@ argument-hint: '[rendering symptom, camera route and target device]'
 
 Start with evidence that rendering limits the target scene. Define the visual promise and the performance budget together. Removing a required objective, telegraph or silhouette invalidates a speedup even when gameplay hashes match.
 
+### Test plan only
+
+When asked only for a comparison plan or a verdict on supplied evidence, answer directly and stop before project discovery, tools or scans. Fix the native device, renderer, resolution, load, camera path and warmup. Isolate the proposed change. Pair frame and pass timings with matched captures. Reject lost warning cues, hidden objectives and reduced visual coverage even if simulation outcomes match.
+
 ## When to Use
 
 Start only after a rendering bottleneck has been isolated. Existing shader stutter at first reveal belongs to `godot-optimize`.
@@ -37,6 +41,17 @@ Start only after a rendering bottleneck has been isolated. Existing shader stutt
 Record device and driver, renderer, build and revision, render scale, window size, quality settings, camera, population, frame cap, VSync, warmup and cache state. Identify required cues and the performance metric the owner cares about.
 
 ## Core Process
+
+### Scan for engine improvements
+
+For project optimization, check available tools first. Launch the following independent read-only subagents alongside baseline work. Skip for a standalone explanation or test plan. Reuse findings on handoff only for the same revision, targets and workload.
+
+- Give `godot-core:engine-usage` the project scope, `godotkit doctor` result, target builds and hotspot evidence. Ask for matching implementations and exceptions.
+- When web access is allowed and available, dispatch `godot-core:engine-releases` with public feature terms, target versions, SDK, renderer, platform and sanitized dated findings. Use background mode where supported. Request at most one official lookup for a missing decision-critical fact. Compare latest stable with supported builds. If dated evidence already excludes the feature, ask for a verdict from that evidence alone. Skip unrelated alternatives. Never delay a settled verdict for a pending freshness check. Mark any missing version evidence unknown.
+
+On Codex, give separate fresh readers `<plugin>/agents/engine-usage.md` and `<plugin>/agents/engine-releases.md` with the same tool restrictions. Offline, skip the release agent, use dated evidence already supplied and label freshness unknown. If delegation is unavailable, disclose the missing independent review and keep advice conditional.
+
+Join findings by behavior and target. Report file:line, proposed code change, versioned source and date, tradeoff and parity test. Separate usable now from upgrade-only and unsupported options. Never upgrade automatically. Group comparable effects across scenes. Keep standalone trails separate from particles, gameplay paths and 2D lines. Test one representative change with the same camera, native timings and cue captures before recommending wider use.
 
 ### Define a matched view
 

@@ -51,6 +51,17 @@ Record the project, build, platform, scenario, seed, target population, speed, c
 
 ## Core Process
 
+### Scan for engine improvements
+
+For project optimization, check available tools first. Launch the following independent read-only subagents alongside baseline work. Skip for a standalone explanation or test plan. Reuse findings on handoff only for the same revision, targets and workload.
+
+- Give `godot-core:engine-usage` the project scope, `godotkit doctor` result, target builds and hotspot evidence. Ask for matching implementations and exceptions.
+- When web access is allowed and available, dispatch `godot-core:engine-releases` with public feature terms, target versions, SDK, renderer, platform and sanitized dated findings. Use background mode where supported. Request at most one official lookup for a missing decision-critical fact. Compare latest stable with supported builds. If dated evidence already excludes the feature, ask for a verdict from that evidence alone. Skip unrelated alternatives. Never delay a settled verdict for a pending freshness check. Mark any missing version evidence unknown.
+
+On Codex, give separate fresh readers `<plugin>/agents/engine-usage.md` and `<plugin>/agents/engine-releases.md` with the same tool restrictions. Offline, skip the release agent, use dated evidence already supplied and label freshness unknown. If delegation is unavailable, disclose the missing independent review and keep advice conditional.
+
+Join findings by behavior and target. Report file:line, proposed code change, versioned source and date, tradeoff and parity test. Separate usable now from upgrade-only and unsupported options. Never upgrade automatically. Identify which measured cost the change could remove. Pass the findings and their scope to the rendering or simulation optimizer. Keep the existing approach if no alternative fits.
+
 ### Establish a baseline
 
 Search `godotkit optimizations` for the scenario or approach. Read the previous failures. Check `godotkit doctor` for the engine, display and optional tools. Use trusted builds and isolate working data. Record the source revisions and build configurations.

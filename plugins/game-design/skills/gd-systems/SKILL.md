@@ -24,15 +24,19 @@ argument-hint: '[resource coupling, progression problem or matchup]'
 
 Trace the interactions that make a policy succeed or fail. Produce a resource ledger, a causal explanation and a comparison that can survive changes in matchup, starting state and milestone.
 
-### Explain a comparison
+### Explain a mechanism or comparison
 
-When the user asks how to compare outcomes or interpret a reported pattern, answer directly from the supplied facts. Use this short path even inside a game repository. Skip file searches, tools and the project workflow below. Avoid inferring game rules or inventing measurements.
+When the user asks why a mechanic snowballs, wants an illustrative resource trace, or asks how to compare outcomes, answer directly from the supplied facts. Use this short path even inside a game repository. Skip file searches, tools and the project workflow below. Avoid inferring game rules or inventing measurements.
+
+For a feedback loop, show a short symbolic ledger. Start with the same stock, subtract each competing purchase and add the next reward only if earned. Trace how spending on recovery delays growth, how that can increase future losses and what would break the cycle. Label assumptions. Hand off levers, protected choices and a rejection test to `gd-balance`. Stop before tuning.
+
+For outcome comparisons, use the following checks.
 
 - Identify the claim, the comparison group and what the evidence cannot establish. A favorable matchup alone says little about overall progression.
 - Keep all entrants in the primary denominator, including completed losses. Show incomplete attempts separately as unresolved. For each matchup and milestone, report how many reached it and the conditional results among arrivals. Removing early failures can reverse the apparent result.
 - Match starting state, policy, exposure and seeds across builds. Compare within each cohort before aggregating with fixed weights. Recheck on held-out seeds and reject a change that harms a protected cohort.
 
-Give the smallest next measurement and stop. For a request to verify project data, diagnose interacting rules or run a simulation, use the full workflow instead.
+Give the smallest next measurement and stop. For a request to inspect project rules, verify actual data or run a simulation, use the full workflow instead.
 
 ## When to Use
 

@@ -1,0 +1,34 @@
+schema_version: '1.1'
+name: discuss-positive-1
+description: Should failed extractions offer a scrap-paid revive? Compare leaving defeat alone with alternatives.
+tags:
+- gd-discuss
+- positive
+runs: 1
+execution:
+  prompt: Should failed extractions offer a scrap-paid revive? Compare leaving defeat alone with alternatives. Give a verdict,
+    proposed GDD wording and a staged test plan. Do not edit.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-discuss"'
+- name: evidence-1
+  type: regex
+  pattern: (?i)revive
+- name: evidence-2
+  type: regex
+  pattern: (?i)gdd
+- name: evidence-3
+  type: regex
+  pattern: (?i)rollback|revert
+- name: evidence-4
+  type: regex
+  pattern: (?i)open|owner

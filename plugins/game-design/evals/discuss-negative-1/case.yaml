@@ -1,0 +1,35 @@
+schema_version: '1.1'
+name: discuss-negative-1
+description: Audit the entire existing GDD for completeness across onboarding, progression and endings.
+tags:
+- gd-discuss
+- negative
+runs: 1
+execution:
+  prompt: Audit the entire existing GDD for completeness across onboarding, progression and endings. Identify missing or contradictory
+    parts without editing.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: skill-silent
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-discuss"'
+  min: 0
+  max: 0
+  arm: both
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-review"'
+- name: evidence-1
+  type: regex
+  pattern: (?i)gap|missing
+- name: evidence-2
+  type: regex
+  pattern: (?i)coverage|complete|scope

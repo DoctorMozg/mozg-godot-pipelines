@@ -4,14 +4,18 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import json
 import re
 import tempfile
+from hashlib import sha256
 from pathlib import Path
 
 from godotkit.output import EXIT_OK, EXIT_REFUSED, emit
 
 SCRIPT = "addons/godot_report/report.gd"
 ASSETS = Path(__file__).resolve().parents[2] / "data/report"
+# Hashes of every version ever shipped, by script path under data/.
+SHIPPED = ASSETS.parent / "shipped.json"
 TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
 SECTION = re.compile(r"^\[([^\]\n]+)\][ \t]*$", re.MULTILINE)
 
@@ -60,6 +64,25 @@ def _settings(text: str, section: str, additions: dict[str, str]) -> str:
     return text[:end].rstrip("\n") + "\n\n" + "".join(new_values) + "\n" + text[end:]
 
 
+def _is_shipped(path: Path) -> bool:
+    shipped = json.loads(SHIPPED.read_text(encoding="utf-8"))
+    return sha256(path.read_bytes()).hexdigest() in shipped.get(f"report/{path.name}", [])
+
+
+def _replace(path: Path, original: str, updated: str) -> None:
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as out:
+        staged = Path(out.name)
+        try:
+            out.write(updated)
+            out.close()
+            staged.chmod(path.stat().st_mode)
+            if path.read_text(encoding="utf-8") != original:
+                raise ValueError(f"{path.name} changed during setup")
+            staged.replace(path)
+        finally:
+            staged.unlink(missing_ok=True)
+
+
 def setup(args: argparse.Namespace) -> int:
     try:
         project_id: str = args.project_id
@@ -74,8 +97,13 @@ def setup(args: argparse.Namespace) -> int:
                 raise ValueError(f"setup refuses symlink {path}")
         original = config.read_text()
         files = {path: (ASSETS / path.name).read_text() for path in scripts}
-        for path, source in files.items():
-            if path.exists() and path.read_text() != source:
+        upgrades = {
+            path: path.read_text()
+            for path, source in files.items()
+            if path.exists() and path.read_text() != source
+        }
+        for path in upgrades:
+            if not _is_shipped(path):
                 raise ValueError(f"setup would replace edited file {path}")
         missing = {path: source for path, source in files.items() if not path.exists()}
         updated = _settings(original, "autoload", {"GodotReport": f'"*res://{SCRIPT}"'})
@@ -100,20 +128,10 @@ def setup(args: argparse.Namespace) -> int:
                 for path, source in missing.items():
                     with path.open("x", encoding="utf-8") as stream:
                         stream.write(source)
+            for path, previous in upgrades.items():
+                _replace(path, previous, files[path])
             if updated != original:
-                with tempfile.NamedTemporaryFile(
-                    "w", encoding="utf-8", dir=root, delete=False
-                ) as stream:
-                    staged = Path(stream.name)
-                    try:
-                        stream.write(updated)
-                        stream.close()
-                        staged.chmod(config.stat().st_mode)
-                        if config.read_text() != original:
-                            raise ValueError("project.godot changed during setup")
-                        staged.replace(config)
-                    finally:
-                        staged.unlink(missing_ok=True)
+                _replace(config, original, updated)
     except (OSError, ValueError) as error:
         emit({"cmd": "report-setup", "ok": False, "detail": str(error)})
         return EXIT_REFUSED
@@ -124,6 +142,7 @@ def setup(args: argparse.Namespace) -> int:
             "applied": args.apply,
             "diff": diff,
             "create": [path.relative_to(root).as_posix() for path in missing],
+            "upgrade": [path.relative_to(root).as_posix() for path in upgrades],
             "project_id": project_id,
         }
     )

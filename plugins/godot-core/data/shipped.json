@@ -1,0 +1,67 @@
+{
+  "debug/DebugTools.cs": [
+    "50dcc1aa30cf13b9f1a3acd8bf5e2d9585a0d77f2431edc3bcb1e48f9d41582e"
+  ],
+  "debug/adapter.gd": [
+    "8d1fa4218c9b95624c3538dde6b5888ced75eeb9c24c636b8211f733736e4ef3"
+  ],
+  "debug/audio_bundle.gd": [
+    "2d6d4f1ec103ea14896ef81624a15a5325d338acebbc0d29cb139532a6e642cf"
+  ],
+  "debug/audio_preview.gd": [
+    "1863708f3838a039c0eb69bc2deb477fbcc8389cf34d6f657fafafc27dc5d5fe"
+  ],
+  "debug/boot.gd": [
+    "149666146898d3588b106dc0eaab1c880a3518c585a81b60171bd99c4a3f03d3"
+  ],
+  "debug/console.gd": [
+    "4561a339011174eb74adf45fba78c38c4c4cfa8413a3439932bf43c4cec892ff"
+  ],
+  "debug/draw.gd": [
+    "fb552ace956f5ea482b8296531262e52f660f4e8c9572112fcdd6569ff9941e2"
+  ],
+  "debug/evidence.gd": [
+    "9e795ff238b4c9eaace07a8f00247adbe1fe676bd32be2cbd72f9d52ffda19c4"
+  ],
+  "debug/evidence_history.gd": [
+    "20251709da675e8a241b9d9d84178a9ea55696b7a39b4be78f2f875470e33f77"
+  ],
+  "debug/evidence_log.gd": [
+    "b1414482faedc78d0ea4f6bd6e4b9bc9dec19ca1dc115a696910a4bdb6821174"
+  ],
+  "debug/inspector.gd": [
+    "5127486f1a478faedc068966f108f42fa17fba79c207bbfccdd43c0a815b525b"
+  ],
+  "debug/listen.gd": [
+    "38a74ef491aa91218021452dfd2e7ecf7253f7e1d195f5c17373b04ce8edcc00"
+  ],
+  "debug/menu.gd": [
+    "779855bdaa1d662be1c58ce5f967f50bc63d447593d7a8ee439a4d13b5c57d37"
+  ],
+  "debug/metrics.gd": [
+    "e903ffe7142a95ec78019a3db8138970edd688fb9f4639a86cad3e5e173ef660"
+  ],
+  "debug/registry.gd": [
+    "1431360579ddd4463731121b04e40243998b48b799d96ce85b1c80fdbcf978ce"
+  ],
+  "debug/runtime.gd": [
+    "dd558d8982a545ddd71eac4c62c3cf69d8a4ee83988393cf2ac14fa397b196c6"
+  ],
+  "debug/simulation.gd": [
+    "8b35d6f7b281275883e7d889d1096d65c73f5f5f914cc45e3fb854a37747d776"
+  ],
+  "debug/time.gd": [
+    "451e6729d1904a5ac95f4c9adcc813911473128ccdb46ecfd408c64b60df50a0"
+  ],
+  "debug/visuals.gd": [
+    "fcaf5da50b729b74af7f88ff21d1c547b46e47edbe548f7067969139afff3619"
+  ],
+  "report/editor.gd": [
+    "b906c65f27cd5f2f95410b53f02ebffa86947e74bc372df60ac0b5e02cf03b1a",
+    "45b507c183941c32d524e4b88a142cd771e5808a689a1e55280c00eb79487a3a"
+  ],
+  "report/report.gd": [
+    "4c28c76cb78f9fda51c4b4ce5f619c0d8091f357b068012252ec6e9403ba0963",
+    "e8687fd47979f539d6ef496635333b88930e392bfc164cc0ce8530bf6ef0d5e8"
+  ]
+}

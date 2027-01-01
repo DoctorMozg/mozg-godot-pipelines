@@ -52,6 +52,8 @@ func _button(form: VBoxContainer, title: String, action: Callable) -> void:
 func open() -> void:
 	if visible:
 		return
+	# Listeners see the game before this window covers and pauses it.
+	_bridge.editor_opened.emit()
 	_previous_focus = weakref(get_viewport().gui_get_focus_owner())
 	_previous_pause = get_tree().paused
 	_previous_mouse = Input.mouse_mode
@@ -79,7 +81,9 @@ func _refresh() -> void:
 	_reports.clear()
 	var entries: Array[Dictionary] = []
 	var folder: String = _bridge._spool
-	for filename in DirAccess.get_files_at(folder):
+	# The first mark creates the folder; listing it earlier logs an engine error.
+	var saved := DirAccess.get_files_at(folder) if DirAccess.dir_exists_absolute(folder) else PackedStringArray()
+	for filename in saved:
 		if filename.get_extension() == "json":
 			entries.append({"name": filename, "modified": FileAccess.get_modified_time(folder.path_join(filename))})
 	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.modified > b.modified)
@@ -94,20 +98,12 @@ func _save_note() -> void:
 	if _reports.selected < 0 or text.is_empty():
 		_feedback.text = "Select a saved report and enter an observation."
 		return
-	var data := {
-		"version": 1,
-		"id": _bridge._new_id(),
-		"project_id": _bridge._spool.get_file(),
-		"report_id": _reports.get_item_text(_reports.selected),
-		"created_at": _bridge._utc(),
-		"kind": "note",
-		"text": _note.text,
-	}
+	var fields := {"text": _note.text}
 	for key: String in ["expected", "actual", "category", "impact"]:
 		var value := str(get("_" + key).text)
 		if not value.strip_edges().is_empty():
-			data[key] = value
-	var result: Error = _bridge._publish(_bridge._spool.path_join("events"), data)
+			fields[key] = value
+	var result: Error = _bridge.note(_reports.get_item_text(_reports.selected), fields)
 	if result != OK:
 		_feedback.text = "Note unsaved (%s). Retry Save or copy the text." % error_string(result)
 		return

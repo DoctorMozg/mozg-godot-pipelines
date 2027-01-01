@@ -1,5 +1,9 @@
 extends CanvasLayer
 
+signal marked(report_id: String)
+signal editor_opened
+signal noted(report_id: String, note_id: String)
+
 const Editor := preload("res://addons/godot_report/editor.gd")
 const MARK := &"godot_report_mark"
 const OPEN := &"godot_report_open"
@@ -56,6 +60,18 @@ func _input(event: InputEvent) -> void:
 				_editor.open()
 
 
+func is_open() -> bool:
+	return is_instance_valid(_editor) and _editor.visible
+
+
+func open_editor() -> void:
+	_editor.open()
+
+
+func spool_path() -> String:
+	return _spool
+
+
 func mark() -> String:
 	var scene := get_tree().current_scene
 	var record := {
@@ -76,7 +92,24 @@ func mark() -> String:
 		_message("Report unsaved (%s)" % error_string(result))
 		return ""
 	_message("Report saved · " + str(record["id"]))
+	marked.emit(str(record["id"]))
 	return str(record["id"])
+
+
+func note(report_id: String, fields: Dictionary) -> Error:
+	var data := {
+		"version": 1,
+		"id": _new_id(),
+		"project_id": _spool.get_file(),
+		"report_id": report_id,
+		"created_at": _utc(),
+		"kind": "note",
+	}
+	data.merge(fields)
+	var result := _publish(_spool.path_join("events"), data)
+	if result == OK:
+		noted.emit(report_id, str(data["id"]))
+	return result
 
 
 func _message(text: String) -> void:

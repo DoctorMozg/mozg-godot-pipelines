@@ -1,0 +1,35 @@
+schema_version: '1.1'
+name: feel-negative-1
+description: Create just a Godot canvas_item shader for a brief accessibility-safe white hit flash.
+tags:
+- gd-feel
+- negative
+runs: 1
+execution:
+  prompt: Create just a Godot canvas_item shader for a brief accessibility-safe white hit flash. The gameplay and feedback
+    timing is already designed.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: skill-silent
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-feel"'
+  min: 0
+  max: 0
+  arm: both
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-shader"'
+- name: evidence-1
+  type: regex
+  pattern: '[cC][aA][nN][vV][aA][sS]_[iI][tT][eE][mM]'
+- name: evidence-2
+  type: regex
+  pattern: '[sS][hH][aA][dD][eE][rR]'

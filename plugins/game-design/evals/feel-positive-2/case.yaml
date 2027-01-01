@@ -1,0 +1,34 @@
+schema_version: '1.1'
+name: feel-positive-2
+description: The controller confirm feels sluggish after switching menu tabs.
+tags:
+- gd-feel
+- positive
+runs: 1
+execution:
+  prompt: The controller confirm feels sluggish after switching menu tabs. Design the focus and confirmation behavior and
+    how to distinguish focus, acceptance, and a late cue.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-feel"'
+- name: evidence-1
+  type: regex
+  pattern: '[fF][oO][cC][uU][sS]'
+- name: evidence-2
+  type: regex
+  pattern: '[cC][oO][nN][fF][iI][rR][mM]'
+- name: evidence-3
+  type: regex
+  pattern: '[cC][uU][eE]|[fF][eE][eE][dD][bB][aA][cC][kK]'
+- name: evidence-4
+  type: regex
+  pattern: '[cC][oO][nN][tT][rR][oO][lL]|[bB][aA][sS][eE][lL][iI][nN][eE]'

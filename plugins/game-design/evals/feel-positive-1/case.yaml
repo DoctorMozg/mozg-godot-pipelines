@@ -1,0 +1,35 @@
+schema_version: '1.1'
+name: feel-positive-1
+description: 'Specify game feel for a buffered C# dash: boundaries, consumption, cancellation, and confirmation with and without
+  motion.'
+tags:
+- gd-feel
+- positive
+runs: 1
+execution:
+  prompt: 'Specify game feel for a buffered C# dash: boundaries, consumption, cancellation, and confirmation with and without
+    motion. Say exactly what a response counter can prove.'
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-feel"'
+- name: evidence-1
+  type: regex
+  pattern: '[tT][iI][cC][kK]|[fF][rR][aA][mM][eE]'
+- name: evidence-2
+  type: regex
+  pattern: '[oO][nN][cC][eE]|[cC][oO][nN][sS][uU][mM]'
+- name: evidence-3
+  type: regex
+  pattern: '[rR][eE][dD][uU][cC][eE][dD].[mM][oO][tT][iI][oO][nN]'
+- name: evidence-4
+  type: regex
+  pattern: '[vV][iI][sS][uU][aA][lL]|[dD][rR][aA][wW]'

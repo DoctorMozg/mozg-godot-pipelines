@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from godotkit.output import EXIT_OK, EXIT_REFUSED, emit
 from godotkit.report_events import NOTE_FIELDS, Events
+from godotkit.report_summary import Analysis, add_parsers
 from godotkit.reports import CONTEXT, Inbox, Record, now
 
 
@@ -30,7 +31,7 @@ def add_parser(commands: argparse._SubParsersAction[argparse.ArgumentParser]) ->
         note.add_argument(f"--{name}")
     remove = actions.add_parser("remove-attachment", help="delete a copied PNG by note event ID")
     remove.add_argument("id")
-    for action in (add, spool, listing, note, remove):
+    for action in (add, spool, listing, note, remove, *add_parsers(actions)):
         action.add_argument("--project", type=Path, default=Path.cwd())
         action.add_argument("--project-id", required=action is spool)
 
@@ -66,6 +67,10 @@ def run(args: argparse.Namespace) -> int:
         elif args.report_action == "remove-attachment":
             events.remove_attachment(args.id)
             result["id"] = args.id
+        elif args.report_action == "summary":
+            result.update(Analysis(events).summary(args))
+        elif args.report_action in {"group", "split", "status"}:
+            result["event"] = Analysis(events).change(args)
         else:
             result["reports"] = inbox.list()
             result["events"] = events.list()

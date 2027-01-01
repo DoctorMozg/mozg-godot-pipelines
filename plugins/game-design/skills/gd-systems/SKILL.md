@@ -24,6 +24,16 @@ argument-hint: '[resource coupling, progression problem or matchup]'
 
 Trace the interactions that make a policy succeed or fail. Produce a resource ledger, a causal explanation and a comparison that can survive changes in matchup, starting state and milestone.
 
+### Explain a comparison
+
+When the user asks how to compare outcomes or interpret a reported pattern, answer directly from the supplied facts. Use this short path even inside a game repository. Skip file searches, tools and the project workflow below. Avoid inferring game rules or inventing measurements.
+
+- Identify the claim, the comparison group and what the evidence cannot establish. A favorable matchup alone says little about overall progression.
+- Keep all entrants in the primary denominator, including completed losses. Show incomplete attempts separately as unresolved. For each matchup and milestone, report how many reached it and the conditional results among arrivals. Removing early failures can reverse the apparent result.
+- Match starting state, policy, exposure and seeds across builds. Compare within each cohort before aggregating with fixed weights. Recheck on held-out seeds and reject a change that harms a protected cohort.
+
+Give the smallest next measurement and stop. For a request to verify project data, diagnose interacting rules or run a simulation, use the full workflow instead.
+
 ## When to Use
 
 - Use when the symptom spans multiple rules or a reported average hides a policy or cohort.
@@ -33,7 +43,7 @@ Trace the interactions that make a policy succeed or fail. Produce a resource le
 
 ## Input
 
-- Read the owning rules, feature definitions, balance records and build revision.
+- For project analysis, read the owning rules, feature definitions, balance records and build revision.
 - Identify pools, units, starting conditions, milestones, player policies and risks.
 - Read a relevant simulation adapter or model only where its assumptions cover the question.
 - Record outcome definitions, omitted rows and known exposure. Label synthetic traces and estimates.

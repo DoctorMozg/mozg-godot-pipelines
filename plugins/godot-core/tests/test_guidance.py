@@ -157,3 +157,12 @@ def test_preview_scopes_host_imports(game: Path, capsys: pytest.CaptureFixture[s
     agents = game.parent / "AGENTS.md"
     agents.write_text(agents.read_text() + "private host rule\n")
     assert main(args) == 3
+
+
+def test_routes_do_not_mix_tuning_with_analysis(
+    game: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(["guidance", "--project", str(game)]) == 0
+    changes = json.loads(capsys.readouterr().out)["diff"]["AGENTS.md"]
+    for pair in (("gd-balance", "gd-systems"), ("godot-optimize", "godot-render-optimize")):
+        assert all(name in changes for name in pair)

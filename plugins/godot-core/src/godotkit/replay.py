@@ -91,7 +91,7 @@ class ReplayProbe:
                 "replay run %d: %s, %d hashes", number, trace.verdict.reason, len(trace.hashes)
             )
             traces.append(trace)
-            failure = _run_failure(trace)
+            failure = _run_failure(trace, request)
             if failure:
                 return ReplayOutcome(failure, tuple(traces))
         divergence = _divergence(traces, request.recording)
@@ -163,14 +163,26 @@ def _validate(request: ReplayRequest) -> None:
         raise ValueError(f"{request.record_to} exists; a recording never replaces a file")
 
 
-def _run_failure(trace: RunTrace) -> str | None:
+def _run_failure(trace: RunTrace, request: ReplayRequest) -> str | None:
     if trace.verdict.reason in ("timeout", "crash"):
         return trace.verdict.reason
     if not trace.verdict.ok:
         return trace.verdict.reason
     if trace.frames is None:
         return "no_replay_report"
-    return None if trace.state else "no_state"
+    if not trace.state:
+        return "no_state"
+    if trace.frames < request.frames:
+        return "short_replay"
+    # Two games can quit at the same checkpoint. Check the schedule before comparing.
+    required = range(request.every, request.frames, request.every)
+    if not trace.hashes.get(request.frames) or any(not trace.hashes.get(f) for f in required):
+        return "missing_checkpoint"
+    if request.recording and any(
+        not trace.hashes.get(f) for f in request.recording.hashes if 0 < f <= request.frames
+    ):
+        return "missing_checkpoint"
+    return None
 
 
 def _divergence(traces: list[RunTrace], recording: Recording | None) -> Divergence | None:

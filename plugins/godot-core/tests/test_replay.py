@@ -265,3 +265,59 @@ class TestRealGodot:
             ["replay", "--project", str(project), "--actions", str(script)], real_godot
         )
         assert (code, payload["reason"]) == (EXIT_OK, "ok"), payload
+
+
+@pytest.mark.parametrize(
+    ("frames", "end", "checkpoints", "expected"),
+    [
+        (20, 10, [10], "short_replay"),
+        (20, 20, [20], "missing_checkpoint"),
+        (20, 20, [10], "missing_checkpoint"),
+        (7, 7, [7], "ok"),
+        (14, 14, [10, 14], "ok"),
+        (14, 14, [10], "missing_checkpoint"),
+        (20, 20, [10, 20], "ok"),
+    ],
+)
+def test_replay_coverage(
+    fake_godot: FakeGodotFactory,
+    make_project: ProjectFactory,
+    run_cli: CliRunner,
+    tmp_path: Path,
+    frames: int,
+    end: int,
+    checkpoints: list[int],
+    expected: str,
+) -> None:
+    project = _imported(make_project(HEALTHY_SCRIPT))
+    args = ["replay", "--project", str(project), "--frames", str(frames), "--every", "10"]
+    hashes = "".join(f'GODOTKIT_REPLAY_HASH {{"f": {f}, "hash": "a"}}\n' for f in checkpoints)
+    report = {"frames": end, "state": "/root/Main", "hashes": len(checkpoints)}
+    binary = fake_godot(hashes + f"GODOTKIT_REPLAY {json.dumps(report)}\n")
+    code, payload = run_cli(args, binary)
+    assert payload["reason"] == expected
+    assert code == (EXIT_OK if expected == "ok" else EXIT_FAILED)
+    if expected != "ok":
+        output = tmp_path / "bad.jsonl"
+        assert run_cli([*args, "--record", str(output)], binary)[0] == EXIT_FAILED
+        assert not output.exists()
+
+
+@pytest.mark.parametrize(
+    ("sample", "expected"), [(None, "missing_checkpoint"), ("a", "ok"), ("b", "mismatch")]
+)
+def test_irregular_checkpoints(
+    fake_godot: FakeGodotFactory,
+    make_project: ProjectFactory,
+    run_cli: CliRunner,
+    tmp_path: Path,
+    sample: str | None,
+    expected: str,
+) -> None:
+    project = _imported(make_project(HEALTHY_SCRIPT))
+    actions = tmp_path / "input.jsonl"
+    actions.write_text(HEADER + WALK + '{"f": 7, "hash": "a"}\n')
+    data = f'GODOTKIT_REPLAY_HASH {{"f": 7, "hash": "{sample}"}}\n' if sample else ""
+    args = ["replay", "--project", str(project), "--actions", str(actions)]
+    _, payload = run_cli(args, fake_godot(data + _hashes("a", "b") + REPORT))
+    assert payload["reason"] == expected

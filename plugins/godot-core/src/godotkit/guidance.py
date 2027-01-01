@@ -13,6 +13,7 @@ from pathlib import Path
 
 from godotkit.output import EXIT_REFUSED, emit
 from godotkit.profiles import IGNORED, PROFILE, discover, load_groups
+from godotkit.testing import EntryCatalog
 
 TEMPLATE = Path(__file__).resolve().parents[2] / "data/guidance.md"
 HOSTS = ("AGENTS.md", "CLAUDE.md")
@@ -76,7 +77,9 @@ def commands(root: Path, files: set[Path]) -> list[str]:
             checks.append(
                 f"Run `godotkit test --project '{profile.parent}' --full` for {', '.join(groups)}."
             )
-        if profile.name == "godotkit.json":
+        if profile.name == "project.godot" and any(
+            not entry.skip for entry in EntryCatalog(root / profile.parent).entries()
+        ):
             checks.append(
                 f"Inspect `godotkit test --project '{profile.parent}' --list` and check counts."
             )
@@ -158,7 +161,8 @@ def preview(old: dict[str, str], body: str, separate: bool) -> dict[str, str]:
     if separate and IMPORT.search(claude):
         raise ValueError("remove the existing AGENTS.md import before separating guides")
     if not separate and not IMPORT.search(claude):
-        if (agents.strip() and not agents.startswith(START)) or "godotkit:" in claude:
+        managed_only = agents.startswith(START) and agents.rstrip().endswith(END)
+        if (agents.strip() and not managed_only) or "godotkit:" in claude:
             raise ValueError(
                 "review both hosts and preview --separate to keep other instructions local"
             )
@@ -206,6 +210,12 @@ def guidance(args: argparse.Namespace) -> int:
                 "applied": args.apply is not None,
                 "root": str(root),
                 "guides": guides,
+                "scope": (
+                    "Both hosts receive the same managed section independently."
+                    if args.separate
+                    else "Launch Claude at the root for @AGENTS.md. For nested sessions "
+                    "preview --separate before adding an import."
+                ),
                 "diff": diffs,
                 "approval": token,
             }

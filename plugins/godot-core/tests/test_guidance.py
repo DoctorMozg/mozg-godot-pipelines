@@ -131,3 +131,29 @@ def test_interrupted_publish(
     assert main([*args, "--apply", token]) == 3
     assert doc.read_text() == "keep me"
     assert not (game.parent / "CLAUDE.md").exists()
+
+
+def test_editor_settings_do_not_prove_tests(game: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    (game / "godotkit.json").write_text("{}")
+    args = ["guidance", "--project", str(game)]
+    assert main(args) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert "no confirmed test runner" in result["diff"]["AGENTS.md"]
+    (game / "tests").mkdir()
+    (game / "tests" / "checks.gd").write_text("extends SceneTree\n")
+    assert main(args) == 0
+    patch = json.loads(capsys.readouterr().out)["diff"]["AGENTS.md"]
+    assert "godotkit test --project 'Game'" in patch
+    assert "no confirmed test runner" not in patch
+
+
+def test_preview_scopes_host_imports(game: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    args = ["guidance", "--project", str(game)]
+    assert main(args) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert "--separate" in result["scope"]
+    assert main([*args, "--apply", result["approval"]]) == 0
+    (game.parent / "CLAUDE.md").unlink()
+    agents = game.parent / "AGENTS.md"
+    agents.write_text(agents.read_text() + "private host rule\n")
+    assert main(args) == 3

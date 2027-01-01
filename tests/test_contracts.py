@@ -38,6 +38,7 @@ def test_contracts_exist() -> None:
     assert [path.name for path in CONTRACTS] == [
         "asset-version.schema.json",
         "asset.schema.json",
+        "audio-preview.schema.json",
         "item-event.schema.json",
         "playtest-finding.schema.json",
         "playtest-scenario.schema.json",

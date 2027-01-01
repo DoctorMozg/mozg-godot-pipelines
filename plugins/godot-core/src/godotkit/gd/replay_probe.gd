@@ -7,8 +7,12 @@ extends Node
 const ARG_PREFIX: String = "--godotkit-replay="
 const STATE_GROUP: StringName = &"playtest_state"
 const ACTOR_GROUP: StringName = &"playtest_actor"
+const REGISTRY_GROUP: StringName = &"godot_debug_registry"
 # Movers the camera ray looks past before it gives up on finding level geometry behind them.
 const MAX_MOVERS: int = 4
+# A setup call on frame 1 that restores state before the game's first tick.
+const RESTORE: String = "__debug_restore"
+const RESTORABLE: Array[String] = ["checkpoint.load", "seed.set"]
 
 var _frames: int = 0
 var _every: int = 1
@@ -22,11 +26,16 @@ var _hashes: int = 0
 var _state_path: String = ""
 var _reported: bool = false
 var _subject: String = ""
+var _mode_chosen: bool = false
+var _restored: bool = false
+var _was_paused: bool = false
 
 
 func _ready() -> void:
 	# Physics callbacks run by priority, then tree order; this probe goes before every game node.
 	process_physics_priority = -1000000
+	# Lets the first callback run in a tree that starts paused, to look for the registry.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	var config: Dictionary = _config()
 	_frames = config.get("frames", 0)
 	var every: int = config.get("every", 1)
@@ -57,6 +66,13 @@ func _ready() -> void:
 
 # At the start of physics frame n the game has completed n - 1 frames: hash first, then press.
 func _physics_process(_delta: float) -> void:
+	if not _mode_chosen:
+		_mode_chosen = true
+		# Without a registry a pause stops the probe, as older recordings expect.
+		if _registry() == null:
+			process_mode = Node.PROCESS_MODE_INHERIT
+			if get_tree().paused:
+				return
 	_frame += 1
 	var done: int = _frame - 1
 	if done > 0 and (done % _every == 0 or done == _frames or _at.has(done)):
@@ -66,6 +82,11 @@ func _physics_process(_delta: float) -> void:
 	if done >= _frames:
 		_report(done)
 		get_tree().quit()
+		return
+	if _frame == 2 and _restored:
+		get_tree().paused = _was_paused
+	if _frame == 1 and _has_restore():
+		_restore()
 		return
 	for act: Array in _acts.get(_frame, []):
 		var event: InputEventAction = InputEventAction.new()
@@ -164,11 +185,68 @@ func _click(path: String) -> void:
 
 
 func _call(action: String, args: Dictionary) -> void:
-	var actor: Node = get_tree().get_first_node_in_group(ACTOR_GROUP)
-	if actor == null or not actor.has_method(&"playtest_do"):
-		push_error("godotkit replay: no %s node for %s on frame %d" % [ACTOR_GROUP, action, _frame])
+	if action == RESTORE:
+		push_error("godotkit replay: %s runs only on frame 1, got frame %d" % [RESTORE, _frame])
 		return
-	actor.call(&"playtest_do", action, args)
+	var actor: Node = get_tree().get_first_node_in_group(ACTOR_GROUP)
+	var acts: bool = actor != null and actor.has_method(&"playtest_do")
+	var catalogued: bool = actor != null and actor.has_method(&"playtest_actions")
+	var listed: bool = false
+	if catalogued:
+		var declared: Array = actor.call(&"playtest_actions")
+		listed = declared.any(
+			func(entry: Dictionary) -> bool: return entry.get("name", "") == action)
+	var registry: Node = _registry()
+	var registered: bool = registry != null and registry.call(&"has_action", StringName(action))
+	if listed and registered:
+		push_error("godotkit replay: ambiguous_action %s on frame %d" % [action, _frame])
+	elif registered:
+		_run(registry, action, args)
+	elif not acts:
+		push_error("godotkit replay: no %s node for %s on frame %d" % [ACTOR_GROUP, action, _frame])
+	elif listed or not catalogued:
+		actor.call(&"playtest_do", action, args)
+	else:
+		push_error("godotkit replay: unknown_semantic_action %s on frame %d" % [action, _frame])
+
+
+func _run(registry: Node, action: String, args: Dictionary) -> void:
+	var outcome: Dictionary = registry.call(&"run", StringName(action), args)
+	if not outcome.get("ok", false):
+		push_error("godotkit replay: %s failed with %s on frame %d" % [
+			action, outcome.get("error", ""), _frame])
+
+
+func _registry() -> Node:
+	return get_tree().get_first_node_in_group(REGISTRY_GROUP)
+
+
+func _has_restore() -> bool:
+	var rows: Array = _gestures.get(1, [])
+	return rows.any(func(row: Dictionary) -> bool: return row.get("do", "") == RESTORE)
+
+
+# Runs with the tree paused; recorded input starts on frame 2, after the pause is lifted.
+func _restore() -> void:
+	var rows: Array = _gestures[1]
+	if rows.size() > 1 or _acts.has(1):
+		push_error("godotkit replay: frame 1 holds only the %s row" % RESTORE)
+		return
+	var row: Dictionary = rows[0]
+	var setup: Dictionary = row.get("args", {})
+	var id: String = str(setup.get("id", ""))
+	if not RESTORABLE.has(id):
+		push_error("godotkit replay: cannot restore with %s" % id)
+		return
+	var registry: Node = _registry()
+	if registry == null:
+		push_error("godotkit replay: no debug registry to run %s" % id)
+		return
+	_was_paused = get_tree().paused
+	get_tree().paused = true
+	_restored = true
+	var args: Dictionary = setup.get("args", {})
+	_run(registry, id, args)
 
 
 func _record_changes() -> void:

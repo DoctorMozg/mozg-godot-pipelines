@@ -7,6 +7,7 @@ const ARG_PREFIX: String = "--godotkit-play="
 const STATE_GROUP: StringName = &"playtest_state"
 const OBSERVE_GROUP: StringName = &"playtest_observe"
 const ACTOR_GROUP: StringName = &"playtest_actor"
+const REGISTRY_GROUP: StringName = &"godot_debug_registry"
 const PROTOCOL: int = 1
 const MAX_CONTROLS: int = 100
 const CONNECT_MS: int = 10000
@@ -53,6 +54,7 @@ var _rejected: Array[Dictionary] = []
 var _results: Array[Dictionary] = []
 var _scene_changed: bool = false
 var _errors: ErrorLog = ErrorLog.new()
+var _mode_chosen: bool = false
 
 
 func _ready() -> void:
@@ -61,6 +63,8 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 	process_physics_priority = -1000000
+	# Lets the first callback run in a tree that starts paused, to look for the registry.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	OS.add_logger(_errors)
 	# Headless windows are 64x64 px; the project's size keeps clicks and layout as designed.
 	if DisplayServer.get_name() == "headless":
@@ -72,6 +76,13 @@ func _ready() -> void:
 
 # At the start of physics frame n the game has completed n - 1 frames: observe, then act.
 func _physics_process(_delta: float) -> void:
+	if not _mode_chosen:
+		_mode_chosen = true
+		# Without a registry a pause stops the probe, as older recordings expect.
+		if _registry() == null:
+			process_mode = Node.PROCESS_MODE_INHERIT
+			if get_tree().paused:
+				return
 	_frame += 1
 	if not _greeted:
 		_greeted = true
@@ -193,18 +204,51 @@ func _click(path: String, act: Dictionary) -> void:
 
 func _call(action: String, args: Dictionary, act: Dictionary) -> void:
 	var actor: Node = get_tree().get_first_node_in_group(ACTOR_GROUP)
-	var known: bool = false
-	for entry: Dictionary in _catalogue():
-		known = known or entry.get("name", "") == action
-	if actor == null or not known:
+	var listed: bool = _actor_catalogue().any(
+		func(entry: Dictionary) -> bool: return entry.get("name", "") == action)
+	var registry: Node = _registry()
+	var registered: bool = registry != null and registry.call(&"has_action", StringName(action))
+	if listed and registered:
+		_rejected.append({"act": act, "reason": "ambiguous_action"})
+		return
+	if listed:
+		var result: Variant = actor.call(&"playtest_do", action, args)
+		_results.append({"name": action, "result": result})
+	elif registered:
+		var outcome: Dictionary = registry.call(&"run", StringName(action), args)
+		_results.append({"name": action, "result": outcome})
+		if not outcome.get("ok", false):
+			# A replay fails on this call, so it stays out of the recording.
+			_rejected.append({"act": act, "reason": str(outcome.get("error", ""))})
+			return
+	else:
 		_rejected.append({"act": act, "reason": "unknown_semantic_action"})
 		return
-	var result: Variant = actor.call(&"playtest_do", action, args)
-	_results.append({"name": action, "result": result})
 	_applied.append({"f": _frame, "do": action, "args": args})
 
 
+func _registry() -> Node:
+	return get_tree().get_first_node_in_group(REGISTRY_GROUP)
+
+
+# The actor's actions, then the registry's; a name in both is listed once and refused when called.
 func _catalogue() -> Array[Dictionary]:
+	var listed: Array[Dictionary] = _actor_catalogue()
+	var registry: Node = _registry()
+	if registry == null:
+		return listed
+	var names: Array = listed.map(
+		func(entry: Dictionary) -> String: return str(entry.get("name", "")))
+	var registered: Array = registry.call(&"catalogue")
+	for entry: Dictionary in registered:
+		var id: String = str(entry.get("id", ""))
+		if not names.has(id):
+			listed.append({"name": id, "args": entry.get("args", {}),
+				"label": entry.get("label", ""), "mutates": entry.get("mutates", true)})
+	return listed
+
+
+func _actor_catalogue() -> Array[Dictionary]:
 	var actor: Node = get_tree().get_first_node_in_group(ACTOR_GROUP)
 	if actor == null or not actor.has_method(&"playtest_actions"):
 		return []

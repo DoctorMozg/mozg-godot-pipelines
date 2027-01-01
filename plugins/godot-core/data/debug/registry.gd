@@ -5,7 +5,7 @@ signal changed
 
 const NEEDS := {
 	"menu": ["Menu"], "console": ["Console"], "hud": ["Metrics"], "spikes": ["Metrics"],
-	"inspector": ["Inspector"], "draw": ["Draw"], "rendering": ["Inspector"],
+	"inspector": ["Inspector"], "draw": ["Draw"], "rendering": ["Draw/Visuals"],
 	"time": ["Time"], "state": ["state.snapshot"], "balance": ["balance.list", "balance.set"],
 	"stress": ["stress.set"], "reports": ["Evidence"], "audio": ["AudioPreview"]
 }
@@ -49,16 +49,18 @@ func register(action: Dictionary) -> Error:
 	if target != null:
 		if not target is Node or not is_instance_valid(target):
 			return ERR_INVALID_PARAMETER
-		target.tree_exiting.connect(_remove_owned.bind(id, target), CONNECT_ONE_SHOT)
+		if not target.tree_exiting.is_connected(_remove_owned):
+			target.tree_exiting.connect(_remove_owned.bind(target), CONNECT_ONE_SHOT)
 	_actions[id] = {"id":id, "label":str(action.get("label", id)), "args":fields,
 		"mutates":action.get("mutates", true), "run":action.run, "owner":target}
 	changed.emit()
 	return OK
 
 
-func _remove_owned(id: StringName, target: Node) -> void:
-	if _actions.has(id) and _actions[id].owner == target:
-		unregister(id)
+func _remove_owned(target: Node) -> void:
+	for id: String in _actions.keys():
+		if _actions[id].owner == target:
+			unregister(id)
 
 
 func unregister(id: StringName) -> void:

@@ -16,9 +16,10 @@ var scenes := 0
 func setup(registry: Node) -> void:
     var action := {"id":"wave.start", "label":"Start wave", "mutates":true,
         "args":{"wave":{"type":"int", "min":1, "max":9}}, "run":start}
-    assert(registry.register(action) == OK)
-    assert(registry.register(action) == ERR_ALREADY_EXISTS)
-    registry.add_context("wave", func() -> int: return wave)
+    var registered: int = registry.call("register", action)
+    assert(registered == OK)
+    assert(registry.call("register", action) == ERR_ALREADY_EXISTS)
+    registry.call("add_context", "wave", func() -> int: return wave)
 
 func start(args: Dictionary) -> int:
     wave = args.wave
@@ -27,7 +28,7 @@ func start(args: Dictionary) -> int:
 func capabilities() -> PackedStringArray:
     return PackedStringArray(["seed.set"])
 
-func call_tool(id: StringName, args: Dictionary) -> Dictionary:
+func call_tool(_id: StringName, args: Dictionary) -> Dictionary:
     return {"ok":true, "value":args.seed, "error":""}
 
 func scene_changed(_scene: Node) -> void:
@@ -78,7 +79,10 @@ func verify() -> void:
     add_child(owner)
     assert(reg.register({"id":"temp","label":"test","args":{},"owner":owner,
         "mutates":false,"run":func(_a: Dictionary) -> int: return 3}) == OK)
+    assert(reg.register({"id":"next","label":"other","args":{},"owner":owner,
+        "mutates":false,"run":func(_a: Dictionary) -> int: return 4}) == OK)
     owner.free()
+    assert(not reg.has_action("next"))
     assert(not reg.has_action("temp"))
     print("DEBUG_REGISTRY_OK")
     get_tree().quit()

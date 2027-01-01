@@ -1,0 +1,35 @@
+schema_version: '1.1'
+name: loop-positive-2
+description: Using only a repeated parry-and-counter action, work out what a player practices, how each attempt changes the
+  next, and what a tiny prototype could teach.
+tags:
+- gd-loop
+- positive
+runs: 1
+execution:
+  prompt: Using only a repeated parry-and-counter action, work out what a player practices, how each attempt changes the next,
+    and what a tiny prototype could teach. No new menus.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-loop"'
+- name: evidence-1
+  type: regex
+  pattern: (?i)timing|anticipat
+- name: evidence-2
+  type: regex
+  pattern: (?i)counter
+- name: evidence-3
+  type: regex
+  pattern: (?i)recover|reset
+- name: evidence-4
+  type: regex
+  pattern: (?i)prototype

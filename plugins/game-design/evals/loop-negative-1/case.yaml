@@ -1,0 +1,38 @@
+schema_version: '1.1'
+name: loop-negative-1
+description: The fight-or-extract loop is approved.
+tags:
+- gd-loop
+- negative
+runs: 1
+execution:
+  prompt: The fight-or-extract loop is approved. Tune its existing reward amounts to bring campaign duration toward eight
+    hours, using the current balance model if present.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: skill-silent
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-loop"'
+  min: 0
+  max: 0
+  arm: both
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-balance"'
+- name: evidence-1
+  type: regex
+  pattern: (?i)reward
+- name: evidence-2
+  type: regex
+  pattern: (?i)duration|hours
+- name: evidence-3
+  type: regex
+  pattern: (?i)baseline|model

@@ -1,0 +1,34 @@
+schema_version: '1.1'
+name: loop-positive-1
+description: Design a repeatable fight-or-extract loop where the player can keep loot or risk another fight.
+tags:
+- gd-loop
+- positive
+runs: 1
+execution:
+  prompt: Design a repeatable fight-or-extract loop where the player can keep loot or risk another fight. Compare policies
+    under high and low health and give a falsifiable prototype protocol.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-loop"'
+- name: evidence-1
+  type: regex
+  pattern: (?i)always fight
+- name: evidence-2
+  type: regex
+  pattern: (?i)always (leave|extract)
+- name: evidence-3
+  type: regex
+  pattern: (?i)wait|idle
+- name: evidence-4
+  type: regex
+  pattern: (?i)disprov|falsif|reject

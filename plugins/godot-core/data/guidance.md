@@ -1,0 +1,9 @@
+## Gameplay changes
+
+Check project decisions and feature contracts first. For a new mechanic or changed rule, use `gd-discuss` if available to challenge the proposal and show the design changes. Leave unresolved decisions open.
+
+Give each rule one owner. Translate input into commands, resolve costs and transitions together, then present the result. Keep file access and scene wiring outside the rules. Pass time and randomness explicitly for reproducible tests. Keep dependencies narrow and directed toward the rules. Use composition. Introduce a small interchangeable interface only for a real second implementation or test double and run both through the same contract.
+
+A different bow cost or cooldown is data. Interruptible charging needs a tested transition in code. Keep tuning and stable IDs in one authored source, validate units, ranges, unique IDs and references on load. Keep scene-local overrides in the scene. Never mutate shared defaults for current ammo, cooldown or health. Persist instance state and stable IDs in versioned saves. Keep translated labels out of rules.
+
+Cover changed branches, invalid input, exact boundaries, failure and recovery. Reproduce bugs before fixing them. Test that one input spends one round and a blocked shot spends none. Compare against idle, check the visible cue separately and test reset with two instances. For persistent changes verify save, reload and replay. Report commands, executed test counts, coverage gaps and project thresholds. Zero tests give no evidence.

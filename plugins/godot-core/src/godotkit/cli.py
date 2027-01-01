@@ -21,6 +21,7 @@ from godotkit.csharp import check_core, new_core
 from godotkit.diagnostics import add_diagnostics, diagnostics
 from godotkit.doctor import Doctor
 from godotkit.exercise import add_exercise, exercise
+from godotkit.guidance import guidance
 from godotkit.locate import GodotLocator, GodotNotFound
 from godotkit.managed import managed_test
 from godotkit.measure import add_measures, measure_profile
@@ -37,6 +38,10 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="godotkit", description=__doc__)
     parser.add_argument("-v", "--verbose", action="store_true", help="log decisions to stderr")
     commands = parser.add_subparsers(dest="command", required=True)
+
+    guide = commands.add_parser("guidance", help="preview project instructions")
+    guide.add_argument("--project", type=Path, default=Path.cwd())
+    guide.add_argument("--separate", action="store_true")
 
     doctor = commands.add_parser("doctor", help="report Godot, optional tools, display and project")
     doctor.add_argument("--project", type=Path, default=Path.cwd())
@@ -245,6 +250,7 @@ def main(argv: Sequence[str]) -> int:
         emit(report)
         return EXIT_OK if report["ok"] else EXIT_SETUP
     file_commands = {
+        "guidance": guidance,
         "benchmark": benchmark,
         "perf-diff": benchmark,
         "optimizations": benchmark,

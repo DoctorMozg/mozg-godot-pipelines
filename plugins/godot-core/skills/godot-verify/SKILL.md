@@ -68,6 +68,8 @@ The project path, the folder that holds `project.godot`. Without one, use the cu
 
 ## Techniques
 
+For `godotkit feel`, compare the first state hash difference against idle. A changing counter can move the hash. Verify the intended action and visible response separately in a native run. The motion and clipping probe needs a 3D subject and camera.
+
 - Every godotkit command prints one JSON line on stdout; logs go to stderr with `-v`. Exit codes: 0 ok, 1 the check failed, 2 setup problem, 3 refused input.
 - `godotkit test --list` prints the selection without running it, which shows why an entry ran or did not.
 - `godotkit lsp start --project P` keeps a headless editor running; the post-edit hook then adds its errors within a second of each edit.

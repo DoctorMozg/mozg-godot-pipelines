@@ -201,7 +201,7 @@ def add_parser(
     perf_cmd.add_argument("--timeout", type=float, default=300.0, help="seconds per size")
 
     feel_cmd = commands.add_parser(
-        "feel", help="input latency, camera clipping and stuck spans against godotkit.json"
+        "feel", help="input-to-state frames, camera clipping and stuck spans"
     )
     feel_cmd.add_argument("--project", type=Path, default=Path.cwd())
     feel_cmd.add_argument("--native", action="store_true", help=native_help)

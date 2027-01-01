@@ -1,4 +1,4 @@
-"""Feel probe: frames from a press to a visible response, camera clipping and stuck spans."""
+"""Compare input and idle state hashes, camera clipping and stuck spans."""
 
 from __future__ import annotations
 

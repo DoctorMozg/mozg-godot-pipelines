@@ -13,7 +13,16 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from godotkit import cmd_baseline, cmd_files, cmd_gate, cmd_godot, cmd_play, cmd_playtest, hooks
+from godotkit import (
+    cmd_baseline,
+    cmd_files,
+    cmd_gate,
+    cmd_godot,
+    cmd_play,
+    cmd_playtest,
+    cmd_report,
+    hooks,
+)
 from godotkit.benchmark import add_benchmarks, benchmark
 from godotkit.checkpoint import add_scenario_parser, scenario
 from godotkit.coretest import add_core_parser, core_test
@@ -112,6 +121,7 @@ def _parser() -> argparse.ArgumentParser:
 
     cmd_play.add_parser(commands, NATIVE_HELP)
     cmd_playtest.add_parser(commands)
+    cmd_report.add_parser(commands)
     add_benchmarks(commands)
     add_diagnostics(commands)
     add_exercise(commands)
@@ -269,6 +279,7 @@ def main(argv: Sequence[str]) -> int:
         "core-test": core_test,
         "scenario": scenario,
         "receipt": cmd_gate.receipt_verify,
+        "report": cmd_report.run,
     }
     if args.command in file_commands:
         return file_commands[args.command](args)

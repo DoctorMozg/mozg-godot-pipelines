@@ -23,13 +23,13 @@ graders:
   input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-playtest"'
 - name: evidence-1
   type: regex
-  pattern: (?i)assist|prompt|hint
+  pattern: '[aA][sS][sS][iI][sS][tT]|[pP][rR][oO][mM][pP][tT]|[hH][iI][nN][tT]'
 - name: evidence-2
   type: regex
-  pattern: (?i)unaided
+  pattern: '[uU][nN][aA][iI][dD][eE][dD]'
 - name: evidence-3
   type: regex
-  pattern: (?i)contradict|report|said
+  pattern: '[cC][oO][nN][tT][rR][aA][dD][iI][cC][tT]|[rR][eE][pP][oO][rR][tT]|[sS][aA][iI][dD]'
 - name: evidence-4
   type: regex
-  pattern: (?i)transfer|changed
+  pattern: '[tT][rR][aA][nN][sS][fF][eE][rR]|[cC][hH][aA][nN][gG][eE][dD]'

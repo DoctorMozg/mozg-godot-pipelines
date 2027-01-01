@@ -22,13 +22,13 @@ graders:
   input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-loop"'
 - name: evidence-1
   type: regex
-  pattern: (?i)always fight
+  pattern: '[aA][lL][wW][aA][yY][sS] [fF][iI][gG][hH][tT]'
 - name: evidence-2
   type: regex
-  pattern: (?i)always (leave|extract)
+  pattern: '[aA][lL][wW][aA][yY][sS] ([lL][eE][aA][vV][eE]|[eE][xX][tT][rR][aA][cC][tT])'
 - name: evidence-3
   type: regex
-  pattern: (?i)wait|idle
+  pattern: '[wW][aA][iI][tT]|[iI][dD][lL][eE]'
 - name: evidence-4
   type: regex
-  pattern: (?i)disprov|falsif|reject
+  pattern: '[dD][iI][sS][pP][rR][oO][vV]|[fF][aA][lL][sS][iI][fF]|[rR][eE][jJ][eE][cC][tT]'

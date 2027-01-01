@@ -29,10 +29,10 @@ graders:
   input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-balance"'
 - name: evidence-1
   type: regex
-  pattern: (?i)reward
+  pattern: '[rR][eE][wW][aA][rR][dD]'
 - name: evidence-2
   type: regex
-  pattern: (?i)duration|hours
+  pattern: '[dD][uU][rR][aA][tT][iI][oO][nN]|[hH][oO][uU][rR][sS]'
 - name: evidence-3
   type: regex
-  pattern: (?i)baseline|model
+  pattern: '[bB][aA][sS][eE][lL][iI][nN][eE]|[mM][oO][dD][eE][lL]'

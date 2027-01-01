@@ -29,7 +29,7 @@ graders:
   input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-playtest"'
 - name: evidence-1
   type: regex
-  pattern: (?i)step
+  pattern: '[sS][tT][eE][pP]'
 - name: evidence-2
   type: regex
-  pattern: (?i)judge|trace
+  pattern: '[jJ][uU][dD][gG][eE]|[tT][rR][aA][cC][eE]'

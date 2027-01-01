@@ -22,13 +22,13 @@ graders:
   input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-discuss"'
 - name: evidence-1
   type: regex
-  pattern: (?i)forfeit|forfeiture
+  pattern: '[fF][oO][rR][fF][eE][iI][tT]|[fF][oO][rR][fF][eE][iI][tT][uU][rR][eE]'
 - name: evidence-2
   type: regex
-  pattern: (?i)supersed|contradict|conflict
+  pattern: '[sS][uU][pP][eE][rR][sS][eE][dD]|[cC][oO][nN][tT][rR][aA][dD][iI][cC][tT]|[cC][oO][nN][fF][lL][iI][cC][tT]'
 - name: evidence-3
   type: regex
-  pattern: (?i)prototype|revise|defer
+  pattern: '[pP][rR][oO][tT][oO][tT][yY][pP][eE]|[rR][eE][vV][iI][sS][eE]|[dD][eE][fF][eE][rR]'
 - name: evidence-4
   type: regex
-  pattern: (?i)gdd
+  pattern: '[gG][dD][dD]'

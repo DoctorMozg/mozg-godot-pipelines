@@ -23,13 +23,13 @@ graders:
   input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-loop"'
 - name: evidence-1
   type: regex
-  pattern: (?i)timing|anticipat
+  pattern: '[tT][iI][mM][iI][nN][gG]|[aA][nN][tT][iI][cC][iI][pP][aA][tT]'
 - name: evidence-2
   type: regex
-  pattern: (?i)counter
+  pattern: '[cC][oO][uU][nN][tT][eE][rR]'
 - name: evidence-3
   type: regex
-  pattern: (?i)recover|reset
+  pattern: '[rR][eE][cC][oO][vV][eE][rR]|[rR][eE][sS][eE][tT]'
 - name: evidence-4
   type: regex
-  pattern: (?i)prototype
+  pattern: '[pP][rR][oO][tT][oO][tT][yY][pP][eE]'

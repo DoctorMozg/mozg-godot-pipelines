@@ -29,7 +29,7 @@ graders:
   input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-review"'
 - name: evidence-1
   type: regex
-  pattern: (?i)gap|missing
+  pattern: '[gG][aA][pP]|[mM][iI][sS][sS][iI][nN][gG]'
 - name: evidence-2
   type: regex
-  pattern: (?i)coverage|complete|scope
+  pattern: '[cC][oO][vV][eE][rR][aA][gG][eE]|[cC][oO][mM][pP][lL][eE][tT][eE]|[sS][cC][oO][pP][eE]'

@@ -1,7 +1,7 @@
 ---
 name: godot-debug
-description: Provides the built-in Godot console, performance overlay and sound previews. Use when adding tester commands, showing FPS, draw calls or spikes, or comparing registered sounds in the running game. Not for finding slowdowns (use godot-optimize).
-argument-hint: '[tool, feature or sound cue; project path]'
+description: Adds Godot in-game tools for testers. Use when adding a console command or cheat excluded from public builds, showing FPS, draw calls or spikes in a HUD, or comparing sound versions in the game mix. Not for finding slowdowns (use godot-optimize).
+argument-hint: '[command or tool, e.g. skip a wave, spawn enemies, compare sound versions; project path]'
 ---
 
 # Godot Debug

@@ -41,15 +41,16 @@ func capabilities() -> PackedStringArray:
 func call_tool(id: StringName, args: Dictionary) -> Dictionary:
 	match id:
 		&"seed.set":
-			seed(int(args["seed"]))
-			return {"ok": true, "value": int(args["seed"]), "error": ""}
+			var value: int = args["seed"]
+			seed(value)
+			return {"ok": true, "value": value, "error": ""}
 		&"state.snapshot":
 			return {"ok": true, "value": _scene.scene_file_path, "error": ""}
 	return {"ok": false, "value": null, "error": "not_provided"}
 
 
 func _start_wave(args: Dictionary) -> Variant:
-	var wave := int(args["wave"])
+	var wave: int = args["wave"]
 	if not _scene.call("start_wave", wave):
 		return {"ok": false, "error": "bad_args"}
 	return wave
@@ -90,5 +91,5 @@ Find the registry through its group, never through a static reference:
 ```gdscript
 var registry := get_tree().get_first_node_in_group("godot_debug_registry")
 if registry:
-	registry.run(&"wave.start", {"wave": 2})
+	registry.call("run", &"wave.start", {"wave": 2})
 ```

@@ -57,14 +57,19 @@ def _project(make_project: ProjectFactory, probe: str) -> Path:
     return project
 
 
-def _run(project: Path, godot: GodotBinary, display: tuple[str, ...]) -> str:
+def _run(project: Path, godot: GodotBinary, display: tuple[str, ...], timeout: int = 60) -> str:
     wrapper = display[: display.index("--display-driver")] if "--display-driver" in display else ()
+    env = {**os.environ, "XDG_DATA_HOME": str(project.parent / "data")}
+    if wrapper and "gl_compatibility" in display:
+        # Xvfb lacks GLX swap control and DRI3. Exercise Compatibility through Mesa EGL.
+        display = (*display, "--rendering-driver", "opengl3_es")
+        env["LIBGL_ALWAYS_SOFTWARE"] = "1"
     done = subprocess.run(
         [*wrapper, godot.path, *display[len(wrapper) :], "--path", project, "--quit-after", "3000"],
         capture_output=True,
         text=True,
-        env={**os.environ, "XDG_DATA_HOME": str(project.parent / "data")},
-        timeout=60,
+        env=env,
+        timeout=timeout,
         check=False,
     )
     return done.stdout + done.stderr
@@ -108,7 +113,10 @@ def test_hud_cost_is_measured(
         display = find_display(os.environ)
     except NoDisplay as error:
         pytest.skip(str(error))
-    log = _run(_project(make_project, "bench"), real_godot, (*display.wrapper, *display.args))
+    # All 2,700 frames took 81 seconds on Xvfb without DRI3 on 2027-01-01.
+    log = _run(
+        _project(make_project, "bench"), real_godot, (*display.wrapper, *display.args), timeout=180
+    )
     assert "failures=0" in log, log
     found = HUD_COST.search(log)
     assert found is not None, log
@@ -157,5 +165,8 @@ def test_runtime_passes_the_strict_profile(
     project = make_project("extends Node\n")
     for script in ("metrics", "inspector", "draw", "visuals", "time", "simulation", "adapter"):
         shutil.copy(SOURCE / f"{script}.gd", project)
+    reference = TESTS.parent / "skills/godot-debug/references/gdscript.md"
+    example = reference.read_text().split("```gdscript\n", 1)[1].split("```", 1)[0]
+    (project / "debug_adapter.gd").write_text(example)
     outcome = StrictGate(GodotRunner(real_godot)).run(project, 60)
     assert outcome.verdict.ok, outcome.result.output

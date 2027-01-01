@@ -24,8 +24,10 @@ from audiokit.synth import synthesize
 EXIT_OK, EXIT_FAILED, EXIT_SETUP, EXIT_REFUSED = 0, 1, 2, 3
 
 
-def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="audiokit", description=__doc__)
+def _parser(
+    parser_type: type[argparse.ArgumentParser] = argparse.ArgumentParser,
+) -> argparse.ArgumentParser:
+    parser = parser_type(prog="audiokit", description=__doc__)
     parser.add_argument("--project", type=Path, default=Path.cwd(), help="Godot project folder")
     parser.add_argument("-v", "--verbose", action="store_true")
     # Accepted after the command too, as godotkit takes it; SUPPRESS keeps the top-level value.

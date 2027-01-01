@@ -47,8 +47,10 @@ from godotkit.session import regressions
 NATIVE_HELP = "render on X11, Wayland or xvfb-run instead of headless"
 
 
-def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="godotkit", description=__doc__)
+def _parser(
+    parser_type: type[argparse.ArgumentParser] = argparse.ArgumentParser,
+) -> argparse.ArgumentParser:
+    parser = parser_type(prog="godotkit", description=__doc__)
     parser.add_argument("-v", "--verbose", action="store_true", help="log decisions to stderr")
     commands = parser.add_subparsers(dest="command", required=True)
 

@@ -1,4 +1,4 @@
-.PHONY: help fmt lint types test test-godot test-browser test-codex validate hooks static check
+.PHONY: help fmt lint types test test-godot test-browser test-codex validate hooks static check eval-offline
 
 SUITES := tests $(patsubst %/,%,$(wildcard plugins/*/tests/))
 PLUGINS := $(patsubst %/,%,$(wildcard plugins/*/))
@@ -17,6 +17,12 @@ help:
 	@echo "  hooks      pre-commit on tracked and new (untracked, not ignored) files"
 	@echo "  static     lint + types + validate + hooks, in parallel"
 	@echo "  check      static, then test"
+	@echo "  eval-offline   Check debug examples and skill routing without a Claude session"
+
+eval-offline:
+	pytest -q tests/test_eval_commands.py plugins/godot-core/tests/test_debug_setup.py::TestRequired \
+	  plugins/godot-core/tests/test_hooks.py::test_session_start_routes_debug_and_optimize_without_a_project \
+	  plugins/godot-core/tests/test_debug_guidance.py plugins/godot-core/tests/test_engine_scan.py
 
 fmt:
 	ruff format .
@@ -33,7 +39,8 @@ types: types/tools $(PLUGINS:%=types/%)
 
 # Repo tests that compare two kits import both; plugins themselves never do.
 types/tools:
-	MYPYPATH=plugins/godot-assets/src:plugins/godot-l10n/src mypy --cache-dir .mypy_cache/tools tools tests
+	MYPYPATH=plugins/godot-assets/src:plugins/godot-l10n/src:plugins/godot-core/src:plugins/godot-audio/src \
+	  mypy --cache-dir .mypy_cache/tools tools tests
 
 types/plugins/%:
 	@plugin=plugins/$*; [ -d "$$plugin/src" ] || exit 0; extra=; \

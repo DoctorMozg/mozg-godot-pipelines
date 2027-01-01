@@ -32,7 +32,7 @@ For a how-to, give only the relevant steps below, mark them as not run, and stop
 - A general how-to needs no file reads, searches or commands, even inside a project. Use example names and say so.
 - When the user asks how to wire a specific game's method, run at most one focused search and read at most two game files. Then answer and name what stayed unchecked.
 
-**Setup.** Use the shared addon even for one command. This command only previews its edits. Repeat it with `--apply` after approval, using the project's real preset names:
+**Setup.** Always include a game action in every setup command, even for a HUD. Using only `--require tool:hud` fails with `missing_game_action`. Keep the example action below until you know the game's own action. Preview first, then repeat with `--apply` after approval using the project's real preset names.
 
 ```bash
 godotkit debug-setup --project P --public-preset "Linux" --playtest-preset "Playtest" --require wave.start --require tool:hud

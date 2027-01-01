@@ -1,0 +1,35 @@
+schema_version: '1.1'
+name: sim-optimize-negative-1
+description: Set up a focused test watch for a Godot C# game with a reviewed combat group.
+tags:
+- godot-sim-optimize
+- negative
+runs: 1
+execution:
+  prompt: Set up a focused test watch for a Godot C# game with a reviewed combat group. Give the godotkit command only. No
+    changes.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: skill-silent
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-sim-optimize"'
+  max: 0
+  min: 0
+  arm: both
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-csharp"'
+- name: watch
+  type: regex
+  pattern: '[gG][oO][dD][oO][tT][kK][iI][tT] [dD][eE][vV]'
+- name: group
+  type: regex
+  pattern: '[cC][oO][mM][bB][aA][tT]'

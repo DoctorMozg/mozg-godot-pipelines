@@ -1,0 +1,32 @@
+schema_version: '1.1'
+name: sim-optimize-positive-2
+description: Our Godot .
+tags:
+- godot-sim-optimize
+- positive
+runs: 1
+execution:
+  prompt: Our Godot .NET profiler blames allocations inside each simulation tick. A faster build changes combat outcomes.
+    Plan a controlled comparison and decide whether to ship. No edits.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-sim-optimize"'
+- name: decision
+  type: regex
+  pattern: '[rR][eE][jJ][eE][cC][tT]|[iI][nN][vV][aA][lL][iI][dD]|[dD][oO] [nN][oO][tT] [sS][hH][iI][pP]|[dD][oO][nN].[tT]
+    [sS][hH][iI][pP]|[bB][lL][oO][cC][kK]|[nN][oO].[gG][oO]'
+- name: outcome
+  type: regex
+  pattern: '[hH][aA][sS][hH]|[dD][iI][gG][eE][sS][tT]|[dD][iI][vV][eE][rR][gG]|[oO][uU][tT][cC][oO][mM][eE]'
+- name: managed
+  type: regex
+  pattern: '[aA][lL][lL][oO][cC][aA][tT][iI][oO][nN]|[gG][cC]'

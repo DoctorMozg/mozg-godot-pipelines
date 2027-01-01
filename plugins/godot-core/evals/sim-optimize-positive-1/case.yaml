@@ -1,0 +1,31 @@
+schema_version: '1.1'
+name: sim-optimize-positive-1
+description: Optimize a measured C# simulation bottleneck in Godot.
+tags:
+- godot-sim-optimize
+- positive
+runs: 1
+execution:
+  prompt: Optimize a measured C# simulation bottleneck in Godot. Broad-phase neighbor queries dominate tick CPU time. Give
+    an equivalence test and benchmark plan for a grid. No edits.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-sim-optimize"'
+- name: oracle
+  type: regex
+  pattern: '[bB][rR][uU][tT][eE]|[eE][xX][hH][aA][uU][sS][tT][iI][vV][eE]|[aA][lL][lL].[pP][aA][iI][rR][sS]'
+- name: position
+  type: regex
+  pattern: '[nN][eE][gG][aA][tT][iI][vV][eE]|[bB][oO][uU][nN][dD][aA][rR][yY]|[bB][oO][uU][nN][dD][aA][rR][iI][eE][sS]'
+- name: order
+  type: regex
+  pattern: '[oO][rR][dD][eE][rR]|[dD][eE][tT][eE][rR][mM][iI][nN]'

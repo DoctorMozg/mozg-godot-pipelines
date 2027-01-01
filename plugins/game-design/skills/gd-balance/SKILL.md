@@ -1,6 +1,6 @@
 ---
 name: gd-balance
-description: Sets and tunes a game's balance numbers in one sourced store, with copies drift-checked and effects simulated. Use when numbers need choosing or the run length or a resource misses its target. Not for reference research (use gd-research).
+description: Tunes canonical balance values and synchronizes stale game configs and documentation. Use when setting rewards, checking balance drift or copying approved numbers. Not for explaining coupled rules or cohort effects (use gd-systems).
 argument-hint: '[goal such as 7-8 h or a number id]'
 ---
 
@@ -38,7 +38,7 @@ A goal ("7-8 hours", "oxygen runs out before E03"), a number id, or "initial qua
 
 ## Core Process
 
-1. Measure the current state, keeping both lines:
+1. Run `designkit validate --project P` first. With records only, stop at validation. Use `sync` for all framed models. Skip simulation for numbers-only designs and copy-only requests. For combat and RTS use model outcomes in place of campaign duration. Use `gd-systems` to explain interactions before choosing a lever.
 
    ```bash
    designkit sync --project P
@@ -135,7 +135,7 @@ Inspect losses and policy means. The sweep picks an integer on training seeds an
 ## Verification
 
 - `designkit sync --project P` printed `"ok": true` with no drift after the last change.
-- Two `designkit simulate` lines with the same seed, before and after, are in the report with P50 against the band.
+- For simulated changes, compare the same seeds before and after. Report unsupported evidence. Judge P50 against the duration band only for campaigns.
 - Each changed balance file has a new `date` and a `source` that explains the value.
 
 ## Error Handling

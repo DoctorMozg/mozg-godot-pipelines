@@ -22,12 +22,13 @@ argument-hint: '[focus such as endings or pacing; default: everything]'
 
 ## Overview
 
-"Is the design finished?" is answered by evidence, not by the agent that wrote the design. This skill runs every `designkit` check, then hands a fixed sheet of judgement questions to one fresh reader that has not seen the drafting, and reports a verdict with each gap tied to a command line or a file and line. The checks cover schema and reference errors, unreachable nodes and dead ends, depth and pacing per playstyle, simulated run duration against `targets.run_hours`, stale copies of balance numbers, and contracts still `OPEN`. The reader covers what no command can: owner documents that contradict decisions, superseded values still quoted, and features with no contract.
+"Is the design finished?" is answered by evidence, not by the agent that wrote the design. This skill runs the applicable `designkit` checks, then hands a fixed sheet of judgement questions to one fresh reader that has not seen the drafting, and reports a verdict with each gap tied to a command line or a file and line. The checks cover schema and reference errors, unreachable nodes and dead ends, depth and pacing per playstyle, simulated run duration against `targets.run_hours`, stale copies of balance numbers, and contracts still `OPEN`. The reader covers what no command can: owner documents that contradict decisions, superseded values still quoted, and features with no contract.
 
 ## When to Use
 
 The owner asks whether the design is complete, what it lacks or whether it is consistent, before a milestone or handoff wave, or after a batch of decisions changed rules.
 
+- A verdict and proposed GDD changes for a new feature belong to `gd-discuss`.
 - One contradiction between two named documents: use `gd-canon`.
 - Answering the gaps the review finds: use `gd-interview` and `gd-contracts`.
 
@@ -37,7 +38,11 @@ A focus (a topic, "pacing", "endings") or nothing for the whole design. The proj
 
 ## Core Process
 
-1. Run the checks in order and keep each JSON line:
+1. Start with validation. Use its `model` and the project files to determine coverage. On errors stop and report them. Keep the JSON for each supported check below.
+
+   - Campaign supports the full sequence. Reserve graph analysis, rendering and ending duration bands for this model.
+   - Combat and RTS support simulation and sync. Report their own outcome metrics, including matchups or population limits.
+   - Numbers supports validation and sync. Records without a design frame support validation alone. State which evidence is unavailable and why.
 
    ```bash
    designkit validate --project P
@@ -75,7 +80,7 @@ A focus (a topic, "pacing", "endings") or nothing for the whole design. The proj
 
 1. Merge the reader's items with the command findings. Drop an item whose quote is not in the file it names.
 
-1. Give the verdict: `complete` when every check is ok, the simulated P50 of each judged ending sits in the target band and the sheet is empty; otherwise `gaps`, with the count per kind.
+1. Report the review scope and coverage first. Give `complete` only if applicable checks pass, judged campaign endings meet their targets and the sheet is empty. Otherwise give `gaps` and counts. An unchecked sheet blocks completeness.
 
 1. Report the findings grouped and ranked, blocking first:
 
@@ -104,20 +109,20 @@ A focus (a topic, "pacing", "endings") or nothing for the whole design. The proj
 
 ## Red Flags
 
-- A verdict of `complete` with any command line `"ok": false`, or without a simulate line.
+- A verdict of `complete` with any command line `"ok": false`, or without an applicable simulation.
 - A review written by the same context that drafted the design, with no fresh reader.
 - A sheet item without a file and line, or a quote not found in its file.
 - Design files changed during the review.
 
 ## Verification
 
-- The report shows the four command lines with their `ok` values and finding counts.
+- The report shows applicable commands, their `ok` values, finding counts and unsupported checks.
 - The fresh reader's JSON was received, and every kept item's quote was found in its file.
 - `git status` shows no change under `design/` or the owner documents from the review.
 
 ## Error Handling
 
 - **`"reason": "invalid"`** from analyze, simulate or sync: report the validate errors as blocking and stop the remaining checks.
-- **No `targets.run_hours`**: report duration as unjudged and suggest the owner set a band through `gd-interview`.
+- **Campaign without `targets.run_hours`**: report duration as unjudged and suggest the owner set a band through `gd-interview`.
 - **The reader returns no JSON or edits a file**: discard its output, revert nothing it did without asking, and run one new reader; report the sheet as unchecked if that fails too.
-- **No `design/` folder**: there is nothing to review; say so and offer `gd-interview` to start the design.
+- **No `design/` folder**: report missing record coverage. Review available GDD prose for contradictions and gaps within scope. Offer `gd-interview` for missing decisions.

@@ -26,6 +26,8 @@ A contract at `design/contracts/<id>.json` lists what code needs to know about o
 
 ## When to Use
 
+For an undecided feature, use `gd-discuss` first. Carry approved loop, recovery and feedback requirements into existing fields. Preserve unresolved owner choices as `OPEN`.
+
 A feature is designed enough to describe for code, someone asks whether a feature can be built, or a coder needs the exact rules of a feature.
 
 - Getting answers for `OPEN` fields: use `gd-interview`.

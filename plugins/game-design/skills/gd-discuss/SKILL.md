@@ -1,6 +1,6 @@
 ---
 name: gd-discuss
-description: Challenges a gameplay proposal and drafts a GDD change and verified implementation plan. Use when deciding whether to build or change a feature. Not for a design-wide audit (use gd-review).
+description: Reviews a proposed mechanic, challenges a rule change and drafts GDD wording plus an implementation plan. Use when judging a new feature, including a revive or changed defeat rule. Not for a full design audit (use gd-review).
 argument-hint: '[feature proposal or intended rule change]'
 ---
 

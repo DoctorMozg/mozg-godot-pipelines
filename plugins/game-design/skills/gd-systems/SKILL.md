@@ -1,6 +1,6 @@
 ---
 name: gd-systems
-description: Explains coupled economy, progression and combat rules before tuning. Use when feedback, caps or matchups drive an outcome. Not for tuning or syncing approved values (use gd-balance).
+description: Explains game economy feedback, progression and combat matchups. Use when analyzing snowballing, caps, cohort bias, failed entrants or win rates across milestones. Not for syncing approved values (use gd-balance).
 argument-hint: '[resource coupling, progression problem or matchup]'
 ---
 

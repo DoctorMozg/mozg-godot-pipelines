@@ -46,7 +46,7 @@ Describe what changes when the player repeats an action or decides again. Connec
 
 1. Separate moment-to-moment practice, session commitments and progression that persists across sessions.
 
-1. For execution, state the skill practiced, the cue the player acts on and how a mistake can change the next attempt.
+1. For execution, specify the timing or anticipation being practiced, the cue the player acts on and how a mistake can change the next attempt.
 
 1. For strategic choice, show what each branch gives up. Identify irreversible choices and the signal that precedes commitment.
 

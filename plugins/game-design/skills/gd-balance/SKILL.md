@@ -1,6 +1,6 @@
 ---
 name: gd-balance
-description: Tunes canonical balance values and synchronizes stale game configs and documentation. Use when setting rewards, checking balance drift or copying approved numbers. Not for explaining coupled rules or cohort effects (use gd-systems).
+description: Synchronizes approved balance numbers with stale game configs and tunes sourced values. Use when setting a reward or fixing drift in a cap, cost or other binding. Not for explaining an observed outcome (use gd-systems).
 argument-hint: '[goal such as 7-8 h or a number id]'
 ---
 
@@ -82,6 +82,8 @@ A goal ("7-8 hours", "oxygen runs out before E03"), a number id, or "initial qua
    ```
 
 ## Techniques
+
+For approved copy repairs, locate the binding and compare the canonical value, units and stale target. If the project is unavailable, report the missing inputs and proposed sync check.
 
 For an independent design review, use `godot-review --focus gameplay,balance,player-experience` in godot-studio. Provide the intended incentives and paired observations. Ask which penalties help a policy, which buttons have the same outcome and which strategies become mandatory after the opening. Check the losing seeds in the game before changing a rule.
 

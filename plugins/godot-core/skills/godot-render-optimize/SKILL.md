@@ -1,6 +1,6 @@
 ---
 name: godot-render-optimize
-description: Reduces measured overdraw, submission cost and visibility waste. Use when optimizing a confirmed rendering bottleneck and verifying visual parity. Not for profiling an unchanged shader (use godot-optimize).
+description: Optimizes draw calls, transparency and visibility for a measured bottleneck. Use when reducing rendering work under a visual parity constraint. Not for stutter diagnosis or GPU profiling plans (use godot-optimize).
 argument-hint: '[rendering symptom, camera route and target device]'
 ---
 
@@ -93,6 +93,8 @@ Record device and driver, renderer, build and revision, render scale, window siz
 1. Reject missing cues and invalid workloads. Label overlapping samples inconclusive. Keep a faster change only if it meets the visual contract and the original budget.
 
 ## Techniques
+
+Begin with the measured limiting pass and the invariant the change might break. If the task is diagnosis only, return the existing profiling plan owner.
 
 - Pair the same seed and scene population with camera bookmarks and a stable action sequence.
 - A gameplay hash can match even when the image is black. Use a separate visual assertion.

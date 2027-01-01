@@ -84,6 +84,8 @@ Evaluate a specific change before committing the game to it. Return a recommenda
 
 ## Techniques
 
+Include a **Decision conflicts** line in the verdict. Cite each binding rule the proposal changes and identify the supersession needed. For an unverified owner summary, distinguish the stated conflict from what can be checked on disk.
+
 - Lead with verdict, strongest objection, confidence and the decisive unknown.
 - Include alternatives, proposed GDD wording and related records even for a small feature.
 - Give a staged implementation plan or the narrower reconsideration plan appropriate to a decline.

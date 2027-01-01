@@ -84,6 +84,8 @@ Turn a design uncertainty into an observable task and a decision rule. Work in p
 
 ## Techniques
 
+Use **Neutral task** for the exact words heard by a participant. In the observation sheet, put **Observed**, **Reported** and **Contradictions** side by side so later testimony cannot overwrite the first attempt.
+
 - Plan mode returns task, start conditions, observation fields and decision rule.
 - Interpretation mode returns first failure, evidence, contradictions, smallest next change and an open question.
 - Comparison mode returns matched outcomes and which difference could justify retaining the revision.

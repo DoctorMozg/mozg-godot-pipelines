@@ -93,6 +93,8 @@ A focus (a topic, "pacing", "endings") or nothing for the whole design. The proj
 
 ## Techniques
 
+Begin with a **Review scope** line listing requested areas, available documents and exclusions. If no GDD is available, identify the missing inputs and leave completeness unjudged.
+
 - Use the duration line for the target: `targets.run_hours` judges only ending kinds listed in `kinds`, so an early test ending does not fail the band.
 - `designkit render --project P --out <folder>` draws the graph and charts; the owner reviews them in the hub when pacing is the question.
 - `playstyles` in `analyze.json` gives each playstyle's `deepest` step, where its own content ends; a short tail there is the gap the owner otherwise finds by playing.

@@ -84,6 +84,8 @@ Describe what changes when the player repeats an action or decides again. Connec
 
 ## Techniques
 
+Name each fixed policy in the comparison table using the player verb, such as “always fight” or “always extract”. Include waiting and a state-aware policy. For execution practice, specify which timing changes the player learns to anticipate.
+
 - Fit moment, session, progression, loss and recovery into a one-page brief.
 - Use contrasting start states to show which policy the design rewards.
 - Name the specific failure that causes each variant to be retained or revised.

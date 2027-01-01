@@ -1,6 +1,6 @@
 ---
 name: gd-systems
-description: Explains game economy feedback, progression and combat matchups. Use when analyzing snowballing, caps, cohort bias, failed entrants or win rates across milestones. Not for syncing approved values (use gd-balance).
+description: Analyzes game economies, feedback and progression. Use when explaining snowballing, combat matchups, win rates distorted by excluded losses, or milestone cohort bias. Not for changing approved numbers (use gd-balance).
 argument-hint: '[resource coupling, progression problem or matchup]'
 ---
 
@@ -81,6 +81,8 @@ Trace the interactions that make a policy succeed or fail. Produce a resource le
 1. Keep alternatives and proposed values in the working brief until authorized.
 
 ## Techniques
+
+When comparing win rates, lead with a table of all entrants, milestone arrivals and completed losses for each matchup. Name the denominator and the held-out check before proposing any tuning.
 
 - Show a compact ledger and feedback trace before the recommendation.
 - Present progression and matchup strata beside the combined outcome.

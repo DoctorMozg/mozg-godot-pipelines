@@ -20,6 +20,7 @@ var _scene: Node
 func _ready() -> void:
 	registry = preload("registry.gd").new()
 	registry.name = "Registry"
+	registry.standard_ids = SCHEMAS.keys()
 	add_child(registry)
 	var folder: String = get_script().resource_path.get_base_dir()
 	for component: String in COMPONENTS:

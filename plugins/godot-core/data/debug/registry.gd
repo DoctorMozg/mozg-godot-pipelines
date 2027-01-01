@@ -9,6 +9,7 @@ const NEEDS := {
 	"time": ["Time"], "state": ["state.snapshot"], "balance": ["balance.list", "balance.set"],
 	"stress": ["stress.set"], "reports": ["Evidence"], "audio": ["AudioPreview"]
 }
+var standard_ids: Array = []
 var _actions: Dictionary = {}
 var _context: Dictionary = {}
 
@@ -103,7 +104,7 @@ func _failure(code: String) -> Dictionary:
 
 func run(id: StringName, args: Dictionary) -> Dictionary:
 	if not _actions.has(id):
-		return _failure("unknown_action")
+		return _failure("not_provided" if id in standard_ids else "unknown_action")
 	if not has_action(id):
 		return _failure("stale_action")
 	var action: Dictionary = _actions[id]

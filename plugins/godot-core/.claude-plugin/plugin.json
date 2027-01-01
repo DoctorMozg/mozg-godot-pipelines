@@ -1,6 +1,6 @@
 {
   "name": "godot-core",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Godot project guidance, log-judged checks, in-game play reports, C# simulation and rendering optimization, shader authoring and test automation",
   "author": {
     "name": "Stanislav Gonorovskii",

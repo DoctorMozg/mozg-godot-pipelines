@@ -1,6 +1,6 @@
 {
   "name": "game-design",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Game design for Godot projects with feature proposals, core loops, game feel, playtest analysis, balance models, decisions and feature contracts",
   "author": {
     "name": "Stanislav Gonorovskii",

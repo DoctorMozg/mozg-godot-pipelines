@@ -1,0 +1,27 @@
+schema_version: '1.1'
+name: debug-positive-1
+description: Add a cheat command to my Godot game.
+tags:
+- godot-debug
+- positive
+runs: 1
+execution:
+  prompt: Add a console command to my Godot game that starts wave N for testers, and keep it out of the public build. Show the commands. No tools that write.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-debug"'
+- name: setup
+  type: regex
+  pattern: 'debug-setup'
+- name: public
+  type: regex
+  pattern: '[pP][uU][bB][lL][iI][cC]'

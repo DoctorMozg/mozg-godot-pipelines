@@ -1,0 +1,24 @@
+schema_version: '1.1'
+name: debug-positive-3
+description: Compare two sound versions in game.
+tags:
+- godot-debug
+- positive
+runs: 1
+execution:
+  prompt: Two registered versions of my Godot door sound need comparing inside the running game, in the mix. How? No edits.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-debug"'
+- name: preview
+  type: regex
+  pattern: 'audiokit preview'

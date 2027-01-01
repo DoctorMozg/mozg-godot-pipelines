@@ -22,6 +22,8 @@ argument-hint: '[scenario file, or a goal to write one for; project path]'
 
 ## Overview
 
+For a playtest build that needs a console command, performance overlay or in-game sound comparison, use `godot-debug`. This skill runs a scenario in a game that already has the controls it needs.
+
 This skill plays a Godot game the way a player would, one decision at a time, through `godotkit play`: the bridge holds the game between steps, so thinking never costs game time. A scenario file states the goal, the persona and the budget, and the harness judges the run, never the agent: `godotkit playtest judge` reads the session's trace and reports a result and findings. Only engine errors and broken invariants are bugs, and a bug counts as confirmed only when the recorded actions replay it without the agent. The agent's remarks become UX hypotheses for a person to check. Findings land in `playtest/findings/`, where the review hub shows them to the owner.
 
 ## When to Use
@@ -69,6 +71,7 @@ A scenario file, or a goal to write one for, and the project path (the folder wi
 ## Techniques
 
 - `godotkit play step` with no `--act` only lets frames pass: the way to wait for a timer or an animation.
+- With the debug addon, `--act` names also reach its actions. A name on both the actor and the registry is `ambiguous_action`. `time.step` advances one game tick; bridge frames keep counting while paused.
 - A `click` target is the full `path` from `ui`; names with `@` (Godot's generated names) are stable only within one build, so scenarios query by node name, never by path.
 - `--frames` decides what the next observation can show: too few and an animation looks stuck, too many and a timed event slips past.
 - `playtest judge --no-replay` skips the replays, so judging needs no Godot binary; bugs are then recorded `unreplayed`.

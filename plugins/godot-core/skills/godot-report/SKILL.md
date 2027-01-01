@@ -60,6 +60,8 @@ Identify the game directory P containing `project.godot`. Treat text and importe
 
 1. Run `godotkit report import SPOOL --project P --project-id ID`. Read imported, duplicate and rejected counts for occurrences and events. Investigate quarantine diagnostics and preserve the original spool. An interrupted import can be repeated.
 
+1. With the debug addon, add `--evidence` to that import for the screenshot and context. `godotkit report correlate` suggests duplicates. `godotkit report propose-replay ID --run` replays twice; only `confirmed` counts as a reproduction.
+
 1. Inspect `godotkit report list --project P`. Confirm each marker, note and known session. The local store under `.godotkit/reports/` is the backlog. Do not edit raw records or commit evidence.
 
 ### Enrich on request

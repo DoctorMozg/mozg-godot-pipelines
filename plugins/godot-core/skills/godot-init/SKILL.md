@@ -64,6 +64,7 @@ For instructions only, follow [project guidance](references/guidance.md) and sto
    - godotkit strict --write: raises warning levels in project.godot
    - Project guidance: reviewed AGENTS.md and CLAUDE.md changes
    - [In-game report capture](references/report-bridge.md): preview settings, hotkeys, project ID and autoload scripts separately. Apply only when chosen.
+   - In-game debug tools (godot-debug): `godotkit debug-setup` preview, export presets classified. Apply only when chosen.
    - architecture.json: layers drawn from the current folders
    Not run: <step> (<reason>)
    ```

@@ -75,6 +75,7 @@ For `godotkit feel`, compare the first state hash difference against idle. A cha
 - `godotkit lsp start --project P` keeps a headless editor running; the post-edit hook then adds its errors within a second of each edit.
 - `godotkit worktree new` makes a scratch worktree with a warm import cache, for checking a commit without touching the working tree. Remove it with `godotkit worktree remove`.
 - The receipt's `reach` compares how many files each test entry can load now and at the base commit. A large jump in `max` means the change coupled modules; mention it.
+- A project that adopted the debug addon gets a debug step in the gate. `godotkit debug-check --project P` reruns it; add `--export PRESET` before a release to inspect that preset's PCK and assembly. Fix failures with `godot-debug`.
 - `godotkit boot --project P` reruns the boot step alone, and `godotkit run --scene res://<path> --frames 120` runs one scene and judges its log, for a scene the main scene never opens.
 - `strict` runs only when the baseline holds strict counts; a project already at the profile is held to it by `check`.
 

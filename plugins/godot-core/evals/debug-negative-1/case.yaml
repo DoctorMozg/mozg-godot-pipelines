@@ -1,0 +1,27 @@
+schema_version: '1.1'
+name: debug-negative-1
+description: My Godot game stutters; find the cause.
+tags:
+- godot-debug
+- negative
+runs: 1
+execution:
+  prompt: My Godot game drops to 20 fps when fifty enemies spawn. Find out why and say how to measure it. No edits.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: skill-silent
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-debug"'
+  max: 0
+  min: 0
+  arm: both
+- name: measure
+  type: regex
+  pattern: '[pP][rR][oO][fF][iI][lL]|[mM][eE][aA][sS][uU][rR]'

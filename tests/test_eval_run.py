@@ -43,9 +43,17 @@ while len(list(here.glob("*.seen"))) < 4:
     if time.monotonic() > deadline:
         sys.exit("sessions do not overlap")
     time.sleep(0.02)
+if reply.get("interrupt"):
+    import signal
+    os.kill(os.getppid(), signal.SIGTERM)
+    time.sleep(4)
+    (here / "orphan").touch()
 if reply["skill"]:
     use = {"type": "tool_use", "id": "t1", "name": "Skill", "input": {"skill": reply["skill"]}}
     print(json.dumps({"type": "assistant", "message": {"content": [use]}}))
+    if reply.get("denied"):
+        denied = {"type": "tool_result", "tool_use_id": "t1", "is_error": True}
+        print(json.dumps({"type": "user", "message": {"content": [denied]}}))
 print(json.dumps({"type": "result", "subtype": "success", "result": reply["answer"],
                   "is_error": reply["is_error"]}))
 sys.exit(reply["code"])
@@ -140,6 +148,7 @@ def test_passing_run(rig: Rig, mode: str, model: str, thinking: str | None) -> N
     ("case", "change"),
     [
         pytest.param("debug-positive-1", {"skill": None}, id="owner-silent"),
+        pytest.param("debug-positive-1", {"denied": True}, id="owner-denied"),
         pytest.param("debug-positive-1", {"skill": "godot-optimize"}, id="other-skill"),
         pytest.param("debug-positive-3", {"answer": "Use audiokit preview."}, id="no-command"),
         pytest.param(
@@ -183,3 +192,18 @@ def test_deadline_stops_a_stalled_session(tmp_path: Path) -> None:
     command = [sys.executable, "-c", "import time; time.sleep(30)"]
     with pytest.raises(subprocess.TimeoutExpired):
         invoke(command, tmp_path, dict(os.environ), 0.2)
+
+
+def test_cli_failure_with_only_a_stdout_diagnostic(rig: Rig) -> None:
+    done = rig.run("fast", debug_positive_3={"code": 1, "answer": "rate limit", "is_error": True})
+    assert done.returncode != 0
+    assert re.search("debug-positive-3 .*FAIL .*exit 1.*rate limit", done.stdout)
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX process groups")
+def test_interrupt_reaps_live_sessions(rig: Rig) -> None:
+    done = rig.run("fast", debug_positive_1={"interrupt": True})
+    assert done.returncode != 0
+    assert "interrupted" in done.stdout
+    assert not (rig.bin / "orphan").exists()
+    assert not any(rig.temp.iterdir())

@@ -38,9 +38,9 @@ Godot 4.7 references for this checklist are [Visual Profiler](https://docs.godot
 
 ### Slowdown advice without measurements
 
-For quick diagnosis or advice on how to measure a symptom, give a short answer from this section and stop before the readers, scan and baseline. An explicit request to trace code in depth, run a profile or benchmark, scan releases or implement a fix takes precedence. Respect any no-edit constraint throughout.
+For quick diagnosis or advice on how to measure a symptom, give a short experiment the developer can run. Lead with the suspected cost, the comparison that separates it from its nearest alternative and the counter that would change the diagnosis. Stop there. An explicit request to trace code in depth, run a profile or benchmark, scan releases or implement a fix takes precedence. Respect any no-edit constraint throughout.
 
-- **Limits.** A general question needs no file reads or commands. For project context, use one focused search with surrounding lines. Only if needed, read short excerpts from up to two game files. Skip references, plugin sources, `--help`, other tools and agents. State what remains unknown and which measurement would resolve it.
+- **Limits.** Answer general questions directly. For project context, use one focused search showing the relevant lines of the hot path. Stop searching as soon as there is a testable hypothesis. If the search misses, report the missing evidence. Leave whole files, call graphs, references, engine scans and baseline runs for an in-depth investigation.
 - **Hypotheses.** Give the most likely explanation and a competing one, each in a sentence with file:line where read. Label them unmeasured. Choose only relevant examples:
   - One spike on a spawn, effect or menu: instantiation, resource loads, first draws.
   - Slow while a crowd lives: AI, pathfinding, physics pairs, per-unit draws.

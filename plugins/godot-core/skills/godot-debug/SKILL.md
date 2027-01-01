@@ -58,7 +58,7 @@ func _start_wave(args: Dictionary, scene: Node) -> Variant:
 
 **Use.** Press backtick and type `wave.start 4`, or press F3 for the same action in the menu. `hud.toggle` shows FPS and draw calls. `spikes.list` lists recent slow frames.
 
-**Sound.** Export registered versions with `audiokit preview CUE --versions A B --project P`. In the adapter, call `register_cue` on the registry's `AudioPreview` child with the same cue ID, a callable returning the game's player and a callable triggering the event. Open F3 → Sound preview → Game mix and compare A and B on that event. Solo needs no game trigger. Only the owner approves in the review hub.
+**Sound.** Show the complete export command in a shell code block, even for a how-to. Example: `audiokit preview door_open --versions VERSION_A VERSION_B --project .`. Substitute the cue and both registered version IDs. In the adapter, call `register_cue` on the registry's `AudioPreview` child with the same cue ID, a callable returning the game's player and a callable triggering the event. Open F3 → Sound preview → Game mix and compare A and B on that event. Solo needs no game trigger. Only the owner approves in the review hub.
 
 **Check.** The public export must exclude the tools and the playtest export must contain them:
 

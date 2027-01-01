@@ -53,6 +53,11 @@ class Source:
     entry: dict[str, Json]
 
 
+def check_versions(first: str, second: str) -> None:
+    if first == second:
+        raise RecordsError(f"A and B are the same version, {first}")
+
+
 class Preview:
     """Builds the bundle; the registry is only read and no decision is written."""
 
@@ -67,8 +72,7 @@ class Preview:
         if not isinstance(asset, str):
             raise RecordsError(f"cue {request.cue} has no asset; run audiokit register first")
         first, second = request.versions
-        if first == second:
-            raise RecordsError(f"A and B are the same version, {first}")
+        check_versions(first, second)
         records = {"A": self._record(asset, first), "B": self._record(asset, second)}
         current = self._current(asset, request.versions)
         self.warnings = []

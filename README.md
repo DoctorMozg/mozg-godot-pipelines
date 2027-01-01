@@ -188,3 +188,23 @@ The native crowd test measures wall time, including presentation. Run it on an i
 ```bash
 DISPLAY=:0 VK_DRIVER_FILES=/usr/share/vulkan/icd.d/radeon_icd.json make test-godot
 ```
+
+### Evaluate the Godot debug skills
+
+Run from the repository root with the development environment active.
+
+```bash
+make eval-offline   # edit loop, no Claude login
+make eval-fast      # milestone, billed
+make eval-full      # release, billed
+```
+
+The offline check tests the skill examples, guidance, routing hook and command validation. The live runs use the logged-in Claude CLI. Each starts four concurrent sessions in separate temporary copies of the RTS testbed with generated project guidance. The cases cover a tester command, the performance HUD, in-game sound previews and diagnosing a slowdown.
+
+Both levels use the same case prompts, tools, graders and 240-second limit per session. Fast selects Opus 4.6 with extended thinking off. Full selects Opus 5.6. These settings apply only to child processes. Keep the full run for release checks because a faster model can give a different answer.
+
+The runner parses suggested kit arguments without executing the answer. For example, a HUD setup needs an action the game owns, such as `--require wave.start --require tool:hud`. A setup with only `--require tool:hud` fails with `missing_game_action`. Argument checks cannot confirm that a given game implements an action, has a preset, or registered a cue.
+
+Local SGO-639 measurements on 2027-01-02 put the offline check at 0.79 seconds and the fast run at 51.1 seconds for all four cases. Aim for under 5 seconds offline and under 60 seconds for a milestone. An earlier fast run passed three cases. Its sound answer matched the keyword grader, but the checker found no complete preview command. The skill now asks for the full example. The checks allow placeholders for version IDs and require explicit game actions because they do not read a supplied project path.
+
+Run the paid profiles separately when timing them. The same day's release check passed all four in 199.5 seconds on its own. Two earlier runs alongside other sessions hit the 240-second limit on slowdown diagnosis. The runner reports a timeout as a failure and does not retry it.

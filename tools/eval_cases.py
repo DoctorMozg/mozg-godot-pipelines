@@ -75,19 +75,47 @@ def load_cases() -> list[Case]:
     return cases
 
 
+def failure_reason(stream: str) -> str:
+    """Claude can report failures in a result event with empty stderr."""
+    for line in reversed(stream.splitlines()):
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(event, dict) and event.get("type") == "result":
+            if event.get("is_error") or event.get("subtype") != "success":
+                detail = event.get("errors") or event.get("result") or event.get("subtype")
+                return " ".join(str(detail).split())[:300]
+            break
+    return ""
+
+
 def grade(case: Case, stream: str) -> list[str]:
     """Failures of one session; a broken stream is a failure of its case, not a crash."""
     try:
         events = [json.loads(line) for line in stream.splitlines() if line.strip()]
         blocks = [b for e in events if e["type"] == "assistant" for b in e["message"]["content"]]
         uses = [b for b in blocks if b["type"] == "tool_use"]
-        skills = [json.dumps(use["input"]) for use in uses if use["name"] == "Skill"]
+        denied = {
+            block["tool_use_id"]
+            for event in events
+            if event["type"] == "user"
+            for block in event["message"]["content"]
+            if isinstance(block, dict)
+            and block.get("type") == "tool_result"
+            and block.get("is_error")
+        }
+        skills = [
+            (json.dumps(use["input"]), use.get("id") in denied)
+            for use in uses
+            if use["name"] == "Skill"
+        ]
         result: dict[str, object] = next((e for e in reversed(events) if e["type"] == "result"), {})
     except (KeyError, TypeError, ValueError) as error:
         return [f"malformed stream: {error!r}"]
     answer = result.get("result")
     if result.get("subtype") != "success" or result.get("is_error") is not False:
-        return [f"missing or unsuccessful result ({result.get('subtype')})"]
+        return [failure_reason(stream) or "missing result"]
     if not isinstance(answer, str) or not answer.strip():
         return ["empty or invalid answer"]
     failures = command_errors(answer, REQUIRED[case.name])
@@ -95,7 +123,11 @@ def grade(case: Case, stream: str) -> list[str]:
         if grader["type"] == "regex":
             passed = bool(re.search(grader["pattern"], answer))
         else:
-            count = sum(bool(re.search(grader["input_match"], skill)) for skill in skills)
+            count = sum(
+                bool(re.search(grader["input_match"], skill))
+                for skill, failed in skills
+                if not failed or grader.get("min") == 0
+            )
             passed = grader.get("min", 1) <= count <= grader.get("max", count)
         if not passed:
             failures.append(f"grader {grader['name']}")

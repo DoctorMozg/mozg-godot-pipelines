@@ -11,8 +11,10 @@ from pathlib import PurePosixPath
 from typing import NoReturn
 
 from audiokit import cli as audiokit_cli
+from audiokit.preview import check_versions
 from godotkit import cli as godotkit_cli
 from godotkit.debug_config import checked_required
+from godotkit.debug_setup import check_preset_roles
 
 KITS = {
     "godotkit": (godotkit_cli._parser, ("debug-setup", "debug-check")),
@@ -55,7 +57,7 @@ def _snippets(answer: str) -> Iterator[tuple[str, bool]]:
     yield from ((span[2].replace("\n", " "), True) for span in _SPAN.finditer(text))
     for line in _SPAN.sub(" ", text).split("\n"):
         if _BARE.match(line):
-            yield re.sub(rf"^{_ITEM}", "", line), True
+            yield re.sub(rf"^{_ITEM}", "", line), False
 
 
 def _invocations(line: str) -> Iterator[tuple[str, list[str]]]:
@@ -78,11 +80,9 @@ def _check(kit: str, words: list[str]) -> str:
     args = KITS[kit][0](_Parser).parse_args(words)
     if args.command == "debug-setup":
         checked_required(args.require or [])
-        named = [*args.public_preset, *args.playtest_preset]
-        if len(set(named)) < len(named):
-            raise ValueError(f"a preset is named twice: {named}")
-    if args.command == "preview" and len(set(args.versions)) < 2:
-        raise ValueError(f"A and B are the same version, {args.versions[0]}")
+        check_preset_roles([*args.public_preset, *args.playtest_preset])
+    if args.command == "preview":
+        check_versions(*args.versions)
     return str(args.command)
 
 
@@ -92,16 +92,26 @@ def command_errors(answer: str, required: str | None) -> list[str]:
         raise ValueError(f"required must be one of {COMMANDS}, got {required!r}")
     errors: list[str] = []
     valid: set[str] = set()
+    references: set[str] = set()
     for line, mentions in _snippets(answer):
         if not _SHOWN.search(line):
             continue
         try:
             for kit, words in _invocations(line):
                 named = [word for word in words if word in KITS[kit][1]]
-                if named and not (mentions and len(words) == 1):
-                    valid.add(_check(kit, words))
+                if not named or (mentions and len(words) == 1):
+                    continue
+                if mentions and (
+                    words == ["debug-setup", "--apply"]
+                    or (len(words) == 2 and words[0] == "preview" and not words[1].startswith("-"))
+                ):
+                    references.add(words[0])
+                    continue
+                valid.add(_check(kit, words))
         except ValueError as error:
             errors.append(f"{line.strip()}: {error}")
-    if required is not None and required not in valid:
-        errors.append(f"no valid {required} command is shown")
+    if required is not None:
+        references.add(required)
+    for missing in sorted(references - valid):
+        errors.append(f"no valid {missing} command is shown")
     return errors

@@ -22,6 +22,16 @@ def fenced(command: str) -> str:
     [
         pytest.param(fenced(GAME), "debug-setup", id="fenced"),
         pytest.param(
+            fenced(GAME) + "After approval repeat with `godotkit debug-setup --apply`.",
+            "debug-setup",
+            id="apply-reference",
+        ),
+        pytest.param(
+            "For `audiokit preview door_open` use this:\n" + fenced(PREVIEW),
+            "preview",
+            id="cue-reference",
+        ),
+        pytest.param(
             fenced(GAME.replace(" --", " \\\n  --") + " --require tool:hud"),
             "debug-setup",
             id="multiline",
@@ -51,6 +61,12 @@ def test_valid_commands_pass(answer: str, required: str | None) -> None:
         pytest.param(fenced("godotkit debug-setup --help"), "debug-setup", id="help-only"),
         pytest.param("Use `debug-setup` for that.", "debug-setup", id="name-only"),
         pytest.param(fenced(GAME), "preview", id="other-command"),
+        pytest.param("`godotkit debug-setup --apply`", "debug-setup", id="just-apply"),
+        pytest.param("`audiokit preview door_open`", "preview", id="just-cue"),
+        pytest.param(
+            fenced(GAME + "\ngodotkit debug-setup --apply"), "debug-setup", id="bad-apply"
+        ),
+        pytest.param(fenced(PREVIEW) + "`audiokit preview --bad`", "preview", id="bad-flag"),
         pytest.param(fenced(f"{GAME} --hud"), None, id="bad-though-optional"),
     ],
 )

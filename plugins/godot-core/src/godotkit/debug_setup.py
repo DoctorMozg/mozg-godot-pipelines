@@ -220,6 +220,11 @@ def _kit_config(plan: Plan, kit: dict[str, object], names: list[str] | None) -> 
     return required
 
 
+def check_preset_roles(named: list[str]) -> None:
+    if twice := sorted({name for name in named if named.count(name) > 1}):
+        raise DebugError("preset_named_twice", f"each preset has one role, got twice: {twice}")
+
+
 def _presets(plan: Plan, args: argparse.Namespace, managed: bool) -> None:
     path = plan.root / "export_presets.cfg"
     text, newline = read_text(path) if path.is_file() else ("", "\n")
@@ -229,8 +234,7 @@ def _presets(plan: Plan, args: argparse.Namespace, managed: bool) -> None:
     existing = {preset.name for preset in presets}
     if unknown := sorted(set(named) - existing):
         raise DebugError("unknown_preset", f"no presets {unknown}; there are {sorted(existing)}")
-    if twice := sorted({name for name in named if named.count(name) > 1}):
-        raise DebugError("preset_named_twice", f"each preset has one role, got twice: {twice}")
+    check_preset_roles(named)
     if left := sorted(existing - set(named)):
         raise DebugError("unclassified_preset", f"name {left} as public or playtest")
     report = (plan.root / REPORT).is_file()

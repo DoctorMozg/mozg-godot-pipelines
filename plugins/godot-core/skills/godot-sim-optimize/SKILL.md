@@ -1,6 +1,7 @@
 ---
 name: godot-sim-optimize
 description: Optimizes measured tick costs and C# simulation allocations. Use when a known gameplay hotspot scales poorly or a faster build needs an equivalence check. Not for focused test watches (use godot-csharp).
+disallowed-tools: WebFetch, WebSearch, Agent(web-fetch)
 argument-hint: '[hotspot, workload, baseline and target]'
 ---
 
@@ -48,12 +49,13 @@ Collect the trigger, current profile, revision, authoritative state owner and pr
 
 ### Scan for engine improvements
 
-For project optimization, check available tools first. Launch the following independent read-only subagents alongside baseline work. Skip for a standalone explanation or test plan. Reuse findings on handoff only for the same revision, targets and workload.
+For a project scan start all applicable calls together in the first batch. Neither reader needs the other's result or the archive response. Skip this step for a standalone plan. Reuse results only for the same revision, workload and targets.
 
-- Give `godot-core:engine-usage` the project scope, `godotkit doctor` result, target builds and hotspot evidence. Ask for matching implementations and exceptions.
-- When web access is allowed and available, dispatch `godot-core:engine-releases` with public feature terms, target versions, SDK, renderer, platform and sanitized dated findings. Use background mode where supported. Request at most one official lookup for a missing decision-critical fact. Compare latest stable with supported builds. If dated evidence already excludes the feature, ask for a verdict from that evidence alone. Skip unrelated alternatives. Never delay a settled verdict for a pending freshness check. Mark any missing version evidence unknown.
+- Dispatch `godot-core:engine-usage` for matching implementations and exceptions. Give the project scope, hotspot and available doctor evidence.
+- Dispatch `godot-core:engine-releases` for a short independent compatibility verdict from the feature description, minimum target, renderer, SDK and already available dated references. Ask for evidence only. Do not hunt for more references or repeat the project scan.
+- With shell and network access, run `godotkit engine-release` once for missing stable status. Without it or on failure, report current stable unverified. Never retry with web tools or another reader.
 
-On Codex, give separate fresh readers `<plugin>/agents/engine-usage.md` and `<plugin>/agents/engine-releases.md` with the same tool restrictions. Offline, skip the release agent, use dated evidence already supplied and label freshness unknown. If delegation is unavailable, disclose the missing independent review and keep advice conditional.
+On Codex give separate fresh readers `<plugin>/agents/engine-usage.md` and `<plugin>/agents/engine-releases.md` with the same restrictions. Disclose unavailable checks. Combine the archive result and the readers' verdicts directly. Keep unknowns explicit.
 
 Join findings by behavior and target. Report file:line, proposed code change, versioned source and date, tradeoff and parity test. Separate usable now from upgrade-only and unsupported options. Never upgrade automatically. Compare engine calls with a batched transfer or a pure rules change. Keep engine dependencies out of the rules assembly. Check exact C# signatures against the pinned SDK and require matched tick outcomes, allocations and throughput.
 

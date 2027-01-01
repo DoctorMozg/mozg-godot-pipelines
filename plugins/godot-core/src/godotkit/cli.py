@@ -29,6 +29,7 @@ from godotkit.coretest import add_core_parser, core_test
 from godotkit.csharp import check_core, new_core
 from godotkit.diagnostics import add_diagnostics, diagnostics
 from godotkit.doctor import Doctor
+from godotkit.engine_release import DEADLINE, deadline, engine_release
 from godotkit.exercise import add_exercise, exercise
 from godotkit.guidance import guidance
 from godotkit.locate import GodotLocator, GodotNotFound
@@ -53,6 +54,11 @@ def _parser() -> argparse.ArgumentParser:
     guide.add_argument("--project", type=Path, default=Path.cwd())
     guide.add_argument("--separate", action="store_true")
     guide.add_argument("--apply", metavar="APPROVAL", help="apply exactly this preview")
+
+    release = commands.add_parser("engine-release", help="check the latest stable Godot release")
+    release.add_argument(
+        "--timeout", type=deadline, default=DEADLINE, help="shorten the lookup deadline in seconds"
+    )
 
     doctor = commands.add_parser("doctor", help="report Godot, optional tools, display and project")
     doctor.add_argument("--project", type=Path, default=Path.cwd())
@@ -263,6 +269,7 @@ def main(argv: Sequence[str]) -> int:
         emit(report)
         return EXIT_OK if report["ok"] else EXIT_SETUP
     file_commands = {
+        "engine-release": engine_release,
         "guidance": guidance,
         "benchmark": benchmark,
         "perf-diff": benchmark,

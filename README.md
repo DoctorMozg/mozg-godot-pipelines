@@ -114,6 +114,8 @@ Use [godot-optimize](plugins/godot-core/skills/godot-optimize/SKILL.md) to profi
 
 For project work, all three optimizers run independent [code](plugins/godot-core/agents/engine-usage.md) and [release](plugins/godot-core/agents/engine-releases.md) scans alongside profiling. The first locates equivalent implementations and exceptions. The second checks public API terms against official releases. The result separates changes supported by the game's engine, renderer and C# SDK from options that need an upgrade. A replacement still needs a matched benchmark and behavior check. Standalone test plans skip these scans.
 
+For a cold version check, `godotkit engine-release` reads only the [official release archive](https://godotengine.org/download/archive/). The default eight-second deadline covers the whole lookup, including DNS and response download (SGO-603, 2027-01-01). Use `--timeout` to shorten it. A failed lookup returns `ok: false` and `stable: null`. Continue with local evidence and report the missing version. Without shell access the optimizer uses supplied evidence and marks current release status unverified. The three optimization skills block direct web tools for the rest of the Claude Code turn because background searches can delay exit.
+
 ```bash
 godotkit new-core Outpost
 cd Outpost

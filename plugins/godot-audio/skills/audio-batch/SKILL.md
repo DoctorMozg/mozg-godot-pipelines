@@ -55,7 +55,7 @@ Cue ids or a kind, and the project path. Optional: a spend cap for the batch and
 
 1. **Read the measures.** Each registered version carries its peak, RMS, LUFS and true peak; compare them with `audio/policy.json`, and name any figure outside it to the owner. A clipped or silent file is named first; a retake rarely fixes a model that masters hot, so ask before paying again.
 
-1. **Hand over to the owner.** Candidates wait in the review hub (`assetkit hub build`, then `review-hub`), where the owner plays each, A/B against the previous version, and approves or sends back. After approval, `assetkit promote <asset> --to res://<cue file>` places a fal file; then `audio-cues` imports, loops and checks it.
+1. **Hand over to the owner.** Candidates wait in the review hub (`assetkit hub build`, then `review-hub`), where the owner plays each, A/B against the previous version, and approves or sends back. To hear two versions inside the running game first, `audiokit preview <cue> --versions <A> <B>` writes a bundle the debug menu plays (the `audio-cues` records reference has its rules); it records no decision. After approval, `assetkit promote <asset> --to res://<cue file>` places a fal file; then `audio-cues` imports, loops and checks it.
 
 1. **Report:**
 
@@ -102,4 +102,6 @@ Cue ids or a kind, and the project path. Optional: a spend cap for the batch and
 - **register `already registered`**: the same call or the same synth bytes were registered before; nothing to do.
 - **register `has no asset yet; pass --license`**: ask the owner for the license id.
 - **register `holds ... files, not audio`**: the cue's `asset` names a non-audio asset; fix the cue with `audio-cues`.
+- **preview `is not a version of`**: the candidate was never registered; `audiokit register` it, since the hub approves only registered versions.
+- **preview `was edited since it was made`**: the bundle folder holds other files; ask the owner before moving it aside.
 - **register `assetkit not found`**: enable godot-assets or set `ASSETKIT`.

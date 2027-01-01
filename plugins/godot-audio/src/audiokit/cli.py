@@ -17,6 +17,7 @@ from audiokit.ingest import Register, RegisterRequest
 from audiokit.kits import Kit, ToolFailed, ToolMissing
 from audiokit.loops import LoopCheck, write_loop
 from audiokit.policy import load_policy
+from audiokit.preview import Preview, PreviewRequest
 from audiokit.records import CueSheet, Finding, RecordsError
 from audiokit.synth import synthesize
 
@@ -72,6 +73,12 @@ def _parser() -> argparse.ArgumentParser:
         "loop", parents=[shared], help="write a cue's loop points into its files' .import"
     )
     loop.add_argument("cue")
+    preview = commands.add_parser(
+        "preview", parents=[shared], help="two registered versions of a cue, for A/B in the game"
+    )
+    preview.add_argument("cue")
+    preview.add_argument("--versions", nargs=2, required=True, metavar=("A", "B"))
+    preview.add_argument("--out", type=Path, help="folder for <cue>/; default debug/audio")
     return parser
 
 
@@ -102,6 +109,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 args.cue, args.ledger, args.request_id, args.file, args.prompt, args.license
             )
             emit({"cmd": "register", "ok": True, **Register(sheet, kit, tools).run(request)})
+            return EXIT_OK
+        if args.command == "preview":
+            kit = Kit("assetkit", "godot-assets", os.environ)
+            first, second = args.versions
+            wanted = PreviewRequest(args.cue, (first, second), args.out)
+            emit({"cmd": "preview", "ok": True, **Preview(sheet, kit, tools.ffprobe).run(wanted)})
             return EXIT_OK
         if args.command == "synth":
             rendered = synthesize(sheet, args.cue)

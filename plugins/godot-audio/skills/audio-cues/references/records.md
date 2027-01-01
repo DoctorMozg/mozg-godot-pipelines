@@ -73,6 +73,16 @@ Rules match by `fnmatch` glob, first match wins; a file no rule matches is check
 
 Exit codes: 0 ok, 1 problems found, 2 setup (a tool missing), 3 refused (records broken or a request unsafe).
 
+## Preview bundle: `debug/audio/<cue>/`
+
+`audiokit preview <cue> --versions <A> <B>` copies two registered versions of the cue's asset into one folder, for A/B listening through godot-core's debug addon. A relative `--out <folder>` counts from the project and gets `<folder>/<cue>/`; the addon reads `debug/audio/` on its own.
+
+- Each file is checked against the sha256 its version recorded and copied unchanged as `A/1.audio`, `A/2.audio` and so on. Godot has no importer for `.audio`, so a playtest export that includes `debug/*` ships the same bytes.
+- `manifest.json` follows `audio-preview/1`: cue, asset, bus, gain, loop, the current version, and per file its format, sha256 and loader settings. WAV settings are those of the cue file's `.import`, or Godot's defaults, with the cue's loop on top. Ogg and MP3 loop to their end, so `end_s` is only a warning.
+- Refused: one version given twice, a version of another asset, an unregistered or pruned one, a missing or changed file, and loop points past the end of a file.
+- A new run replaces the folder whole, but only while its files still match its manifest.
+- The registry is only read. The owner decides in the review hub, which accepts a decision on `current_version` alone.
+
 ## Godot 4.7.2 facts (measured 2026-11-15)
 
 - WAV `.import`: `force/8_bit`, `force/mono`, `force/max_rate`, `force/max_rate_hz=44100`, `edit/trim`, `edit/normalize`, `edit/loop_mode=0`, `edit/loop_begin=0`, `edit/loop_end=-1`, `compress/mode=2` (QOA is the default). Loop points are in frames.

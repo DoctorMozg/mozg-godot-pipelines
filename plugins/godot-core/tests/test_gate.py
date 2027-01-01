@@ -144,6 +144,7 @@ class TestGateCli:
             ("gdlint", "not_run"),
             ("arch", "not_applicable"),
             ("boot", "pass"),
+            ("debug", "not_applicable"),
             ("test", "not_applicable"),
             ("perf", "not_applicable"),
             ("feel", "not_applicable"),

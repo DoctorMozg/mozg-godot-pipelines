@@ -21,6 +21,8 @@ from godotkit import (
     cmd_play,
     cmd_playtest,
     cmd_report,
+    debug_check,
+    debug_setup,
     hooks,
 )
 from godotkit.benchmark import add_benchmarks, benchmark
@@ -130,6 +132,8 @@ def _parser() -> argparse.ArgumentParser:
     cmd_playtest.add_parser(commands)
     cmd_report.add_parser(commands)
     add_setup(commands)
+    debug_setup.add_setup(commands)
+    debug_check.add_check(commands)
     add_benchmarks(commands)
     add_diagnostics(commands)
     add_exercise(commands)
@@ -290,6 +294,8 @@ def main(argv: Sequence[str]) -> int:
         "receipt": cmd_gate.receipt_verify,
         "report": cmd_report.run,
         "report-setup": setup,
+        "debug-setup": debug_setup.setup,
+        "debug-check": debug_check.check,
     }
     if args.command in file_commands:
         return file_commands[args.command](args)

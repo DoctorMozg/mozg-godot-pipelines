@@ -11,6 +11,7 @@ from pathlib import Path
 from godotkit.arch import CONFIG_FILE
 from godotkit.baseline import Baseline
 from godotkit.cmd_files import LINT_SUFFIXES, arch_findings, lint_findings
+from godotkit.debug_check import DebugChecker
 from godotkit.depgraph import DependencyGraph
 from godotkit.external import ExternalLinters
 from godotkit.feel import FeelConfig, FeelProbe
@@ -59,6 +60,7 @@ class Gate:
             self._gdlint,
             self._arch,
             self._boot,
+            self._debug,
             self._test,
             self._perf,
             self._feel,
@@ -121,6 +123,10 @@ class Gate:
         outcome = BootGate(self._runner).run(self._project, self._timeout_s)
         detail: dict[str, object] = {"input": outcome.input_state, "counts": outcome.verdict.counts}
         return Step("boot", "pass" if outcome.ok else "fail", outcome.reason, 0.0, detail)
+
+    def _debug(self) -> Step:
+        outcome = DebugChecker(self._runner).run(self._project, self._timeout_s)
+        return Step("debug", outcome.status, outcome.reason, 0.0, outcome.detail)
 
     def _test(self) -> Step:
         entries = EntryCatalog(self._project).entries()

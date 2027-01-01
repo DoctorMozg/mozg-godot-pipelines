@@ -34,7 +34,7 @@ DEFAULT_SUMMARIES = (
 
 
 SCENE_SUFFIXES = (".tscn", ".scn")
-TOP_KEYS = frozenset({"tests", "perf", "feel"})
+TOP_KEYS = frozenset({"tests", "perf", "feel", "debug"})
 TEST_KEYS = frozenset({"roots", "allow", "allow_push_error", "entries", "exclude"})
 ENTRY_KEYS = frozenset(
     {"script", "scene", "args", "env", "native", "summary", "allow", "allow_push_error"}

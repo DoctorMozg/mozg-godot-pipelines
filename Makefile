@@ -1,4 +1,5 @@
-.PHONY: help fmt lint types test test-godot test-browser test-codex validate hooks static check eval-offline
+.PHONY: help fmt lint types test test-godot test-browser test-codex validate hooks static check
+.PHONY: eval-offline eval-fast eval-full
 
 SUITES := tests $(patsubst %/,%,$(wildcard plugins/*/tests/))
 PLUGINS := $(patsubst %/,%,$(wildcard plugins/*/))
@@ -18,11 +19,16 @@ help:
 	@echo "  static     lint + types + validate + hooks, in parallel"
 	@echo "  check      static, then test"
 	@echo "  eval-offline   Check debug examples and skill routing without a Claude session"
+	@echo "  eval-fast      Milestone evaluations on initialized games (billed, Opus 4.6)"
+	@echo "  eval-full      Release evaluations on initialized games (billed, Opus 5.6)"
 
 eval-offline:
 	pytest -q tests/test_eval_commands.py plugins/godot-core/tests/test_debug_setup.py::TestRequired \
 	  plugins/godot-core/tests/test_hooks.py::test_session_start_routes_debug_and_optimize_without_a_project \
 	  plugins/godot-core/tests/test_debug_guidance.py plugins/godot-core/tests/test_engine_scan.py
+
+eval-fast eval-full:
+	python3 tools/eval_run.py $(patsubst eval-%,%,$@)
 
 fmt:
 	ruff format .

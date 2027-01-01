@@ -39,3 +39,10 @@ def test_priority_regroup_and_recurrence(
     report("split", later, "--reason", "separate cause")
     assert len(report("summary")["groups"]) == 3
     assert other in report("summary")["markdown"]
+    report("group", later, first, "--reason", "recheck together")
+    report("split", first, "--reason", "different trigger")
+    result = report("summary")
+    assert len(result["groups"]) == 3
+    assert result["groups"][0]["ids"] == [first]
+    assert result["groups"][0]["status"] == "inbox"
+    assert len(report("summary", "--status", "verified")["groups"]) == 0

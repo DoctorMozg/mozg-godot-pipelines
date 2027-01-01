@@ -85,7 +85,8 @@ class Analysis:
             event.update(value=args.value, group=self.membership[args.id], reason=args.reason)
         else:
             event = self.events.event(args.id, "group")
-            target = args.id
+            # Splitting the original member must leave its old group behind.
+            target = str(event["id"])
             if args.report_action == "group":
                 self.events.require_report(args.target)
                 target = self.membership[args.target]

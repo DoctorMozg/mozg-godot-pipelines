@@ -1,0 +1,35 @@
+schema_version: '1.1'
+name: systems-positive-2
+description: Upgraded armor wins in our open-arena fights, but the combined win rate improved only after we removed failed
+  entrants.
+tags:
+- gd-systems
+- positive
+runs: 1
+execution:
+  prompt: Upgraded armor wins in our open-arena fights, but the combined win rate improved only after we removed failed entrants.
+    Explain how matchup and milestones should be compared before changing the numbers.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-systems"'
+- name: evidence-1
+  type: regex
+  pattern: '[dD][eE][nN][oO][mM][iI][nN][aA][tT][oO][rR]|[eE][nN][tT][rR][aA][nN][tT][sS]'
+- name: evidence-2
+  type: regex
+  pattern: '[mM][aA][tT][cC][hH][uU][pP]'
+- name: evidence-3
+  type: regex
+  pattern: '[cC][oO][hH][oO][rR][tT]|[mM][iI][lL][eE][sS][tT][oO][nN][eE]'
+- name: evidence-4
+  type: regex
+  pattern: '[hH][oO][lL][dD][oO][uU][tT]|[hH][eE][lL][dD].[oO][uU][tT]|[sS][eE][eE][dD]'

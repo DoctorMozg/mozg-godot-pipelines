@@ -1,0 +1,35 @@
+schema_version: '1.1'
+name: systems-negative-1
+description: Synchronize the already approved population cap from the balance table into the stale game config.
+tags:
+- gd-systems
+- negative
+runs: 1
+execution:
+  prompt: Synchronize the already approved population cap from the balance table into the stale game config. Keep the RTS
+    rules as approved.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: skill-silent
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-systems"'
+  min: 0
+  max: 0
+  arm: both
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-balance"'
+- name: evidence-1
+  type: regex
+  pattern: '[pP][oO][pP][uU][lL][aA][tT][iI][oO][nN]|[cC][aA][pP]'
+- name: evidence-2
+  type: regex
+  pattern: '[sS][tT][aA][lL][eE]|[sS][oO][uU][rR][cC][eE]|[bB][aA][lL][aA][nN][cC][eE]'

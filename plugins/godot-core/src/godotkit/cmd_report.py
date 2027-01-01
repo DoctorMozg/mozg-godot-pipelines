@@ -6,8 +6,11 @@ import argparse
 from pathlib import Path
 from uuid import uuid4
 
-from godotkit.output import EXIT_OK, EXIT_REFUSED, emit
+from godotkit import report_context
+from godotkit.locate import GodotNotFound
+from godotkit.output import EXIT_OK, EXIT_REFUSED, EXIT_SETUP, emit
 from godotkit.report_events import NOTE_FIELDS, Events
+from godotkit.report_evidence import EvidenceError, EvidenceStore
 from godotkit.report_summary import Analysis, add_parsers
 from godotkit.reports import CONTEXT, Inbox, Record, now
 
@@ -22,6 +25,7 @@ def add_parser(commands: argparse._SubParsersAction[argparse.ArgumentParser]) ->
         add.add_argument(f"--{name}")
     spool = actions.add_parser("import", help="import an explicitly paired game inbox")
     spool.add_argument("spool", type=Path)
+    spool.add_argument("--evidence", action="store_true", help="also copy debug evidence")
     listing = actions.add_parser("list", help="list saved observations")
     note = actions.add_parser("note", help="annotate a saved observation")
     note.add_argument("id")
@@ -31,7 +35,8 @@ def add_parser(commands: argparse._SubParsersAction[argparse.ArgumentParser]) ->
         note.add_argument(f"--{name}")
     remove = actions.add_parser("remove-attachment", help="delete a copied PNG by note event ID")
     remove.add_argument("id")
-    for action in (add, spool, listing, note, remove, *add_parsers(actions)):
+    analysis = (*add_parsers(actions), *report_context.add_parsers(actions))
+    for action in (add, spool, listing, note, remove, *analysis):
         action.add_argument("--project", type=Path, default=Path.cwd())
         action.add_argument("--project-id", required=action is spool)
 
@@ -58,7 +63,11 @@ def run(args: argparse.Namespace) -> int:
         elif args.report_action == "import":
             result.update(inbox.import_spool(args.spool))
             result.update(events.import_spool(args.spool))
-            result["ok"] = not (result["rejected"] or result["events_rejected"])
+            if args.evidence:
+                result.update(EvidenceStore(events).import_spool(args.spool))
+            result["ok"] = not any(
+                result.get(key) for key in ("rejected", "events_rejected", "evidence_rejected")
+            )
         elif args.report_action == "note":
             fields = {
                 name: value for name in NOTE_FIELDS if (value := getattr(args, name)) is not None
@@ -71,9 +80,16 @@ def run(args: argparse.Namespace) -> int:
             result.update(Analysis(events).summary(args))
         elif args.report_action in {"group", "split", "status"}:
             result["event"] = Analysis(events).change(args)
+        elif args.report_action in {"correlate", "propose-replay"}:
+            result.update(report_context.run(args, EvidenceStore(events), inbox.list()))
         else:
             result["reports"] = inbox.list()
             result["events"] = events.list()
+    except GodotNotFound as error:
+        emit({**result, "ok": False, "reason": "no_godot", "detail": str(error)})
+        return EXIT_SETUP
+    except EvidenceError as error:
+        result.update(ok=False, reason=error.reason, detail=str(error))
     except (ValueError, OSError) as error:
         result.update(ok=False, detail=str(error))
     emit(result)

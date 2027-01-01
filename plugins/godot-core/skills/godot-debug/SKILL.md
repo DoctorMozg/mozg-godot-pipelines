@@ -22,7 +22,9 @@ argument-hint: '[command or tool, e.g. skip a wave, spawn enemies, compare sound
 
 ## Overview
 
-Use the shared addon even for a single command. For a how-to or an empty workspace, show the commands with example paths and preset names. The user can follow them without a new autoload or a custom overlay. Skip edits and mark the example untested.
+Use the shared addon even for a single command. For a setup question or a read-only request, answer from this guide and the relevant adapter example. Give the preview command, the game action or control, and the export checks. Mark unrun steps as examples.
+
+Check only the project's debug config, preset names and the game method to call when needed. Use example names for missing details. Stop there for a how-to. Reserve reading the kit implementation and tracing unrelated game systems for a reported failure.
 
 - For a tester command, start with the `godotkit debug-setup` preview below and show the adapter registration.
 - For an FPS and draw-call HUD, include `--require tool:hud`. Use `hud.toggle` in the console, then `spikes.list` to inspect recent slow frames.
@@ -43,6 +45,8 @@ A game needs debug commands, cheats, a performance HUD, pause and step, balance 
 The project path, the folder with `project.godot`; the current folder by default. Also the features wanted, the export presets, and which of those presets go only to testers. Run setup in the main checkout, not in a lane worktree, because it edits `project.godot`.
 
 ## Core Process
+
+For installation or edits, follow these steps. For a how-to, use the examples below without running the installation.
 
 1. Read `godotkit.json`, `export_presets.cfg` and any `res://debug/` folder. A `debug` section means the addon is adopted: keep its `required` list and go to step 4.
 

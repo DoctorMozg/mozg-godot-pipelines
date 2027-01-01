@@ -35,7 +35,9 @@ def test_preview_and_apply(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
 
 
 @pytest.mark.live_godot
-def test_bridge_marks_after_restart(tmp_path: Path, real_godot: GodotBinary) -> None:
+def test_bridge_marks_after_restart(
+    tmp_path: Path, real_godot: GodotBinary, capsys: pytest.CaptureFixture[str]
+) -> None:
     (tmp_path / "project.godot").write_text(
         'config_version=5\n[application]\nconfig/name="ReportScratch"\n'
     )
@@ -115,3 +117,21 @@ func check() -> void:
     note = json.loads(events[0].read_text())
     assert note["text"] == "Added after restart."
     assert note["report_id"] in {record.stem for record in records}
+
+    capsys.readouterr()
+    flags = ["--project", str(tmp_path), "--project-id", "scratch"]
+    spool = ["report", "import", str(records[0].parent), *flags]
+    assert main(spool) == 0
+    imported = json.loads(capsys.readouterr().out)
+    assert imported["imported"] == 2
+    assert imported["events_imported"] == 1
+    assert main(["report", "add", "--source", "chat", "Same exit still blocked", *flags]) == 0
+    chat = json.loads(capsys.readouterr().out)["id"]
+    assert main(spool) == 0
+    repeated = json.loads(capsys.readouterr().out)
+    assert repeated["duplicate"] == 2
+    assert repeated["events_duplicate"] == 1
+    assert main(["report", "list", *flags]) == 0
+    saved = json.loads(capsys.readouterr().out)
+    assert {row["id"] for row in saved["reports"]} == {chat, *(path.stem for path in records)}
+    assert saved["events"] == [note]

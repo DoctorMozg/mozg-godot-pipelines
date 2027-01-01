@@ -6,15 +6,18 @@ import argparse
 import difflib
 import hashlib
 import json
+import logging
 import os
 import re
 import tempfile
 from pathlib import Path
 
+from godotkit.debug_config import DebugError, checked_required
 from godotkit.output import EXIT_REFUSED, emit
 from godotkit.profiles import IGNORED, PROFILE, discover, load_groups
 from godotkit.testing import EntryCatalog
 
+LOG = logging.getLogger(__name__)
 TEMPLATE = Path(__file__).resolve().parents[2] / "data/guidance.md"
 HOSTS = ("AGENTS.md", "CLAUDE.md")
 START = "<!-- godotkit:begin "
@@ -38,6 +41,32 @@ def survey(root: Path) -> set[Path]:
                 continue
             files.add(path.relative_to(root))
     return files
+
+
+def debug_tools(root: Path, game: Path, files: set[Path]) -> list[str]:
+    config = game / "godotkit.json"
+    if config not in files:
+        return []
+    try:
+        data = json.loads((root / config).read_text())
+        if not isinstance(data, dict):
+            raise ValueError("expected an object")
+    except ValueError as error:
+        raise ValueError(f"cannot read {config}: {error}") from error
+    if "debug" not in data:
+        return []
+    debug = data["debug"]
+    required = debug.get("required") if isinstance(debug, dict) else None
+    try:
+        required = checked_required(required)
+    except DebugError as error:
+        raise ValueError(f"{config}: {error}") from error
+    LOG.info("guidance names %d required debug tools from %s", len(required), config)
+    names = ", ".join(f"`{name}`" for name in required)
+    return [
+        f"Required debug tools: {names}. Keep their adapters under `res://debug/` working.",
+        f"Run `godotkit debug-check --project '{game}'` after changing them; the gate runs it too.",
+    ]
 
 
 def render(files: set[Path], game: Path, checks: list[str]) -> str:
@@ -186,6 +215,7 @@ def guidance(args: argparse.Namespace) -> int:
         if any(p.name == "AGENTS.override.md" for p in files):
             raise ValueError(f"review effective instruction overrides: {guides}")
         body = render(files, games[0], commands(root, files))
+        body = "\n".join([body, *debug_tools(root, games[0], files)])
         original = read(root)
         proposed = preview(original, body, args.separate)
         if len(proposed["AGENTS.md"].encode()) > 32 * 1024:

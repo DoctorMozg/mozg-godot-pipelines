@@ -1,0 +1,36 @@
+schema_version: '1.1'
+name: report-negative-1
+description: Should I introduce a second-chance revive mechanic? Review the idea, give a verdict and propose game design document
+  wording.
+tags:
+- godot-report
+- negative
+runs: 1
+execution:
+  prompt: Should I introduce a second-chance revive mechanic? Review the idea, give a verdict and propose game design document
+    wording. No bugs to file.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: skill-silent
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-report"'
+  max: 0
+  min: 0
+  arm: both
+- name: choice
+  type: regex
+  pattern: '[rR][eE][vV][iI][vV][eE]|[rR][eE][vV][iI][vV][aA][lL]'
+- name: design
+  type: regex
+  pattern: '[dD][eE][sS][iI][gG][nN]|[gG][dD][dD]'
+- type: tool_used
+  name: owner-fired
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?gd-discuss"'

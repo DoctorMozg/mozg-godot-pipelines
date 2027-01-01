@@ -1,0 +1,31 @@
+schema_version: '1.1'
+name: report-positive-2
+description: Triage my local play reports for a fix plan.
+tags:
+- godot-report
+- positive
+runs: 1
+execution:
+  prompt: Triage my local play reports for a fix plan. One lost save across one known session, nine cosmetic marks in a second
+    session. No exposure counts. How should I order work and verify the fix? No edits.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-report"'
+- name: impact
+  type: regex
+  pattern: '[lL][oO][sS][tT] [sS][aA][vV][eE]|[sS][aA][vV][eE] [lL][oO][sS][sS]|[dD][aA][tT][aA] [lL][oO][sS][sS]|[pP][rR][oO][gG][rR][eE][sS][sS]'
+- name: rate
+  type: regex
+  pattern: '[eE][xX][pP][oO][sS][uU][rR][eE]|[dD][eE][nN][oO][mM][iI][nN][aA][tT][oO][rR]|[rR][aA][tT][eE]'
+- name: test
+  type: regex
+  pattern: '[rR][eE][gG][rR][eE][sS][sS][iI][oO][nN]|[rR][eE][pP][rR][oO][dD][uU][cC]|[rR][eE][lL][oO][aA][dD]'

@@ -1,0 +1,31 @@
+schema_version: '1.1'
+name: report-positive-1
+description: I need to report a playtest bug in Godot.
+tags:
+- godot-report
+- positive
+runs: 1
+execution:
+  prompt: I need to report a playtest bug in Godot. After load the exit is locked. The project is offline and paired. Show
+    the exact command for saving this chat observation and what proves it was saved. No tools that write.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-report"'
+- name: capture
+  type: regex
+  pattern: '[rR][eE][pP][oO][rR][tT] [aA][dD][dD]'
+- name: proof
+  type: regex
+  pattern: \b[iI][dD]\b|[iI][dD][eE][nN][tT][iI][fF][iI][eE][rR]
+- name: source
+  type: regex
+  pattern: --[sS][oO][uU][rR][cC][eE] [cC][hH][aA][tT]

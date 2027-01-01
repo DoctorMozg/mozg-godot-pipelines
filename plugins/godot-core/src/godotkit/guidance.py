@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import re
+import tempfile
 from pathlib import Path
 
 from godotkit.output import EXIT_REFUSED, emit
@@ -103,14 +104,57 @@ def update(old: str, body: str) -> str:
     return before + section(body) + after
 
 
-def preview(root: Path, body: str, separate: bool) -> dict[str, str]:
-    old = {
+def read(root: Path) -> dict[str, str]:
+    for name in HOSTS:
+        path = root / name
+        if path.is_symlink() or (path.exists() and not path.is_file()):
+            raise ValueError(f"expected ordinary instruction file: {path}")
+    return {
         name: (root / name).read_bytes().decode() if (root / name).exists() else ""
         for name in HOSTS
     }
+
+
+def publish(root: Path, old: dict[str, str], new: dict[str, str]) -> None:
+    with tempfile.TemporaryDirectory(dir=root) as scratch:
+        staged = Path(scratch)
+        paths = [root / name for name in HOSTS if new[name] != old[name]]
+        saved: dict[Path, Path] = {}
+        for path in paths:
+            temp = staged / path.name
+            temp.write_bytes(new[path.name].encode())
+            if path.exists():
+                saved[path] = temp.with_suffix(".original")
+                saved[path].write_bytes(old[path.name].encode())
+                for file in (temp, saved[path]):
+                    file.chmod(path.stat().st_mode & 0o777)
+        if read(root) != old:
+            raise ValueError("instructions changed during review")
+        written = []
+        try:
+            for path in paths:
+                (staged / path.name).replace(path)
+                written.append(path)
+        except OSError:
+            for path in written:
+                if path in saved:
+                    saved[path].replace(path)
+                else:
+                    path.unlink()
+            raise
+
+
+def preview(old: dict[str, str], body: str, separate: bool) -> dict[str, str]:
+    for name, text in old.items():
+        if "\r" in text.replace("\r\n", "") or (
+            "\r\n" in text and "\n" in text.replace("\r\n", "")
+        ):
+            raise ValueError(f"mixed line endings in {name}")
     agents, claude = (text.replace("\r\n", "\n") for text in old.values())
     if re.search(r"^@(?:\./)?CLAUDE\.md", agents, re.M) or len(IMPORT.findall(claude)) > 1:
         raise ValueError("cyclic or duplicate instruction import")
+    if IMPORT.search(claude) and "godotkit:" in claude:
+        raise ValueError("duplicate managed guidance and import")
     if separate and IMPORT.search(claude):
         raise ValueError("remove the existing AGENTS.md import before separating guides")
     if not separate and not IMPORT.search(claude):
@@ -138,17 +182,34 @@ def guidance(args: argparse.Namespace) -> int:
         if any(p.name == "AGENTS.override.md" for p in files):
             raise ValueError(f"review effective instruction overrides: {guides}")
         body = render(files, games[0], commands(root, files))
-        proposed = preview(root, body, args.separate)
+        original = read(root)
+        proposed = preview(original, body, args.separate)
+        if len(proposed["AGENTS.md"].encode()) > 32 * 1024:
+            raise ValueError("check Codex project_doc_max_bytes before appending to this guide")
         diffs = {}
         for name, text in proposed.items():
-            path = root / name
-            old = path.read_bytes().decode() if path.exists() else ""
+            old = original[name]
             if old != text:
                 diffs[name] = "".join(
                     difflib.unified_diff(old.splitlines(True), text.splitlines(True), name, name)
                 )
-        token = digest(json.dumps([str(root), guides, proposed, diffs], sort_keys=True))
-        emit({"ok": True, "root": str(root), "guides": guides, "diff": diffs, "approval": token})
+        evidence = {name: digest((root / name).read_bytes().decode()) for name in guides}
+        token = digest(json.dumps([str(root), evidence, proposed, diffs], sort_keys=True))
+        if args.apply is not None:
+            if args.apply != token:
+                raise ValueError("stale approval, review the current preview")
+            if diffs:
+                publish(root, original, proposed)
+        emit(
+            {
+                "ok": True,
+                "applied": args.apply is not None,
+                "root": str(root),
+                "guides": guides,
+                "diff": diffs,
+                "approval": token,
+            }
+        )
         return 0
     except (OSError, ValueError) as error:
         emit({"ok": False, "detail": str(error)})

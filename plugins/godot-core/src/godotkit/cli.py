@@ -42,6 +42,7 @@ def _parser() -> argparse.ArgumentParser:
     guide = commands.add_parser("guidance", help="preview project instructions")
     guide.add_argument("--project", type=Path, default=Path.cwd())
     guide.add_argument("--separate", action="store_true")
+    guide.add_argument("--apply", metavar="APPROVAL", help="apply exactly this preview")
 
     doctor = commands.add_parser("doctor", help="report Godot, optional tools, display and project")
     doctor.add_argument("--project", type=Path, default=Path.cwd())

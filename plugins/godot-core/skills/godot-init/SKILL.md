@@ -1,6 +1,6 @@
 ---
 name: godot-init
-description: 'Adopts godot-core on a Godot project: doctor, a read-only survey of every gate, then godotkit.json, a baseline and a first receipt. Use when the user wants Godot checks or hooks set up on a project. Not for checking one change (use godot-verify).'
+description: Sets up project guidance, gates, hooks and baseline receipts. Use when adopting Godot checks or generating AGENTS.md and CLAUDE.md for a game. Not for checking one change (use godot-verify).
 argument-hint: '[project path; default: the current folder]'
 ---
 
@@ -37,6 +37,8 @@ The project path, the folder that holds `project.godot`; the current folder by d
 
 ## Core Process
 
+For instructions only, follow [project guidance](references/guidance.md) and stop before doctor, import or gate setup. During full setup offer the same preview as an independent opt-in. Keep existing rules and require approval of the exact diff.
+
 1. Run `godotkit doctor --project P`. Report the Godot binary and version, and each optional tool (gdtoolkit, Xvfb, software drivers) as present or missing; nothing optional blocks setup. `project.adopted` lists the godotkit files already there, which make this run an update.
 
 1. Survey. Only the import writes, and only generated files. Run each command, keep its JSON line, and note the time it took:
@@ -60,6 +62,7 @@ The project path, the folder that holds `project.godot`; the current folder by d
    Blockers: <path>: <reason>, one per line, with the skill that handles it
    Opt-ins, each off unless chosen:
    - godotkit strict --write: raises warning levels in project.godot
+   - Project guidance: reviewed AGENTS.md and CLAUDE.md changes
    - architecture.json: layers drawn from the current folders
    Not run: <step> (<reason>)
    ```

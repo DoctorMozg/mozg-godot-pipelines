@@ -1,0 +1,10 @@
+# Project instructions
+
+Run `godotkit guidance --project P` from the intended checkout. This reads the game, its Git root and sibling projects without starting Godot, building assemblies or changing the tree. The preview lists instruction files, the target root, exact changes and an approval token.
+
+1. Read the listed instructions from both the game and test working directories. Check local overrides, decisions, architecture constraints, commands and content ownership. Confirm language and data choices. JSON appearing in a tree alone cannot establish an authoring convention. Resolve conflicts before applying. Multiple games need separate agreed scopes.
+1. Prefer one managed section in AGENTS.md and a local import in CLAUDE.md. If importing unrelated rules would change Claude behavior, preview with `--separate` and show both sections. Never remove an import or edit a marker to force acceptance. Inspect custom host limits. The guard uses the default 32 KiB from [Codex project instructions](https://developers.openai.com/codex/guides/agents-md/) consulted 2027-01-01.
+1. Show the entire diff and scope, including inherited instructions. With approval only, repeat the same command with `--apply TOKEN` from this preview. A stale preview, hand edit, link or override needs resolution and another review. The token identifies reviewed content. It does not confer permission.
+1. Preview again and require an empty diff. Inspect git status. In fresh Claude and Codex sessions from the relevant directories, ask where cooldown checks, current ammunition and bow costs belong, which tests apply and which local rule takes precedence. Record unavailable hosts as unverified.
+
+A bow variant should change a definition only. A charged shot adds a transition and tests for interruption, payment and reset. For imported tables or JSON and native Resources, identify the single authoring source. Keep saves separate from definitions. A successful architecture scan alone cannot establish design quality.

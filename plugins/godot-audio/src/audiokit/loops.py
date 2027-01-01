@@ -96,6 +96,14 @@ def expected_import(cue: Json, rate: int, suffix: str) -> dict[str, tuple[str, .
     return wanted
 
 
+def import_values(cue: Json, rate: int, suffix: str) -> dict[str, str]:
+    """The one value written for each loop key; a cue without a loop disables it outright."""
+    values = {key: options[0] for key, options in expected_import(cue, rate, suffix).items()}
+    if values.get("edit/loop_mode") == "0":
+        values["edit/loop_mode"] = "1"
+    return values
+
+
 @dataclass
 class LoopReport:
     seams: dict[str, Seam]
@@ -186,11 +194,8 @@ def write_loop(sheet: CueSheet, cue_id: str, rates: dict[str, int]) -> list[str]
         path = sheet.project / f"{source}.import"
         if not path.is_file():
             raise RecordsError(f"{source} has no .import yet; run godotkit import first")
-        wanted = expected_import(cue, rates[source], Path(source).suffix.lower())
+        values = import_values(cue, rates[source], Path(source).suffix.lower())
         lines = path.read_text(encoding="utf-8").splitlines()
-        values = {key: options[0] for key, options in wanted.items()}
-        if values.get("edit/loop_mode") == "0":
-            values["edit/loop_mode"] = "1"  # a cue without a loop disables it outright
         updated = [_replace(line, values) for line in lines]
         path.write_text("\n".join(updated) + "\n", encoding="utf-8")
         written.append(f"{source}.import")

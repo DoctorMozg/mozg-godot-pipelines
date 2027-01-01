@@ -77,6 +77,20 @@ class CueSheet:
         log.info("lint: %d cues, %d problems", len(self.cues), len(findings))
         return findings
 
+    def linted(self, cue_id: str) -> Json:
+        """The cue, refused while it fails lint; files still to be made do not count."""
+        cue = self.cues.get(cue_id)
+        if not isinstance(cue, dict):
+            raise RecordsError(f"no cue {cue_id!r} in {CUES_FILE}")
+        problems = [
+            f
+            for f in self.lint()
+            if f.detail.startswith(f"{cue_id}: ") and not f.detail.endswith("does not exist")
+        ]
+        if problems:
+            raise RecordsError(f"cue {cue_id} fails lint first: {problems[0].detail}")
+        return cue
+
     def _sheet(self) -> list[Finding]:
         name = CUES_FILE.as_posix()
         out = []

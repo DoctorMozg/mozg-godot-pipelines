@@ -87,7 +87,7 @@ class Register:
         self.project = sheet.project
 
     def run(self, request: RegisterRequest) -> dict[str, object]:
-        cue = self._cue(request.cue)
+        cue = self.sheet.linted(request.cue)
         ledger = request.ledger
         candidate = self._fal(request, ledger) if ledger else self._local(request.cue, cue)
         asset = cue.get("asset") or self._new_asset(request, cue)
@@ -127,19 +127,6 @@ class Register:
             "files": [f.split("=", 1)[1] for f in roles[1::2]],
             "usd_charged": candidate.usd_charged,
         }
-
-    def _cue(self, cue_id: str) -> Json:
-        cue = self.sheet.cues.get(cue_id)
-        if not isinstance(cue, dict):
-            raise RecordsError(f"no cue {cue_id!r} in {CUES_FILE}")
-        problems = [
-            f
-            for f in self.sheet.lint()
-            if f.detail.startswith(f"{cue_id}: ") and not f.detail.endswith("does not exist")
-        ]
-        if problems:
-            raise RecordsError(f"cue {cue_id} fails lint first: {problems[0].detail}")
-        return cue
 
     def _fal(self, request: RegisterRequest, ledger: Path) -> Candidate:
         if not request.request_id:

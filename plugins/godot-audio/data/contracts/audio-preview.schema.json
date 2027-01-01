@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:mozg-godot:contract:audio-preview",
+  "title": "audio-preview",
+  "description": "Two registered versions of one cue, at debug/audio/<cue>/manifest.json, for A/B listening in the running game.",
+  "type": "object",
+  "required": [
+    "schema",
+    "cue",
+    "asset",
+    "bus",
+    "gain_db",
+    "loop",
+    "current_version",
+    "variants"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "audio-preview/1"
+    },
+    "cue": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(_[a-z0-9]+)*$"
+    },
+    "asset": {
+      "description": "The registry asset both versions belong to.",
+      "type": "string",
+      "minLength": 1
+    },
+    "bus": {
+      "type": "string",
+      "minLength": 1
+    },
+    "gain_db": {
+      "description": "Applied by the game in mix mode and by the preview player in solo mode.",
+      "type": "number"
+    },
+    "loop": {
+      "type": "object",
+      "required": [
+        "mode"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "none",
+            "forward",
+            "pingpong",
+            "backward"
+          ]
+        },
+        "begin_s": {
+          "type": "number",
+          "minimum": 0
+        },
+        "end_s": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "current_version": {
+      "description": "The only version the review hub accepts a decision on when the bundle was made.",
+      "$ref": "#/$defs/ulid"
+    },
+    "variants": {
+      "type": "object",
+      "required": [
+        "A",
+        "B"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "A": {
+          "$ref": "#/$defs/variant"
+        },
+        "B": {
+          "$ref": "#/$defs/variant"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "ulid": {
+      "type": "string",
+      "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "variant": {
+      "type": "object",
+      "required": [
+        "version_id",
+        "files"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "version_id": {
+          "$ref": "#/$defs/ulid"
+        },
+        "files": {
+          "description": "The version's audio files, in the order the cue plays them.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/file"
+          }
+        }
+      }
+    },
+    "file": {
+      "type": "object",
+      "required": [
+        "role",
+        "file",
+        "source_path",
+        "format",
+        "sha256",
+        "rate",
+        "import"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "role": {
+          "type": "string",
+          "minLength": 1
+        },
+        "file": {
+          "description": "Path inside the bundle; Godot has no importer for .audio, so exports keep the bytes.",
+          "type": "string",
+          "pattern": "^[AB]/[1-9][0-9]*\\.audio$"
+        },
+        "source_path": {
+          "description": "The project-relative path the version record names.",
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "enum": [
+            "wav",
+            "ogg",
+            "mp3"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "rate": {
+          "description": "Hz, or null for an MP3 on a machine without ffprobe.",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "import": {
+          "description": "WAV: every importer parameter, loop points in frames. Ogg and MP3: loop and loop_offset.",
+          "type": "object"
+        }
+      }
+    }
+  }
+}

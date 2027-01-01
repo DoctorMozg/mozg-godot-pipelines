@@ -26,6 +26,8 @@ This skill plays a Godot game the way a player would, one decision at a time, th
 
 ## When to Use
 
+Use `gd-playtest` for a human study or interpretation of notes. Capture player-reported issues through `godot-report`. Keep generated findings tied to actual runs.
+
 A menu, a tutorial, a turn-based or paused game flow, or a UI goal is to be tried by an agent as a player, and the result judged against stated success, invariants and budget.
 
 - Real-time 3D action, reflex play or an RTS match: use `godot-bot`, which writes a scripted bot that plays at full speed.

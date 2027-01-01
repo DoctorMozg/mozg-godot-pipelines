@@ -1,6 +1,6 @@
 ---
 name: godot-render-optimize
-description: Optimizes measured GPU, draw-call, overdraw and visibility costs while preserving visual quality. Use when rendering is the known bottleneck. Not for first-use shader profiling plans (use godot-optimize).
+description: Reduces measured overdraw, submission cost and visibility waste. Use when optimizing a confirmed rendering bottleneck and verifying visual parity. Not for profiling an unchanged shader (use godot-optimize).
 argument-hint: '[rendering symptom, camera route and target device]'
 ---
 
@@ -25,6 +25,8 @@ argument-hint: '[rendering symptom, camera route and target device]'
 Start with evidence that rendering limits the target scene. Define the visual promise and the performance budget together. Removing a required objective, telegraph or silhouette invalidates a speedup even when gameplay hashes match.
 
 ## When to Use
+
+Start only after a rendering bottleneck has been isolated. Existing shader stutter at first reveal belongs to `godot-optimize`.
 
 - A measured pass, submission cost, fill rate or memory spike exceeds budget.
 - A rendering change needs a native comparison with visual acceptance criteria.

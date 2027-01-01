@@ -26,6 +26,8 @@ Real-time play is out of reach for an agent that thinks for seconds per decision
 
 ## When to Use
 
+For human study design use `gd-playtest`. A bot route can test a goal or expose a blocker. It cannot establish what a new player understood.
+
 A real-time goal (a fight, a race, a platforming section, an RTS match, a soak run) is to be played and judged against stated success, invariants and budget.
 
 - Menus, tutorials, turn-based or paused play, and goals stated in language: use `godot-playtest`.

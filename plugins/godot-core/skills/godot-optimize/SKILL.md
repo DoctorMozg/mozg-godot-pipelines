@@ -1,6 +1,6 @@
 ---
 name: godot-optimize
-description: Profiles shader stalls, frame spikes, slow simulation ticks and C# allocations. Use when a Godot game stutters, falls behind or needs a measured optimization. Not for read-only gameplay review (use godot-review).
+description: Profiles first-use shader stalls and identifies Godot performance bottlenecks. Use when a game stutters, falls behind or needs a GPU profiling plan. Not for optimizing known simulation hotspots (use godot-sim-optimize).
 argument-hint: '[scenario, workload, baseline and target metric]'
 ---
 
@@ -37,11 +37,13 @@ Godot 4.7 references for this checklist are [Visual Profiler](https://docs.godot
 
 ## When to Use
 
+Own initial diagnosis and unchanged first-use shader profiling plans. Stop after the requested plan. Once measured work identifies a rendering or tick bottleneck, route implementation to `godot-render-optimize` or `godot-sim-optimize`.
+
 - A busy city falls behind at higher simulation speed.
 - A camera movement, first save, combat wave or large crowd stalls the game.
 - A proposed optimization needs evidence of cost and preserved behavior.
 - For a pre-commit gate use `godot-verify`. For code and design critique use `godot-review`.
-- Keep profiling of existing shaders here. Use `godot-shader` only for authoring or changing the effect.
+- Keep first-use shader profiling plans here. Use `godot-shader` only for authoring or changing the effect.
 
 ## Input
 

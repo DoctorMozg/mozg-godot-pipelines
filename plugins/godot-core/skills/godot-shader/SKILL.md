@@ -26,6 +26,8 @@ Build the effect around a visible change and a control that should stay unchange
 
 ## When to Use
 
+Use `gd-feel` to define timing and accessible alternatives before production when the feedback itself is undecided. Route measured fill or submission costs to `godot-render-optimize`.
+
 Create or change a Godot material, its shader code and the script values that drive it.
 
 - For node wiring alone use `godot-scene`.

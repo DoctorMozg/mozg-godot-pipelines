@@ -26,6 +26,8 @@ Test a gameplay rule in isolation, then check the scene that presents it. Keep a
 
 ## When to Use
 
+For a known simulation bottleneck, use `godot-sim-optimize` after confirming a repeatable scenario. Keep focused checks, watch setup and checkpoint debugging here.
+
 - A C# rule needs a quick test after each edit.
 - A managed scene fails after a clean core build, or a saved run diverges.
 - A simulation belongs in a library that builds without Godot.

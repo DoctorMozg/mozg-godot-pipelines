@@ -12,7 +12,7 @@
     {
       "name": "godot-core",
       "source": "./plugins/godot-core",
-      "description": "Fast, log-judged Godot checks for agents: import, parse, boot, tests, receipts and edit hooks",
+      "description": "Godot project guidance, log-judged checks, in-game play reports, C# simulation and rendering optimization, shader authoring and test automation",
       "category": "development",
       "keywords": [
         "godot",
@@ -36,7 +36,7 @@
     {
       "name": "game-design",
       "source": "./plugins/game-design",
-      "description": "Game design for Godot projects: decisions, canon and contracts as JSON records, progression graphs analyzed and simulated, combat balance models, sourced research and SVG charts for the review hub",
+      "description": "Game design for Godot projects with feature proposals, core loops, game feel, playtest analysis, balance models, decisions and feature contracts",
       "category": "development",
       "keywords": [
         "godot",

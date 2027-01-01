@@ -1,7 +1,7 @@
 {
   "name": "game-design",
   "version": "0.1.1",
-  "description": "Game design for Godot projects: decisions, canon and contracts as JSON records, progression graphs analyzed and simulated, combat balance models, sourced research and SVG charts for the review hub",
+  "description": "Game design for Godot projects with feature proposals, core loops, game feel, playtest analysis, balance models, decisions and feature contracts",
   "author": {
     "name": "Stanislav Gonorovskii",
     "url": "https://github.com/DoctorMozg"

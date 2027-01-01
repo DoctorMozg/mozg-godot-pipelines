@@ -12,5 +12,3 @@ Use the matching specialist when installed. Start with the question being answer
 
 - Explain economy, matchups, win rates and progression with `gd-systems`. Tune or synchronize approved values with `gd-balance`.
 - Plan a player study with `gd-playtest`. Operate a build with `godot-playtest` or `godot-bot`. Capture a player's bug report with `godot-report`.
-- Diagnose a slowdown or plan profiling with `godot-optimize`, including first use of an existing shader. Only after isolating the bottleneck, use `godot-render-optimize` for rendering changes or `godot-sim-optimize` for gameplay tick changes.
-- Use `godot-debug` for any tester console command, cheat, performance overlay or in-game comparison of sound versions. Register game actions on the shared menu and check that public exports exclude them. Make the sounds themselves with `audio-cues` or `audio-batch`.

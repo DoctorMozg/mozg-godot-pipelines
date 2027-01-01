@@ -18,7 +18,9 @@ from godotkit.profiles import IGNORED, PROFILE, discover, load_groups
 from godotkit.testing import EntryCatalog
 
 LOG = logging.getLogger(__name__)
-TEMPLATE = Path(__file__).resolve().parents[2] / "data/guidance.md"
+DATA = Path(__file__).resolve().parents[2] / "data"
+# The SessionStart hook prints the routing file too, so it stays separate.
+TEMPLATES = (DATA / "guidance.md", DATA / "debug-routing.md")
 HOSTS = ("AGENTS.md", "CLAUDE.md")
 START = "<!-- godotkit:begin "
 END = "<!-- godotkit:end -->"
@@ -71,7 +73,8 @@ def debug_tools(root: Path, game: Path, files: set[Path]) -> list[str]:
 
 def render(files: set[Path], game: Path, checks: list[str]) -> str:
     suffixes = {p.suffix for p in files}
-    lines = [TEMPLATE.read_text().strip(), "", f"Game root: `{game}`."]
+    guide = "\n\n".join(path.read_text().strip() for path in TEMPLATES)
+    lines = [guide, "", f"Game root: `{game}`."]
     if {".cs", ".csproj"} & suffixes:
         projects = sorted(str(p) for p in files if p.suffix == ".csproj")
         lines.append("C# rules stay independent of Godot nodes. Keep interop in adapters.")

@@ -1,6 +1,17 @@
 {
-  "description": "Tier 0 lint after each Godot edit, single-writer guard in lanes, commits need a gate receipt",
+  "description": "Debug and optimize skill routing at session start, tier 0 lint after each Godot edit, single-writer guard in lanes, commits need a gate receipt",
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"${CLAUDE_PLUGIN_ROOT}/data/debug-routing.md\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
     "PreToolUse": [
       {
         "matcher": "Edit|Write|MultiEdit|apply_patch",

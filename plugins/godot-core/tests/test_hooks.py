@@ -203,6 +203,33 @@ def test_registered_command_blocks_with_exit_2_and_the_reason_on_stderr(
     assert "Commit refused: no gate receipt" in completed.stderr
 
 
+def test_session_start_routes_debug_and_optimize_without_a_project(tmp_path: Path) -> None:
+    # A Godot question asked in an empty folder still has to reach the right skill.
+    hooks = json.loads((PLUGIN_ROOT / "hooks" / "hooks.json").read_text())["hooks"]
+    commands = [
+        hook["command"] for group in hooks.get("SessionStart", []) for hook in group["hooks"]
+    ]
+    assert commands, "hooks.json registers no SessionStart command"
+    event = {"hook_event_name": "SessionStart", "source": "startup", "cwd": str(tmp_path)}
+    context = ""
+    for command in commands:
+        completed = subprocess.run(
+            ["sh", "-c", command],
+            cwd=tmp_path,
+            input=json.dumps(event),
+            capture_output=True,
+            text=True,
+            env={**os.environ, "CLAUDE_PLUGIN_ROOT": str(PLUGIN_ROOT)},
+            check=False,
+        )
+        assert (completed.returncode, completed.stderr) == (0, "")
+        context += completed.stdout
+    missing = [name for name in ("Godot", "godot-debug", "godot-optimize") if name not in context]
+    assert missing == []
+    assert len(context) <= 1000
+    assert list(tmp_path.iterdir()) == []
+
+
 @pytest.mark.live_godot
 @pytest.mark.usefixtures("no_gdtoolkit")
 def test_running_language_server_adds_its_errors_within_a_second(

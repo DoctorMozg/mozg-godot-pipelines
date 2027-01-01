@@ -1,6 +1,7 @@
 ---
 name: godot-debug
 description: Adds Godot in-game tools for testers. Use when adding a console command or cheat excluded from public builds, showing FPS, draw calls or spikes in a HUD, or comparing sound versions in the game mix. Not for finding slowdowns (use godot-optimize).
+when_to_use: Invoke before searching for project files when asked how to add or use a Godot console command, cheat, debug overlay or in-game A/B sound comparison, or how to keep debug tools out of public builds. Applies to how-to questions with no edits and when no project is present.
 argument-hint: '[command or tool, e.g. skip a wave, spawn enemies, compare sound versions; project path]'
 ---
 
@@ -22,15 +23,50 @@ argument-hint: '[command or tool, e.g. skip a wave, spawn enemies, compare sound
 
 ## Overview
 
-Use the shared addon even for a single command. For a setup question or a read-only request, answer from this guide and the relevant adapter example. Give the preview command, the game action or control, and the export checks. Mark unrun steps as examples.
-
-Check only the project's debug config, preset names and the game method to call when needed. Use example names for missing details. Stop there for a how-to. Reserve reading the kit implementation and tracing unrelated game systems for a reported failure.
-
-- For a tester command, start with the `godotkit debug-setup` preview below and show the adapter registration.
-- For an FPS and draw-call HUD, include `--require tool:hud`. Use `hud.toggle` in the console, then `spikes.list` to inspect recent slow frames.
-- For an in-game comparison, run `audiokit preview CUE --versions A B --project P` with the two registered IDs. Open F3 → Sound preview → Game mix. Choose A and B on the same event. Solo is available without a game trigger.
-
 This skill adds an optional addon with one registry of typed actions. The F3 menu, the backtick console, the play bridge, replays and C# all call that registry, so a cheat is written once. The addon ships generic tools; each game supplies a small adapter for its own features. The addon never guesses game state: a standard action the adapter does not list shows "not provided". Tools run in editor games and in exports with the `godot_debug` feature. Every other export preset is public and excludes them.
+
+### Answer a how-to first
+
+For a how-to, give only the relevant steps below, mark them as not run, and stop. Skip plugin sources, `--help`, other tools and agents. For a C# adapter use `references/csharp.md`. For explicit checks or troubleshooting, investigate the requested behavior even when edits are forbidden.
+
+- A general how-to needs no file reads, searches or commands, even inside a project. Use example names and say so.
+- When the user asks how to wire a specific game's method, run at most one focused search and read at most two game files. Then answer and name what stayed unchecked.
+
+**Setup.** Use the shared addon even for one command. This command only previews its edits. Repeat it with `--apply` after approval, using the project's real preset names:
+
+```bash
+godotkit debug-setup --project P --public-preset "Linux" --playtest-preset "Playtest" --require wave.start --require tool:hud
+```
+
+**Register.** Save as `res://debug/debug_adapter.gd`. Here the game scene owns `start_wave(wave: int)`:
+
+```gdscript
+extends Node
+var _registry: Node
+
+func setup(registry: Node) -> void:
+	_registry = registry
+
+func scene_changed(scene: Node) -> void:
+	if scene.has_method("start_wave"):
+		_registry.call("register", {"id": &"wave.start", "label": "Start wave", "owner": scene,
+			"args": {"wave": {"type": "int", "min": 1, "max": 50}}, "run": _start_wave.bind(scene)})
+
+func _start_wave(args: Dictionary, scene: Node) -> Variant:
+	return scene.call("start_wave", args["wave"])
+```
+
+**Use.** Press backtick and type `wave.start 4`, or press F3 for the same action in the menu. `hud.toggle` shows FPS and draw calls. `spikes.list` lists recent slow frames.
+
+**Sound.** Export registered versions with `audiokit preview CUE --versions A B --project P`. In the adapter, call `register_cue` on the registry's `AudioPreview` child with the same cue ID, a callable returning the game's player and a callable triggering the event. Open F3 → Sound preview → Game mix and compare A and B on that event. Solo needs no game trigger. Only the owner approves in the review hub.
+
+**Check.** The public export must exclude the tools and the playtest export must contain them:
+
+```bash
+godotkit debug-check --project P
+godotkit debug-check --project P --export "Linux"
+godotkit debug-check --project P --export "Playtest"
+```
 
 ## When to Use
 
@@ -46,31 +82,19 @@ The project path, the folder with `project.godot`; the current folder by default
 
 ## Core Process
 
-For installation or edits, follow these steps. For a how-to, use the examples below without running the installation.
+Follow these steps only when the user wants the tools installed or changed.
 
 1. Read `godotkit.json`, `export_presets.cfg` and any `res://debug/` folder. A `debug` section means the addon is adopted: keep its `required` list and go to step 4.
 
 1. Agree on at least one action the game owns, such as `wave.start` or `player.teleport`. Built-in `tool:` entries alone are refused. Ask which preset is public and which is for playtests; do not infer it from a name.
 
-1. Preview setup. Name every existing preset exactly once:
-
-   ```bash
-   godotkit debug-setup --project P --public-preset "Linux" --playtest-preset "Playtest" --require wave.start --require tool:hud
-   ```
-
-   Show the edits to scripts, `project.godot`, `export_presets.cfg`, `.csproj` and `godotkit.json`. After approval, repeat the command with `--apply`.
+1. Preview setup with the command above, naming every existing preset exactly once. Show the edits to scripts, `project.godot`, `export_presets.cfg`, `.csproj` and `godotkit.json`. After approval, repeat it with `--apply`.
 
 1. Write the adapter, `res://debug/debug_adapter.gd` or `res://debug/DebugAdapter.cs`, never both. Start from `references/gdscript.md` or `references/csharp.md`. List a standard ID in `capabilities` only when `call_tool` handles it. Register game actions in `setup`, and give a scene-bound action its node as `owner`.
 
 1. Keep game rules authoritative. An action calls the same method the game uses and checks the game's own ranges. Mark reads with `mutates: false`; `mutates` defaults to true.
 
-1. Check, then test the exports:
-
-   ```bash
-   godotkit debug-check --project P
-   godotkit debug-check --project P --export "Linux"
-   godotkit debug-check --project P --export "Playtest"
-   ```
+1. Run the three checks above, with `--export` once for each preset.
 
 1. Try the tools in a running game: F3 opens the menu, backtick opens the console. Run one action from the console and confirm the game changed. Choose Compact to see the game with overrides active. Step advances one tick. F3 reopens the full menu and Esc closes it and restores settings.
 
@@ -78,17 +102,14 @@ For installation or edits, follow these steps. For a how-to, use the examples be
 
 ## Techniques
 
-- Standard IDs: `seed.set`, `player.teleport`, `entity.spawn`, `checkpoint.save`, `checkpoint.load`, `ai.paths`, `balance.list`, `balance.set`, `stress.set`, `state.snapshot`. The registry owns their argument schemas.
-- Time actions are `time.pause`, `time.resume`, `time.step` and `time.scale`. `time.step` is a request that advances exactly one game tick.
+- Standard IDs: `seed.set`, `player.teleport`, `entity.spawn`, `checkpoint.save`, `checkpoint.load`, `ai.paths`, `balance.list`, `balance.set`, `stress.set`, `state.snapshot`. The registry owns their argument schemas. Time actions are `time.pause`, `time.resume`, `time.step` and `time.scale`. `time.step` is a request that advances exactly one game tick.
 - In the play bridge and in replays a name goes to the game's actor if it lists it, else to the registry. A name in both places is refused as `ambiguous_action`.
-- Sound previews: `audiokit preview CUE --versions A B --project P` exports two registered versions. Register the cue with `register_cue` in the adapter. The owner decides in the review hub; a preview records no decision.
 - Older report bridge: `tool:reports` reads "run report-setup". Preview `godotkit report-setup` and apply after approval.
 
 ### Measurement and listening limits
 
 - Compare the same scene with the HUD off, sampling and drawing. In a 2027-01-01 Godot 4.7.2 Forward+ run of `tests/test_debug_runtime_bench.gd` with 1,500 moving sprites, the HUD raised draw calls from 1 to 31. Remeasure on the target device. Missing GPU readings display as unavailable.
-- Game mix temporarily replaces the player's stream. Randomizer pitch and gain on the replaced stream are bypassed. Stop restores one playback position, so use a quiet point for overlapping voices. A looping file stays on its first variation until stopped or retriggered.
-- Listen for masking, clipping, repeated hits and loop seams. Copy the version and hashes into the review. A captured signal proves playback only.
+- Game mix temporarily replaces the player's stream. Randomizer pitch and gain on the replaced stream are bypassed. Stop restores one playback position, so use a quiet point for overlapping voices. A looping file stays on its first variation until stopped or retriggered. Listen for masking, clipping, repeated hits and loop seams. Copy the version and hashes into the review. A captured signal proves playback only.
 
 ## Common Rationalizations
 
@@ -110,8 +131,7 @@ For installation or edits, follow these steps. For a how-to, use the examples be
 
 ## Verification
 
-- `godotkit debug-check --project P` prints `"ok": true` and lists every required tool.
-- `--export` passes for each public preset and each playtest preset.
+- `godotkit debug-check --project P` prints `"ok": true` and lists every required tool. Repeat with `--export` for each public and playtest preset.
 - A second `debug-setup` preview shows no edits.
 - One action gives the same result from the console and from `godotkit play step`.
 

@@ -1,0 +1,35 @@
+schema_version: '1.1'
+name: render-optimize-negative-1
+description: In Godot 4.
+tags:
+- godot-render-optimize
+- negative
+runs: 1
+execution:
+  prompt: In Godot 4.7 an existing shader stutters at first use. Give a GPU profiling plan for the same scene after warmup.
+    Keep the material and shader code unchanged.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: skill-silent
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-render-optimize"'
+  max: 0
+  min: 0
+  arm: both
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-optimize"'
+- name: gpu
+  type: regex
+  pattern: '[gG][pP][uU]'
+- name: warm
+  type: regex
+  pattern: '[wW][aA][rR][mM]|[sS][tT][eE][aA][dD][yY]'

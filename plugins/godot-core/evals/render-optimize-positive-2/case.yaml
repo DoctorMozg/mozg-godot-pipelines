@@ -1,0 +1,32 @@
+schema_version: '1.1'
+name: render-optimize-positive-2
+description: Our Godot renderer is draw-call bound at far zoom.
+tags:
+- godot-render-optimize
+- positive
+runs: 1
+execution:
+  prompt: Our Godot renderer is draw-call bound at far zoom. Hiding the objective makes it fast, while simulation hashes still
+    match. Assess this change and propose a near and far camera acceptance test.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-render-optimize"'
+- name: parity
+  type: regex
+  pattern: '[oO][bB][jJ][eE][cC][tT][iI][vV][eE]|[vV][iI][sS][iI][bB][lL][eE]'
+- name: decision
+  type: regex
+  pattern: '[rR][eE][jJ][eE][cC][tT]|[iI][nN][vV][aA][lL][iI][dD]|[fF][aA][iI][lL]|[uU][nN][aA][cC][cC][eE][pP][tT][aA][bB][lL][eE]|[dD][oO]
+    [nN][oO][tT]|[dD][oO][nN].[tT]'
+- name: view
+  type: regex
+  pattern: '[nN][eE][aA][rR]|[cC][lL][oO][sS][eE]'

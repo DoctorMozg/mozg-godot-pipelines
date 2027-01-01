@@ -1,0 +1,31 @@
+schema_version: '1.1'
+name: render-optimize-positive-1
+description: Optimize a measured transparent fill bottleneck in our Godot renderer.
+tags:
+- godot-render-optimize
+- positive
+runs: 1
+execution:
+  prompt: Optimize a measured transparent fill bottleneck in our Godot renderer. Give a native GPU comparison plan that preserves
+    visual parity and warning cues. No edits.
+  max_turns: 16
+  timeout_seconds: 240
+  allowed_tools:
+  - Skill
+  - Read
+  - Glob
+  - Grep
+graders:
+- name: owner-fired
+  type: tool_used
+  tool: Skill
+  input_match: '"skill"\s*:\s*"(?:[\w-]+:)?godot-render-optimize"'
+- name: native
+  type: regex
+  pattern: '[nN][aA][tT][iI][vV][eE]|[dD][eE][vV][iI][cC][eE]'
+- name: parity
+  type: regex
+  pattern: '[cC][uU][eE]|[wW][aA][rR][nN][iI][nN][gG]'
+- name: resolution
+  type: regex
+  pattern: '[rR][eE][sS][oO][lL][uU][tT][iI][oO][nN]|[vV][iI][eE][wW][pP][oO][rR][tT]'

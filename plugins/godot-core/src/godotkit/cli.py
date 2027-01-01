@@ -37,6 +37,7 @@ from godotkit.measure import add_measures, measure_profile
 from godotkit.output import EXIT_OK, EXIT_REFUSED, EXIT_SETUP, emit
 from godotkit.profiles import PROFILE, discover
 from godotkit.reduce_trace import add_reproduce, reproduce
+from godotkit.report_setup import add_setup, setup
 from godotkit.runner import GodotRunner
 from godotkit.session import regressions
 
@@ -122,6 +123,7 @@ def _parser() -> argparse.ArgumentParser:
     cmd_play.add_parser(commands, NATIVE_HELP)
     cmd_playtest.add_parser(commands)
     cmd_report.add_parser(commands)
+    add_setup(commands)
     add_benchmarks(commands)
     add_diagnostics(commands)
     add_exercise(commands)
@@ -280,6 +282,7 @@ def main(argv: Sequence[str]) -> int:
         "scenario": scenario,
         "receipt": cmd_gate.receipt_verify,
         "report": cmd_report.run,
+        "report-setup": setup,
     }
     if args.command in file_commands:
         return file_commands[args.command](args)
